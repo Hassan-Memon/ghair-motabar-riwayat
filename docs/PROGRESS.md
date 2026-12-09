@@ -29,7 +29,7 @@ Downloads `content-latest` from GitHub Releases, checks the sha256, writes `apps
 - **Screens**: tabs تلاش · تمام احادیث · کتب · روات · مزید; narration detail (title, book/chapter links, حکم, sections as accordions with matched ones open, footnote sheet, references, text size, narrators, related, share, bookmark, open on website); search filters sheet (book, chapter); book, chapter and narrator pages; bookmarks, history, library (PDFs), settings, about, not-found. Every list has loading skeleton, empty and error states.
 - **Design**: `src/theme/tokens.ts` (website teal, light/dark), fonts converted from the website's woff2 to TTF (Mehr first, Jameel loads after first paint, Bashar for Arabic, Noto Naskh fallback), Nastaliq line-height factors, RTL forced on native (`expo-localization` plugin `forcesRTL`) and `dir=rtl` on web.
 - **i18n**: `src/i18n/{ur,ar,en}.json`. Default interface language is Urdu (Arabic on an Arabic device); Settings switches.
-- **Release config**: `eas.json` (development / preview APK / production with autoIncrement, channels), `expo-updates` (`runtimeVersion` = app version), scheme `tehqeqat`, bundle id `com.tehqeqatehadees.app` (**confirm with the owner before the first store upload; it cannot change later**). `docs/privacy.md` for the store listings.
+- **Release config**: `eas.json` (development / preview APK / production with autoIncrement, channels), `expo-updates` (`runtimeVersion` = app version), scheme `tehqeqat`, app id `com.techwards.tehqeqatehadees` on Android and iOS (owner confirmed 9 Dec 2026; it cannot change after the first store upload); EAS project `@techwards-subs/tehqeqat-e-hadees` (`5b3ad189-1293-49a8-b42a-960697e680ab`); `expo-dev-client` for the development profile. `docs/privacy.md` for the store listings.
 
 ### Desktop (`apps/desktop`)
 Tauri 2 shell around `apps/app/dist` (the web export). Plugins: opener (links and PDFs open in the system browser through `src/lib/open-external.web.ts`) and window-state. Strict CSP (no eval; wasm allowed). `npm --workspace apps/desktop run build` exports the web app first. `.github/workflows/desktop.yml` builds NSIS/DMG/AppImage on a `desktop-v*` tag into a draft release.
@@ -66,7 +66,7 @@ Tauri 2 shell around `apps/app/dist` (the web export). Plugins: opener (links an
 ## Next
 1. Development build on an Android phone; airplane-mode walkthrough of every screen (PLAN phase 2 "done when"); fix what the device shows.
 2. Content swap test on the device (keep a bookmark, publish a test release).
-3. Owner confirms app name, bundle id `com.tehqeqatehadees.app`, icon (still the Expo template icon — needs real artwork) and splash.
+3. Owner confirms app name, icon (still the Expo template icon — needs real artwork) and splash.
 4. Friend's store accounts into EAS; `eas build --profile preview` to the owner's team; then production + `eas submit`.
 5. Desktop: updater keys, `desktop-v1.0.0` tag, install on Windows 10, download page.
 

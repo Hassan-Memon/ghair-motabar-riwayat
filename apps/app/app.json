@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "تحقیقاتِ حدیث",
-    "slug": "hadith-search-offline-app",
+    "slug": "tehqeqat-e-hadees",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.tehqeqatehadees.app",
+      "bundleIdentifier": "com.techwards.tehqeqatehadees",
       "supportsTablet": true
     },
     "android": {
@@ -20,7 +20,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.tehqeqatehadees.app"
+      "package": "com.techwards.tehqeqatehadees"
     },
     "web": {
       "output": "single",
@@ -63,15 +63,15 @@
         }
       },
       "eas": {
-        "projectId": "1f3462b3-43cf-4f54-950c-23cf13b6385d"
+        "projectId": "5b3ad189-1293-49a8-b42a-960697e680ab"
       }
     },
-    "owner": "hassan-memons-team",
+    "owner": "techwards-subs",
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/1f3462b3-43cf-4f54-950c-23cf13b6385d",
+      "url": "https://u.expo.dev/5b3ad189-1293-49a8-b42a-960697e680ab",
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0
     }
