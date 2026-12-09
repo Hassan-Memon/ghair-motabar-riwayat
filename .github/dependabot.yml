@@ -3,16 +3,29 @@ updates:
   # Expo SDK packages must move together with `npx expo install --fix`, so
   # Dependabot only proposes updates for the GitHub Actions and the
   # non-Expo tooling; SDK upgrades are their own task (expo-upgrade).
+  #
+  # Monthly, one grouped PR per ecosystem, minor and patch only, to keep
+  # pull requests and notification emails few. Major versions are done by
+  # hand when needed (they tend to break lint or types).
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 1
     ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "expo"
       - dependency-name: "expo-*"
       - dependency-name: "@expo/*"
