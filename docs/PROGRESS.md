@@ -35,7 +35,7 @@ Downloads `content-latest` from GitHub Releases, checks the sha256, writes `apps
 Tauri 2 shell around `apps/app/dist` (the web export). Plugins: opener (links and PDFs open in the system browser through `src/lib/open-external.web.ts`) and window-state. Strict CSP (no eval; wasm allowed). `npm --workspace apps/desktop run build` exports the web app first. `.github/workflows/desktop.yml` builds NSIS/DMG/AppImage on a `desktop-v*` tag into a draft release.
 
 ### Workflows
-`mobile.yml`: `mobile-v*` tag → `eas build --platform all` (needs the `EXPO_TOKEN` secret). `desktop.yml` as above. `ci.yml` unchanged (tests, typecheck, lint).
+`mobile.yml`: `mobile-v*` tag → `eas build --platform all` (needs the `EXPO_TOKEN` secret). `desktop.yml` as above. `ci.yml` unchanged (tests, typecheck, lint). All workflows on `actions/checkout@v7`, `setup-node@v7`, `cache@v6` (9 Dec 2026). Before the first tagged run, move `tauri-apps/tauri-action` to v1 and `expo/expo-github-action` to v9 (Dependabot no longer proposes major versions).
 
 ## Verified in this session
 - `npm test` (78), `npm run typecheck`, `npm run lint` green.
