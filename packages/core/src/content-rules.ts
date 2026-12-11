@@ -3,8 +3,15 @@
  * the builder in @tehqeqat/content only fetches and calls them.
  */
 
-/** The website's ruling categories, in the order its filters list them. */
-export const RULING_CATEGORIES = ['fabricated', 'very-weak', 'no-chain', 'other'] as const;
+/** The ruling categories the website filters by, in its order. */
+export const RULING_FILTERS = ['fabricated', 'very-weak', 'no-chain', 'other'] as const;
+
+/**
+ * Every category the website's data uses. On 11 Dec 2026: fabricated 277, very-weak 141,
+ * no-chain 432, other 106, not-established 3, baseless 2. The website shows no filter for the
+ * last two, so neither does the app; they are stored as given.
+ */
+export const RULING_CATEGORIES = [...RULING_FILTERS, 'not-established', 'baseless'] as const;
 export type RulingCategory = (typeof RULING_CATEGORIES)[number];
 
 export function isRulingCategory(value: unknown): value is RulingCategory {
@@ -54,11 +61,11 @@ export interface RulingCheckRow {
 
 /**
  * Problems that must stop a snapshot from being published: rulings gone missing (the website
- * renamed a field once and nothing noticed), or a ruling category the app has no label for.
- * `minRulingShare` is the share of narrations that must have a ruling; on 11 Dec 2026 it was
- * 956 of 961.
+ * renamed a field once and nothing noticed), or a ruling category nobody has looked at yet.
+ * `minRulingShare` is the share of narrations that must have a ruling text; on 11 Dec 2026 it
+ * was 853 of 961 (89%). The other 108 have no ruling on the website either.
  */
-export function checkRulings(rows: RulingCheckRow[], minRulingShare = 0.9): string[] {
+export function checkRulings(rows: RulingCheckRow[], minRulingShare = 0.8): string[] {
   const problems: string[] = [];
   if (!rows.length) return ['no narrations'];
   const withRuling = rows.filter((r) => r.hukm_html).length;
