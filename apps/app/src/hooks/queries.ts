@@ -9,6 +9,7 @@ import {
   getContentInfo,
   getHadith,
   getNarrator,
+  getNeighbours,
   isBookmarked,
   listAnnouncements,
   listBookmarks,
@@ -74,6 +75,12 @@ export function useHadithList(opts: DisplayListOptions = {}, enabled = true) {
     () => listHadithForDisplay(content, opts),
     enabled,
   );
+}
+
+/** The narrations before and after this one in its book. */
+export function useNeighbours(slug: string) {
+  const { content } = useDb();
+  return useContentQuery(['neighbours', slug], () => getNeighbours(content, slug));
 }
 
 /** Narrations per ruling category; empty on a snapshot without categories. */

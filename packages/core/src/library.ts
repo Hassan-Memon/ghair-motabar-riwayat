@@ -90,6 +90,25 @@ export async function listHadithForDisplay(db: DbAdapter, opts: DisplayListOptio
   return rows.map(toDisplay);
 }
 
+/**
+ * The narrations before and after this one in the same book, in the website's list order
+ * (the order narrations are stored in). Null at either end of the book.
+ */
+export async function getNeighbours(
+  db: DbAdapter,
+  slug: string,
+): Promise<{ prev: DisplayListItem | null; next: DisplayListItem | null }> {
+  const here = await db.get<{ rowid: number; book: string }>('SELECT rowid, book FROM hadith WHERE slug = ?', [slug]);
+  if (!here) return { prev: null, next: null };
+  const [prev, next] = await Promise.all([
+    db.get<{ slug: string }>('SELECT slug FROM hadith WHERE book = ? AND rowid < ? ORDER BY rowid DESC LIMIT 1', [here.book, here.rowid]),
+    db.get<{ slug: string }>('SELECT slug FROM hadith WHERE book = ? AND rowid > ? ORDER BY rowid LIMIT 1', [here.book, here.rowid]),
+  ]);
+  const rows = await listHadithBySlugs(db, [prev?.slug, next?.slug].filter((s): s is string => !!s));
+  const bySlug = new Map(rows.map((r) => [r.slug, r]));
+  return { prev: (prev && bySlug.get(prev.slug)) || null, next: (next && bySlug.get(next.slug)) || null };
+}
+
 /** How many narrations have each ruling category; empty on snapshots without categories. */
 export async function countByRuling(db: DbAdapter): Promise<Record<string, number>> {
   const ruling = await rulingCategorySql(db);

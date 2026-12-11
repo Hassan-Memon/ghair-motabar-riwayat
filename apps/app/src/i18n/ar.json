@@ -117,5 +117,9 @@
   "ruling.very-weak": "ضعيف جدًا أو ما في معناه",
   "ruling.no-chain": "لا يوجد له إسناد أو ما في معناه",
   "ruling.other": "أخرى",
-  "ruling.chip": "{label} ({count})"
+  "ruling.chip": "{label} ({count})",
+  "hadith.pdfPage": "PDF ص {page}",
+  "hadith.pdfPages": "PDF ص {start}–{end}",
+  "hadith.prev": "الرواية السابقة",
+  "hadith.next": "الرواية التالية"
 }

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { NodeDb } from '../src/adapters/node';
-import { countByRuling, listHadithBySlugs, listHadithForDisplay } from '../src/library';
+import { countByRuling, getNeighbours, listHadithBySlugs, listHadithForDisplay } from '../src/library';
 import { getHadith, listHadith } from '../src/repo';
 import { excerptAround, searchHadith, searchNarrators, splitForHighlight } from '../src/search';
 import { createContentDb, insertHadith, insertNarrator, type HadithInput } from '../src/writer';
@@ -167,6 +167,19 @@ describe('rulings', () => {
     expect(r.rulingCounts).toEqual({});
     expect((await searchHadith(old, 'نماز', { ruling: 'fabricated' })).hits).toHaveLength(0);
     old.close();
+  });
+});
+
+describe('getNeighbours', () => {
+  it('gives the narrations before and after in the same book', async () => {
+    const n = await getNeighbours(db, 'janaza-2');
+    expect([n.prev?.slug, n.next?.slug]).toEqual(['janaza', 'namaz']);
+  });
+
+  it('is null at the ends of the book and for an unknown slug', async () => {
+    expect((await getNeighbours(db, 'janaza')).prev).toBeNull();
+    expect((await getNeighbours(db, 'arabic')).next).toBeNull();
+    expect(await getNeighbours(db, 'missing')).toEqual({ prev: null, next: null });
   });
 });
 

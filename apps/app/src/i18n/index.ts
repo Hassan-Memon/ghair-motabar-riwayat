@@ -1,4 +1,4 @@
-import type { Language } from '@tehqeqat/core';
+import { widenNarrowSpaces, type Language } from '@tehqeqat/core';
 import { getLocales } from 'expo-localization';
 
 import ar from './ar.json';
@@ -38,7 +38,8 @@ export function makeTranslate(lang: Language): Translate {
         s = s.replaceAll(`{${k}}`, typeof v === 'number' ? formatNumber(lang, v) : v);
       }
     }
-    return s;
+    // The Urdu font's space is almost zero wide; next to a number or a Latin word it disappears.
+    return lang === 'ur' ? widenNarrowSpaces(s) : s;
   };
 }
 

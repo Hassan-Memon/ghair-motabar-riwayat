@@ -1,5 +1,6 @@
 export * from './content-rules';
 export * from './db';
+export * from './display';
 export * from './html';
 export * from './manifest';
 export * from './normalize';

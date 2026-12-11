@@ -17,7 +17,7 @@ export interface HadithCardItem {
 }
 
 // Some ruling texts already begin with «حکم:»; the label is then not repeated.
-const HAS_HUKM_LABEL = /^\s*حکم\s*:/;
+export const HAS_HUKM_LABEL = /^\s*حکم\s*:/;
 
 /** The website's result card: title (with highlights), ruling, book, chapter. */
 export const HadithCard = memo(function HadithCard({

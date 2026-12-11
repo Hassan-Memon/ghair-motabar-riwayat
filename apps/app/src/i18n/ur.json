@@ -117,5 +117,9 @@
   "ruling.very-weak": "شدید ضعیف یا جو اس کے معنی میں ہو",
   "ruling.no-chain": "سندا نہیں ملتی یا جو اس کے معنی میں ہو",
   "ruling.other": "دیگر",
-  "ruling.chip": "{label} ({count})"
+  "ruling.chip": "{label} ({count})",
+  "hadith.pdfPage": "PDF ص {page}",
+  "hadith.pdfPages": "PDF ص {start}–{end}",
+  "hadith.prev": "پچھلی روایت",
+  "hadith.next": "اگلی روایت"
 }
