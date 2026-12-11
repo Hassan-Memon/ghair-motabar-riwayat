@@ -1,4 +1,5 @@
 import type { DbAdapter } from './db';
+import { rulingCategorySql } from './repo';
 import { richTextToPlain } from './richtext';
 import { META_KEYS } from './schema';
 
@@ -10,17 +11,34 @@ export interface DisplayListItem {
   title: string;
   book: string;
   chapter: string | null;
+  /** The ruling as plain text, as the website gives it; null when there is none. */
+  hukm: string | null;
+  /** fabricated | very-weak | no-chain | other | ...; null on older snapshots. */
+  ruling: string | null;
 }
+
+interface DisplayRow {
+  slug: string;
+  title_html: string;
+  book: string;
+  chapter: string | null;
+  hukm_text: string | null;
+  ruling: string | null;
+}
+
+const displayCols = async (db: DbAdapter) =>
+  `h.slug, h.title_html, h.book, h.chapter, h.hukm_text, ${await rulingCategorySql(db)} AS ruling`;
 
 /** Narrations by slug, in the order given; slugs not in this snapshot are left out. */
 export async function listHadithBySlugs(db: DbAdapter, slugs: readonly string[]): Promise<DisplayListItem[]> {
   if (slugs.length === 0) return [];
   const out: DisplayListItem[] = [];
+  const cols = await displayCols(db);
   // SQLite's default variable limit is 999 on older builds; stay well under it.
   for (let i = 0; i < slugs.length; i += 400) {
     const chunk = slugs.slice(i, i + 400);
-    const rows = await db.all<{ slug: string; title_html: string; book: string; chapter: string | null }>(
-      `SELECT slug, title_html, book, chapter FROM hadith WHERE slug IN (${chunk.map(() => '?').join(',')})`,
+    const rows = await db.all<DisplayRow>(
+      `SELECT ${cols} FROM hadith h WHERE h.slug IN (${chunk.map(() => '?').join(',')})`,
       chunk,
     );
     out.push(...rows.map(toDisplay));
@@ -29,14 +47,16 @@ export async function listHadithBySlugs(db: DbAdapter, slugs: readonly string[])
   return out.sort((a, b) => order.get(a.slug)! - order.get(b.slug)!);
 }
 
-function toDisplay(r: { slug: string; title_html: string; book: string; chapter: string | null }): DisplayListItem {
-  return { slug: r.slug, title: richTextToPlain(r.title_html), book: r.book, chapter: r.chapter };
+function toDisplay(r: DisplayRow): DisplayListItem {
+  return { slug: r.slug, title: richTextToPlain(r.title_html), book: r.book, chapter: r.chapter, hukm: r.hukm_text, ruling: r.ruling };
 }
 
 export interface DisplayListOptions {
   book?: string;
   chapter?: string;
   narrator?: string;
+  /** A ruling category, as in RULING_CATEGORIES. */
+  ruling?: string;
 }
 
 /** Every narration matching the filter, in the website's order, ready for a virtualised list. */
@@ -55,14 +75,29 @@ export async function listHadithForDisplay(db: DbAdapter, opts: DisplayListOptio
     where.push('h.id IN (SELECT hadith_id FROM hadith_narrators WHERE narrator_slug = ?)');
     params.push(opts.narrator);
   }
-  const rows = await db.all<{ slug: string; title_html: string; book: string; chapter: string | null }>(
-    `SELECT h.slug, h.title_html, h.book, h.chapter FROM hadith h
+  const ruling = await rulingCategorySql(db);
+  if (opts.ruling) {
+    where.push(`${ruling} = ?`);
+    params.push(opts.ruling);
+  }
+  const rows = await db.all<DisplayRow>(
+    `SELECT ${await displayCols(db)} FROM hadith h
      LEFT JOIN books b ON b.name = h.book
      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
      ORDER BY COALESCE(b.sort_order, 9999), h.rowid`,
     params,
   );
   return rows.map(toDisplay);
+}
+
+/** How many narrations have each ruling category; empty on snapshots without categories. */
+export async function countByRuling(db: DbAdapter): Promise<Record<string, number>> {
+  const ruling = await rulingCategorySql(db);
+  if (ruling === 'NULL') return {};
+  const rows = await db.all<{ ruling: string; n: number }>(
+    `SELECT ${ruling} AS ruling, COUNT(*) AS n FROM hadith h WHERE ${ruling} IS NOT NULL GROUP BY ${ruling}`,
+  );
+  return Object.fromEntries(rows.map((r) => [r.ruling, r.n]));
 }
 
 export async function getChapterBySlug(

@@ -109,5 +109,13 @@
   "common.close": "بند کریں",
   "common.updatedBanner": "ذخیرہ {date} کے مطابق اپ ڈیٹ ہو گیا۔",
   "common.dismiss": "ٹھیک ہے",
-  "common.done": "مکمل"
+  "common.done": "مکمل",
+  "hadith.hukmPrefix": "حکم:",
+  "ruling.title": "حکم کے لحاظ سے",
+  "ruling.all": "تمام احکام",
+  "ruling.fabricated": "من گھڑت یا جو من گھڑت کے معنی میں ہو",
+  "ruling.very-weak": "شدید ضعیف یا جو اس کے معنی میں ہو",
+  "ruling.no-chain": "سندا نہیں ملتی یا جو اس کے معنی میں ہو",
+  "ruling.other": "دیگر",
+  "ruling.chip": "{label} ({count})"
 }

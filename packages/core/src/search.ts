@@ -1,5 +1,6 @@
 import type { DbAdapter } from './db';
 import { normalizeWithMap, tokenize } from './normalize';
+import { rulingCategorySql } from './repo';
 
 /**
  * Offline search, modelled on the website's: try the exact phrase, then all the words, then
@@ -25,6 +26,8 @@ export interface SearchOptions {
   offset?: number;
   book?: string;
   chapter?: string;
+  /** Keep only this ruling category. `rulingCounts` still counts every category. */
+  ruling?: string;
 }
 
 export interface SearchHit {
@@ -41,6 +44,8 @@ export interface SearchResult {
   /** The strongest level that produced rows; 3 means "close matches". */
   level: MatchLevel | null;
   tokens: string[];
+  /** Matches per ruling category, before the ruling filter: the counts on the filter chips. */
+  rulingCounts: Record<string, number>;
 }
 
 const quote = (t: string) => `"${t.replace(/"/g, '""')}"`;
@@ -63,7 +68,7 @@ export function buildMatchExpressions(query: string): { tokens: string[]; levels
 
 export async function searchHadith(db: DbAdapter, query: string, opts: SearchOptions = {}): Promise<SearchResult> {
   const { tokens, levels } = buildMatchExpressions(query);
-  if (levels.length === 0) return { hits: [], total: 0, level: null, tokens };
+  if (levels.length === 0) return { hits: [], total: 0, level: null, tokens, rulingCounts: {} };
 
   const limit = opts.limit ?? 20;
   const offset = opts.offset ?? 0;
@@ -100,8 +105,31 @@ export async function searchHadith(db: DbAdapter, query: string, opts: SearchOpt
     if (ranked.length >= MIN_HITS) break;
   }
 
-  const page = ranked.slice(offset, offset + limit);
-  if (page.length === 0) return { hits: [], total: ranked.length, level: firstLevel, tokens };
+  // Ruling: counted over every match, then applied as a filter.
+  const rulingSql = await rulingCategorySql(db);
+  const rulingCounts: Record<string, number> = {};
+  let kept = ranked;
+  if (rulingSql !== 'NULL' && ranked.length > 0) {
+    const rulingByRowid = new Map<number, string | null>();
+    for (let i = 0; i < ranked.length; i += 400) {
+      const chunk = ranked.slice(i, i + 400).map((r) => r.rowid);
+      const rows = await db.all<{ rowid: number; ruling: string | null }>(
+        `SELECT h.rowid AS rowid, ${rulingSql} AS ruling FROM hadith h WHERE h.rowid IN (${chunk.map(() => '?').join(',')})`,
+        chunk,
+      );
+      for (const r of rows) rulingByRowid.set(r.rowid, r.ruling);
+    }
+    for (const r of ranked) {
+      const c = rulingByRowid.get(r.rowid);
+      if (c) rulingCounts[c] = (rulingCounts[c] ?? 0) + 1;
+    }
+    if (opts.ruling) kept = ranked.filter((r) => rulingByRowid.get(r.rowid) === opts.ruling);
+  } else if (opts.ruling) {
+    kept = [];
+  }
+
+  const page = kept.slice(offset, offset + limit);
+  if (page.length === 0) return { hits: [], total: kept.length, level: firstLevel, tokens, rulingCounts };
   const rows = await db.all<Omit<SearchHit, 'level'> & { rowid: number }>(
     `SELECT rowid, slug, title_text, book, chapter FROM hadith WHERE rowid IN (${page.map(() => '?').join(',')})`,
     page.map((p) => p.rowid),
@@ -111,7 +139,7 @@ export async function searchHadith(db: DbAdapter, query: string, opts: SearchOpt
     const { rowid: _rowid, ...r } = byRowid.get(p.rowid)!;
     return { ...r, level: p.level };
   });
-  return { hits, total: ranked.length, level: firstLevel, tokens };
+  return { hits, total: kept.length, level: firstLevel, tokens, rulingCounts };
 }
 
 export interface NarratorHit {

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { NodeDb } from '../src/adapters/node';
+import { countByRuling, listHadithBySlugs, listHadithForDisplay } from '../src/library';
 import { getHadith, listHadith } from '../src/repo';
 import { excerptAround, searchHadith, searchNarrators, splitForHighlight } from '../src/search';
 import { createContentDb, insertHadith, insertNarrator, type HadithInput } from '../src/writer';
@@ -33,7 +34,11 @@ beforeAll(async () => {
   await db.transaction(async () => {
     await insertHadith(db, h('janaza', 'نمازِ جنازہ کی فضیلت', 'جو شخص نماز جنازہ پڑھے'), 'عبادات');
     await insertHadith(db, h('janaza-2', 'جنازہ کے ساتھ چلنا', 'نماز کے بعد جنازہ کے ساتھ'), 'عبادات');
-    await insertHadith(db, h('namaz', 'نماز کی اہمیت', 'نماز دین کا ستون ہے'), 'عبادات');
+    await insertHadith(
+      db,
+      h('namaz', 'نماز کی اہمیت', 'نماز دین کا ستون ہے', { ruling_category: 'no-chain', hukm_html: '<p>سند نہیں ملی</p>' }),
+      'عبادات',
+    );
     await insertHadith(db, h('walidain', 'ماں کی نافرمانی', 'کلمہ سے محرومی', { related: ['namaz', 'janaza'], chapter: 'حقوق' }), 'حقوق');
     await insertHadith(db, h('arabic', 'المقدمة', 'قَالَ رَسُولُ اللَّهِ'), null);
     await insertNarrator(db, {
@@ -126,6 +131,42 @@ describe('repo', () => {
 
   it('listHadith filters by chapter', async () => {
     expect((await listHadith(db, { chapter: 'حقوق' })).map((r) => r.slug)).toEqual(['walidain']);
+  });
+});
+
+describe('rulings', () => {
+  it('counts every ruling category of the matches, then filters', async () => {
+    const all = await searchHadith(db, 'نماز');
+    expect(all.rulingCounts).toEqual({ fabricated: 2, 'no-chain': 1 });
+    const filtered = await searchHadith(db, 'نماز', { ruling: 'no-chain' });
+    expect(filtered.hits.map((x) => x.slug)).toEqual(['namaz']);
+    expect(filtered.total).toBe(1);
+    expect(filtered.rulingCounts).toEqual(all.rulingCounts);
+  });
+
+  it('lists by ruling with the ruling text on each row', async () => {
+    const rows = await listHadithForDisplay(db, { ruling: 'no-chain' });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ slug: 'namaz', hukm: 'سند نہیں ملی', ruling: 'no-chain' });
+    expect((await listHadithBySlugs(db, ['janaza']))[0]).toMatchObject({ hukm: 'حکم: من گھڑت', ruling: 'fabricated' });
+  });
+
+  it('counts narrations per ruling', async () => {
+    expect(await countByRuling(db)).toEqual({ fabricated: 4, 'no-chain': 1 });
+  });
+
+  it('works on a snapshot without ruling categories', async () => {
+    const old = new NodeDb(':memory:');
+    await createContentDb(old);
+    await insertHadith(old, h('old', 'پرانی نماز', 'متن'), null);
+    await old.exec('ALTER TABLE hadith DROP COLUMN ruling_category');
+    expect(await countByRuling(old)).toEqual({});
+    expect((await listHadithForDisplay(old))[0]?.ruling).toBeNull();
+    const r = await searchHadith(old, 'نماز');
+    expect(r.hits).toHaveLength(1);
+    expect(r.rulingCounts).toEqual({});
+    expect((await searchHadith(old, 'نماز', { ruling: 'fabricated' })).hits).toHaveLength(0);
+    old.close();
   });
 });
 

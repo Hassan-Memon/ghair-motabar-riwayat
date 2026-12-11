@@ -62,6 +62,21 @@ interface HadithRow {
 
 const LIST_COLS = 'slug, title_text, book, chapter';
 
+const rulingColumnCache = new WeakMap<DbAdapter, Promise<boolean>>();
+
+/**
+ * SQL for a narration's ruling category: the column on snapshots built since 11 Dec 2026,
+ * NULL on older ones. Checked once per connection (a content swap opens a new one).
+ */
+export async function rulingCategorySql(db: DbAdapter, alias = 'h'): Promise<string> {
+  let has = rulingColumnCache.get(db);
+  if (!has) {
+    has = db.all<{ name: string }>('PRAGMA table_info(hadith)').then((cols) => cols.some((c) => c.name === 'ruling_category'));
+    rulingColumnCache.set(db, has);
+  }
+  return (await has) ? `${alias}.ruling_category` : 'NULL';
+}
+
 export async function getHadith(db: DbAdapter, slug: string): Promise<Hadith | null> {
   const row = await db.get<HadithRow>('SELECT * FROM hadith WHERE slug = ?', [slug]);
   if (!row) return null;

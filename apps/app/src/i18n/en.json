@@ -109,5 +109,13 @@
   "common.close": "Close",
   "common.updatedBanner": "The collection was updated to {date}.",
   "common.dismiss": "Dismiss",
-  "common.done": "Done"
+  "common.done": "Done",
+  "hadith.hukmPrefix": "Ruling:",
+  "ruling.title": "By ruling",
+  "ruling.all": "All rulings",
+  "ruling.fabricated": "Fabricated, or of that meaning",
+  "ruling.very-weak": "Very weak, or of that meaning",
+  "ruling.no-chain": "No chain found, or of that meaning",
+  "ruling.other": "Other",
+  "ruling.chip": "{label} ({count})"
 }

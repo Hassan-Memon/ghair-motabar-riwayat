@@ -4,6 +4,7 @@ import { useDeferredValue, useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { HadithList } from '@/components/hadith/hadith-list';
+import { RulingChips } from '@/components/hadith/ruling-chips';
 import { AppText, Card, Chip, Icon, IconButton, SectionTitle } from '@/components/ui/primitives';
 import { EmptyState } from '@/components/ui/states';
 import { TabHeader } from '@/components/ui/tab-header';
@@ -12,9 +13,11 @@ import {
   useAnnouncements,
   useChapterNames,
   useContentInfo,
+  useHadithList,
   useInvalidateUser,
   useNarratorSearch,
   useRecentSearches,
+  useRulingCounts,
   useSearch,
 } from '@/hooks/queries';
 import { useColors, useDb, useT } from '@/providers/app-providers';
@@ -39,6 +42,13 @@ export default function SearchScreen() {
   const chapterNames = useChapterNames();
   const invalidateUser = useInvalidateUser();
   const active = query.trim().length > 0;
+  // No query but a ruling chosen: every narration with that ruling, like the website's
+  // /search-hadees?ruling=…
+  const browsing = !active && !!filters.ruling;
+  const byRuling = useHadithList({ ruling: filters.ruling }, browsing);
+  const rulingCounts = useRulingCounts();
+  const setRuling = (ruling: string | undefined) => setSearchFilters({ ...filters, ruling });
+  const list = active ? search : browsing ? byRuling : null;
 
   // Remember a query once the reader pauses on it.
   useEffect(() => {
@@ -66,6 +76,7 @@ export default function SearchScreen() {
             />
             {filterLabel ? <Chip label={t('search.clearFilters')} onPress={() => setSearchFilters({})} /> : null}
           </View>
+          <RulingChips counts={search.data?.rulingCounts} selected={filters.ruling} onSelect={setRuling} />
           {narrators.data && narrators.data.length > 0 ? (
             <View style={styles.filterRow}>
               {narrators.data.map((n) => (
@@ -101,6 +112,12 @@ export default function SearchScreen() {
               <Chip key={e} label={e} onPress={() => setText(e)} />
             ))}
           </View>
+          {rulingCounts.data && Object.keys(rulingCounts.data).length > 0 ? (
+            <>
+              <SectionTitle>{t('ruling.title')}</SectionTitle>
+              <RulingChips counts={rulingCounts.data} selected={filters.ruling} onSelect={setRuling} />
+            </>
+          ) : null}
           {recent.data && recent.data.length > 0 ? (
             <>
               <SectionTitle
@@ -166,10 +183,10 @@ export default function SearchScreen() {
         </View>
       </TabHeader>
       <HadithList
-        items={active ? search.data?.hits : []}
-        loading={active && search.isPending}
-        error={search.error}
-        onRetry={() => void search.refetch()}
+        items={active ? search.data?.hits : browsing ? byRuling.data : []}
+        loading={!!list?.isPending}
+        error={list?.error}
+        onRetry={() => void list?.refetch()}
         tokens={search.data?.tokens}
         query={active ? query.trim() : undefined}
         header={header}
