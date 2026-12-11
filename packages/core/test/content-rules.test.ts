@@ -21,8 +21,8 @@ describe('rulingHtml', () => {
 });
 
 describe('isRulingCategory', () => {
-  it('knows the website’s four categories', () => {
-    expect(['fabricated', 'very-weak', 'no-chain', 'other'].every(isRulingCategory)).toBe(true);
+  it('knows every category the website uses', () => {
+    expect(['fabricated', 'very-weak', 'no-chain', 'other', 'not-established', 'baseless'].every(isRulingCategory)).toBe(true);
     expect(isRulingCategory('weak')).toBe(false);
     expect(isRulingCategory(null)).toBe(false);
   });
@@ -57,8 +57,8 @@ describe('checkRulings', () => {
 
   it('passes when nearly every narration has a known ruling', () => {
     const rows = [
-      ...Array.from({ length: 95 }, (_, i) => row(`a${i}`, true)),
-      ...Array.from({ length: 5 }, (_, i) => row(`b${i}`, false, null)),
+      ...Array.from({ length: 89 }, (_, i) => row(`a${i}`, true)),
+      ...Array.from({ length: 11 }, (_, i) => row(`b${i}`, false, 'fabricated')),
     ];
     expect(checkRulings(rows)).toEqual([]);
   });

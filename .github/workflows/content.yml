@@ -28,8 +28,10 @@ jobs:
           cache: npm
       - run: npm ci
 
-      # Raw API responses, so a night with no edits makes ~110 requests instead of ~1,350.
-      - uses: actions/cache@v6
+      # Raw API responses, so a night with no edits makes ~300 requests (list, registries and the
+      # weekly re-fetch of a seventh of the items) instead of ~1,400. Saved even when the build
+      # fails, so a failed night never costs a second full crawl of the website.
+      - uses: actions/cache/restore@v6
         with:
           path: packages/content/.cache
           key: content-cache-${{ github.run_id }}
@@ -42,6 +44,12 @@ jobs:
         id: build
         working-directory: packages/content
         run: npx tsx src/build.ts --out out --cache .cache --prev-manifest ../../prev/manifest.json
+
+      - uses: actions/cache/save@v6
+        if: always()
+        with:
+          path: packages/content/.cache
+          key: content-cache-${{ github.run_id }}
 
       - name: Publish
         if: steps.build.outputs.changed == 'true'
