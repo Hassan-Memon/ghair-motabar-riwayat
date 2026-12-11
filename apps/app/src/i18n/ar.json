@@ -109,5 +109,13 @@
   "common.close": "إغلاق",
   "common.updatedBanner": "حُدّثت المجموعة إلى نسخة {date}.",
   "common.dismiss": "حسناً",
-  "common.done": "تم"
+  "common.done": "تم",
+  "hadith.hukmPrefix": "الحكم:",
+  "ruling.title": "حسب الحكم",
+  "ruling.all": "جميع الأحكام",
+  "ruling.fabricated": "موضوع أو ما في معناه",
+  "ruling.very-weak": "ضعيف جدًا أو ما في معناه",
+  "ruling.no-chain": "لا يوجد له إسناد أو ما في معناه",
+  "ruling.other": "أخرى",
+  "ruling.chip": "{label} ({count})"
 }

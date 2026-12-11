@@ -4,6 +4,7 @@
  */
 import {
   chapterNames,
+  countByRuling,
   getChapterBySlug,
   getContentInfo,
   getHadith,
@@ -39,17 +40,20 @@ export function useSearch(query: string, opts: SearchOptions) {
   const { content, generation } = useDb();
   const q = query.trim();
   return useQuery({
-    queryKey: ['content', generation, 'search', q, opts.book ?? null, opts.chapter ?? null],
+    queryKey: ['content', generation, 'search', q, opts.book ?? null, opts.chapter ?? null, opts.ruling ?? null],
     queryFn: async () => {
       const result = await searchHadith(content, q, { ...opts, limit: 200 });
-      const titles = await listHadithBySlugs(
+      const rows = await listHadithBySlugs(
         content,
         result.hits.map((h) => h.slug),
       );
-      const titleBySlug = new Map(titles.map((t) => [t.slug, t.title]));
+      const bySlug = new Map(rows.map((r) => [r.slug, r]));
       return {
         ...result,
-        hits: result.hits.map((h) => ({ ...h, title: titleBySlug.get(h.slug) ?? h.title_text })),
+        hits: result.hits.map((h) => {
+          const r = bySlug.get(h.slug);
+          return { ...h, title: r?.title ?? h.title_text, hukm: r?.hukm ?? null, ruling: r?.ruling ?? null };
+        }),
       };
     },
     enabled: q.length > 0,
@@ -63,11 +67,19 @@ export function useNarratorSearch(query: string) {
   return useContentQuery(['narrator-search', q], () => searchNarrators(content, q, 5), q.length > 1);
 }
 
-export function useHadithList(opts: DisplayListOptions = {}) {
+export function useHadithList(opts: DisplayListOptions = {}, enabled = true) {
   const { content } = useDb();
-  return useContentQuery(['list', opts.book ?? null, opts.chapter ?? null, opts.narrator ?? null], () =>
-    listHadithForDisplay(content, opts),
+  return useContentQuery(
+    ['list', opts.book ?? null, opts.chapter ?? null, opts.narrator ?? null, opts.ruling ?? null],
+    () => listHadithForDisplay(content, opts),
+    enabled,
   );
+}
+
+/** Narrations per ruling category; empty on a snapshot without categories. */
+export function useRulingCounts() {
+  const { content } = useDb();
+  return useContentQuery(['ruling-counts'], () => countByRuling(content));
 }
 
 export function useHadith(slug: string, enabled = true) {

@@ -4,6 +4,8 @@ import { useSyncExternalStore } from 'react';
 export interface SearchFilters {
   book?: string;
   chapter?: string;
+  /** A ruling category, one of RULING_FILTERS. */
+  ruling?: string;
 }
 
 let filters: SearchFilters = {};
