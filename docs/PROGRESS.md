@@ -62,6 +62,7 @@ Tauri 2 shell around `apps/app/dist` (the web export). Plugins: opener (links an
 - **Database size on device**: 44 MB (unchanged; see the Phase 0 note on dropping duplicated text columns).
 - **"Latest" release label** and **dated content releases pruning**: unchanged from Phase 0.
 - `@expo/ui` Slider on web is the browser's range input, left-to-right.
+- **Security alerts left open (9 Dec 2026)**: `minimatch@10.2.6` inside `@expo/fingerprint` (build tooling, not in the app; the fix is minimatch 11, so it waits for an Expo SDK release), and `glib` 0.18 in the desktop shell (Linux build only, comes with Tauri's GTK libraries; goes away when Tauri moves on). Neither affects what users run.
 
 ## Next
 1. Development build on an Android phone; airplane-mode walkthrough of every screen (PLAN phase 2 "done when"); fix what the device shows.
