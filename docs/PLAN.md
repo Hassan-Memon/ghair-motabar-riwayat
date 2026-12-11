@@ -324,6 +324,26 @@ account JSON; an App Store Connect API key). Keep them only in EAS secrets, neve
 If the friend prefers to upload by hand, `mobile.yml` attaches the artifacts to a GitHub Release
 instead.
 
+### 8.1 Dependencies and security updates
+
+Dependabot stays on, in two parts:
+
+| Part | Setting | Why |
+|---|---|---|
+| Security alerts and security updates | **On** (repository Settings → Code security) | The only warning when a package has a known vulnerability; opens a PR only when there is one |
+| Version updates (`.github/dependabot.yml`) | Monthly; one grouped PR for npm, one for GitHub Actions; minor and patch only | Keeps packages current with at most two PRs a month |
+
+- Expo SDK packages (`expo`, `expo-*`, `@expo/*`, `react`, `react-native*`) are excluded: they
+  move together in an SDK upgrade (`npx expo install --fix`, the `expo-upgrade` skill).
+- Major versions are excluded and done by hand when needed, in their own PR with tests,
+  typecheck and lint green. Workflow actions that only run on release tags
+  (`tauri-apps/tauri-action`, `expo/expo-github-action`) are upgraded just before their first run.
+- No CODEOWNERS file: it requested a review (and sent an email) on every PR.
+- An alert that cannot be fixed yet (it comes from Expo or Tauri internals) stays open and is
+  noted under Known issues in `docs/PROGRESS.md`; it is not dismissed.
+- Review after one month (January 2027). If version updates are still too noisy, delete
+  `.github/dependabot.yml` and keep security updates; packages then catch up at SDK upgrades.
+
 ## 9. Optional: publish the web export
 
 `expo export --platform web` can be hosted on GitHub Pages or EAS Hosting (free tier) as a
