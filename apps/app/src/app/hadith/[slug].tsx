@@ -5,12 +5,12 @@ import { Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { openExternal } from '@/lib/open-external';
 import { Accordion } from '@/components/hadith/accordion';
-import { HadithCard } from '@/components/hadith/hadith-card';
+import { HAS_HUKM_LABEL, HadithCard, type HadithCardItem } from '@/components/hadith/hadith-card';
 import { RichText } from '@/components/hadith/rich-text';
 import { AppText, Badge, Button, Card, Chip, IconButton, ScreenScroll, SectionTitle } from '@/components/ui/primitives';
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states';
-import { useChapterNames, useHadith, useInvalidateUser, useIsBookmarked } from '@/hooks/queries';
-import { useDb, useSettings, useT } from '@/providers/app-providers';
+import { useChapterNames, useHadith, useInvalidateUser, useIsBookmarked, useNeighbours } from '@/hooks/queries';
+import { useColors, useDb, useSettings, useT } from '@/providers/app-providers';
 import { space, typeScale } from '@/theme/tokens';
 import { TEXT_SCALE_MAX, TEXT_SCALE_MIN } from '@tehqeqat/core';
 
@@ -19,9 +19,11 @@ const plain = (blocks: readonly Block[]) => blocks.map((b) => b.runs.map((r) => 
 export default function HadithScreen() {
   const { slug, q } = useLocalSearchParams<{ slug: string; q?: string }>();
   const { t } = useT();
+  const { colors } = useColors();
   const { user } = useDb();
   const { settings, update } = useSettings();
   const hadith = useHadith(slug);
+  const neighbours = useNeighbours(slug);
   const bookmarked = useIsBookmarked(slug);
   const chapterNames = useChapterNames();
   const invalidateUser = useInvalidateUser();
@@ -45,7 +47,11 @@ export default function HadithScreen() {
     const h = hadith.data;
     if (!h) return;
     const url = hadithWebUrl(h.slug);
-    void Share.share({ message: `${h.title}\n${url}`, url, title: h.title });
+    // Title, ruling and book as the website gives them, then the link.
+    const ruling = plain(h.hukmBlocks).trim();
+    const rulingLine = ruling ? (HAS_HUKM_LABEL.test(ruling) ? ruling : `${t('hadith.hukmPrefix')} ${ruling}`) : null;
+    const message = [h.title, rulingLine, `${h.book}\n${url}`].filter(Boolean).join('\n\n');
+    void Share.share({ message, url, title: h.title });
   };
 
   const toggle = async () => {
@@ -59,6 +65,15 @@ export default function HadithScreen() {
   };
 
   const h = hadith.data;
+  const pdfLabel =
+    h?.pdf_page_start == null
+      ? null
+      : h.pdf_page_end != null && h.pdf_page_end !== h.pdf_page_start
+        ? t('hadith.pdfPages', { start: h.pdf_page_start, end: h.pdf_page_end })
+        : t('hadith.pdfPage', { page: h.pdf_page_start });
+  // Browsers open a PDF at `#page=`; phone PDF viewers open it at the start.
+  const openPdf = h?.pdf_url ? () => openExternal(`${h.pdf_url}#page=${h.pdf_page_start ?? 1}`) : undefined;
+  const goTo = (item: HadithCardItem) => router.replace({ pathname: '/hadith/[slug]', params: { slug: item.slug } });
   const onFootnote = (id: string, label: string) =>
     router.push({ pathname: '/footnote', params: { slug, id, label } });
 
@@ -107,6 +122,15 @@ export default function HadithScreen() {
                 accessibilityRole="link">
                 <Badge label={chapterNames.data?.[h.chapter] ?? h.chapter} />
               </Pressable>
+            ) : null}
+            {pdfLabel ? (
+              openPdf ? (
+                <Pressable onPress={openPdf} accessibilityRole="link">
+                  <Badge label={pdfLabel} />
+                </Pressable>
+              ) : (
+                <Badge label={pdfLabel} />
+              )
             ) : null}
           </View>
 
@@ -167,6 +191,29 @@ export default function HadithScreen() {
             </>
           ) : null}
 
+          {neighbours.data?.prev || neighbours.data?.next ? (
+            <View style={styles.neighbours}>
+              {/* In a right-to-left row the first item sits on the right: previous right, next left. */}
+              {[
+                { item: neighbours.data.prev, label: t('hadith.prev') },
+                { item: neighbours.data.next, label: t('hadith.next') },
+              ].map(({ item, label }) =>
+                item ? (
+                  <Card key={label} style={styles.neighbour} onPress={() => goTo(item)} accessibilityLabel={`${label}: ${item.title}`}>
+                    <AppText variant="caption" color="primary" weight="bold">
+                      {label}
+                    </AppText>
+                    <AppText variant="caption" color="textSecondary" numberOfLines={2}>
+                      {item.title}
+                    </AppText>
+                  </Card>
+                ) : (
+                  <View key={label} style={[styles.neighbour, { backgroundColor: colors.background }]} />
+                ),
+              )}
+            </View>
+          ) : null}
+
           <Button
             label={t('hadith.openWebsite')}
             kind="soft"
@@ -183,4 +230,6 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row', gap: space.sm },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   tools: { flexDirection: 'row', alignItems: 'center', gap: space.sm, justifyContent: 'center' },
+  neighbours: { flexDirection: 'row', gap: space.sm },
+  neighbour: { flex: 1, gap: space.xs },
 });

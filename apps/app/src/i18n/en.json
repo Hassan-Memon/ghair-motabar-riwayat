@@ -117,5 +117,9 @@
   "ruling.very-weak": "Very weak, or of that meaning",
   "ruling.no-chain": "No chain found, or of that meaning",
   "ruling.other": "Other",
-  "ruling.chip": "{label} ({count})"
+  "ruling.chip": "{label} ({count})",
+  "hadith.pdfPage": "PDF p. {page}",
+  "hadith.pdfPages": "PDF pp. {start}–{end}",
+  "hadith.prev": "Previous narration",
+  "hadith.next": "Next narration"
 }
