@@ -1,3 +1,4 @@
+export * from './content-rules';
 export * from './db';
 export * from './html';
 export * from './manifest';

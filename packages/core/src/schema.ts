@@ -4,8 +4,10 @@
  *    newer snapshot is installed. Read-only in the app.
  *  - user DB: bookmarks, history, settings. Never replaced, so a content swap cannot lose them.
  *
- * Bump CONTENT_SCHEMA_VERSION whenever a column the app reads changes. The app refuses a
- * snapshot whose version is newer than the one it was built with.
+ * Bump CONTENT_SCHEMA_VERSION whenever a column the app reads changes meaning or is removed.
+ * The app refuses a snapshot whose version is newer than the one it was built with.
+ * Adding a nullable column needs no bump: older apps ignore it, and the app reads it with a
+ * fallback to null so it also works on an older snapshot.
  */
 
 export const CONTENT_SCHEMA_VERSION = 1;
@@ -22,6 +24,10 @@ CREATE TABLE hadith (
   title_text TEXT NOT NULL,
   hukm_html TEXT,
   hukm_text TEXT,
+  ruling_category TEXT,             -- the website's: fabricated | very-weak | no-chain | other
+  pdf_url TEXT,                     -- the book PDF this narration is printed in
+  pdf_page_start INTEGER,
+  pdf_page_end INTEGER,
   sections_json TEXT NOT NULL,      -- [{"heading": html, "content": html}]
   references_html TEXT,
   narrators_json TEXT NOT NULL,     -- [{"slug","name","arabic_name","start","end"}]

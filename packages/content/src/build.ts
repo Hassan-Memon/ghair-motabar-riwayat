@@ -5,7 +5,11 @@
  *
  * Polite by design: one request at a time, a pause between requests, and a raw-response
  * cache so a nightly run only fetches narrations whose `updated_at` changed (and the
- * narrators linked to them). A cold run makes about 1,350 requests.
+ * narrators linked to them). A cold run makes about 1,400 requests. Because the website can
+ * change fields without touching `updated_at`, each item is also re-fetched once a week, on
+ * its own night (about 140 narrations and 50 narrators a night).
+ *
+ * Refuses to write a snapshot whose rulings look wrong (see `checkRulings`).
  *
  * Output in --out: hadith-v<schema>.sqlite.gz and manifest.json. When run in GitHub Actions
  * with --prev-manifest, writes `changed=true|false` to $GITHUB_OUTPUT.
@@ -18,6 +22,9 @@ import { gzipSync } from 'node:zlib';
 
 import {
   CONTENT_SCHEMA_VERSION,
+  checkRulings,
+  isDueForRefresh,
+  rulingHtml,
   META_KEYS,
   cleanHtml,
   createContentDb,
@@ -83,7 +90,14 @@ function readCache<T>(file: string): T | null {
 }
 
 const fileKey = (s: string) => createHash('sha1').update(s).digest('hex');
+const NOW = new Date();
 const enc = encodeURIComponent;
+
+/**
+ * Bump to re-fetch every cached narration once, e.g. after the website added fields without
+ * changing `updated_at`. 2: ruling_text, ruling_category, pdf_file (11 Dec 2026).
+ */
+const HADITH_CACHE_VERSION = 2;
 
 function assert(cond: unknown, msg: string): asserts cond {
   if (!cond) throw new Error(`API shape changed: ${msg}`);
@@ -113,14 +127,20 @@ async function main() {
   let fetched = 0;
   for (const row of unique.values()) {
     const file = join(CACHE, 'hadith', `${fileKey(row.id)}.json`);
-    const cached = readCache<{ updated_at: string; data: Api.HadithDetail }>(file);
-    if (cached && cached.updated_at === row.updated_at && cached.data.slug === row.slug) {
+    const cached = readCache<{ v?: number; updated_at: string; data: Api.HadithDetail }>(file);
+    if (
+      cached &&
+      cached.v === HADITH_CACHE_VERSION &&
+      cached.updated_at === row.updated_at &&
+      cached.data.slug === row.slug &&
+      !isDueForRefresh(row.id, NOW)
+    ) {
       details.push(cached.data);
       continue;
     }
     const d = await getJson<Api.HadithDetail>(`hadees-detail/${enc(row.slug)}`);
     assert(d.id === row.id && typeof d.title === 'string', `detail ${row.slug}`);
-    writeFileSync(file, JSON.stringify({ updated_at: row.updated_at, data: d }));
+    writeFileSync(file, JSON.stringify({ v: HADITH_CACHE_VERSION, updated_at: row.updated_at, data: d }));
     details.push(d);
     if (++fetched % 50 === 0) console.log(`  details fetched: ${fetched}`);
   }
@@ -150,7 +170,7 @@ async function main() {
     const key = fileKey(JSON.stringify(row) + linked.join(','));
     const file = join(CACHE, 'narrators', `${fileKey(row.slug)}.json`);
     const cached = readCache<{ key: string; data: Api.NarratorDetail }>(file);
-    if (cached && cached.key === key) {
+    if (cached && cached.key === key && !isDueForRefresh(row.slug, NOW)) {
       narratorDetails.push(cached.data);
       continue;
     }
@@ -179,32 +199,49 @@ async function main() {
   details.sort((a, b) => order.get(a.id)! - order.get(b.id)!);
   narratorDetails.sort((a, b) => a.slug.localeCompare(b.slug));
 
+  const missingPdf = new Set<string>();
+  const inputs: HadithInput[] = details.map((d) => {
+    const listRow = unique.get(d.id);
+    const pdfUrl = d.pdf_file ? (fileUrl.get(d.pdf_file) ?? null) : null;
+    if (d.pdf_file && !pdfUrl) missingPdf.add(d.pdf_file);
+    const h: HadithInput = {
+      id: d.id,
+      slug: d.slug,
+      book: d.book,
+      chapter: d.chapter || null,
+      type: d.type || null,
+      title_html: cleanHtml(d.title),
+      hukm_html: rulingHtml(d.hukm ? cleanHtml(d.hukm) : null, d.ruling_text ?? listRow?.ruling_text),
+      ruling_category: d.ruling_category ?? listRow?.ruling_category ?? null,
+      pdf_url: pdfUrl,
+      pdf_page_start: d.pdf_page_start ?? null,
+      pdf_page_end: d.pdf_page_end ?? null,
+      sections: parseSections(d.html_content).map((s) => ({
+        heading: cleanHtml(s.heading),
+        content: cleanHtml(s.content),
+      })),
+      references_html: d.references ? cleanHtml(d.references) : null,
+      narrators: (d.narrators ?? []).map((n) => ({
+        slug: n.slug,
+        name: n.name,
+        arabic_name: n.arabic_name || null,
+        start: n.start,
+        end: n.end,
+      })),
+      related: (d.related ?? []).map((r) => r.slug),
+      authored_at: d.authored_at || null,
+      updated_at: d.updated_at,
+    };
+    return h;
+  });
+  if (missingPdf.size) console.warn(`PDF ids not in /api/files: ${[...missingPdf].join(', ')}`);
+  const problems = checkRulings(inputs);
+  assert(!problems.length, problems.join('; '));
+  const withPdf = inputs.filter((h) => h.pdf_url).length;
+  console.log(`rulings: ${inputs.filter((h) => h.hukm_html).length} of ${inputs.length}; PDF pages: ${withPdf}`);
+
   await db.transaction(async () => {
-    for (const d of details) {
-      const h: HadithInput = {
-        id: d.id,
-        slug: d.slug,
-        book: d.book,
-        chapter: d.chapter || null,
-        type: d.type || null,
-        title_html: cleanHtml(d.title),
-        hukm_html: d.hukm ? cleanHtml(d.hukm) : null,
-        sections: parseSections(d.html_content).map((s) => ({
-          heading: cleanHtml(s.heading),
-          content: cleanHtml(s.content),
-        })),
-        references_html: d.references ? cleanHtml(d.references) : null,
-        narrators: (d.narrators ?? []).map((n) => ({
-          slug: n.slug,
-          name: n.name,
-          arabic_name: n.arabic_name || null,
-          start: n.start,
-          end: n.end,
-        })),
-        related: (d.related ?? []).map((r) => r.slug),
-        authored_at: d.authored_at || null,
-        updated_at: d.updated_at,
-      };
+    for (const h of inputs) {
       feed(h);
       await insertHadith(db, h, h.chapter ? (chapterName.get(h.chapter) ?? null) : null);
     }

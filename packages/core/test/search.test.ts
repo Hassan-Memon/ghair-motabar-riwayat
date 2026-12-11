@@ -15,6 +15,10 @@ const h = (slug: string, title: string, body: string, extra: Partial<HadithInput
   type: null,
   title_html: `<p><span class="font-class-Jameel-Noori-Nastaleeq">${title}</span></p>`,
   hukm_html: '<p>حکم: من گھڑت</p>',
+  ruling_category: 'fabricated',
+  pdf_url: 'https://example.org/part-1.pdf',
+  pdf_page_start: 12,
+  pdf_page_end: 14,
   sections: [{ heading: '', content: `<p>${body}</p>` }],
   references_html: null,
   narrators: [],
@@ -98,6 +102,26 @@ describe('repo', () => {
     const x = await getHadith(db, 'walidain');
     expect(x?.related.map((r) => r.slug)).toEqual(['namaz', 'janaza']);
     expect(x?.sections[0]?.content).toContain('کلمہ');
+  });
+
+  it('getHadith returns the ruling category and PDF pages', async () => {
+    const x = await getHadith(db, 'walidain');
+    expect(x?.ruling_category).toBe('fabricated');
+    expect(x?.pdf_url).toBe('https://example.org/part-1.pdf');
+    expect([x?.pdf_page_start, x?.pdf_page_end]).toEqual([12, 14]);
+  });
+
+  it('getHadith reads a snapshot built before the ruling columns existed', async () => {
+    const old = new NodeDb(':memory:');
+    await createContentDb(old);
+    await insertHadith(old, h('old', 'پرانی روایت', 'متن'), null);
+    for (const col of ['ruling_category', 'pdf_url', 'pdf_page_start', 'pdf_page_end']) {
+      await old.exec(`ALTER TABLE hadith DROP COLUMN ${col}`);
+    }
+    const x = await getHadith(old, 'old');
+    expect(x?.ruling_category).toBeNull();
+    expect(x?.pdf_page_start).toBeNull();
+    old.close();
   });
 
   it('listHadith filters by chapter', async () => {

@@ -21,6 +21,10 @@ export interface HadithInput {
   type: string | null;
   title_html: string;
   hukm_html: string | null;
+  ruling_category: string | null;
+  pdf_url: string | null;
+  pdf_page_start: number | null;
+  pdf_page_end: number | null;
   sections: Section[];
   references_html: string | null;
   narrators: NarratorRef[];
@@ -35,8 +39,9 @@ export async function insertHadith(db: DbAdapter, h: HadithInput, chapterName: s
   const body = h.sections.map((s) => `${htmlToText(s.heading)}\n${htmlToText(s.content)}`).join('\n');
   await db.run(
     `INSERT INTO hadith (id, slug, book, chapter, type, title_html, title_text, hukm_html, hukm_text,
+       ruling_category, pdf_url, pdf_page_start, pdf_page_end,
        sections_json, references_html, narrators_json, related_json, authored_at, updated_at, body_chars)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       h.id,
       h.slug,
@@ -47,6 +52,10 @@ export async function insertHadith(db: DbAdapter, h: HadithInput, chapterName: s
       titleText,
       h.hukm_html,
       hukmText || null,
+      h.ruling_category,
+      h.pdf_url,
+      h.pdf_page_start,
+      h.pdf_page_end,
       JSON.stringify(h.sections),
       h.references_html,
       JSON.stringify(h.narrators),

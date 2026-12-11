@@ -1,4 +1,7 @@
-/** Shapes of tehqeqatehadees.com's public JSON, as observed on 17 Nov 2026. Only fields we read. */
+/**
+ * Shapes of tehqeqatehadees.com's public JSON, as observed on 17 Nov 2026 and again on 11 Dec 2026
+ * (when `hukm` gave way to `ruling_text` and `ruling_category`). Only fields we read.
+ */
 
 export interface ListRow {
   id: string;
@@ -8,6 +11,8 @@ export interface ListRow {
   chapter?: string;
   authored_at?: string;
   updated_at: string;
+  ruling_text?: string | null;
+  ruling_category?: string | null;
 }
 
 export interface ListPage {
@@ -27,7 +32,16 @@ export interface HadithDetail {
   id: string;
   slug: string;
   title: string;
+  /** The ruling as HTML. Sent until about Dec 2026; replaced by `ruling_text`. */
   hukm?: string;
+  /** The ruling as plain text. */
+  ruling_text?: string | null;
+  /** fabricated | very-weak | no-chain | other */
+  ruling_category?: string | null;
+  /** Id in `/api/files` of the book PDF, and the pages the narration is printed on. */
+  pdf_file?: string | null;
+  pdf_page_start?: number | null;
+  pdf_page_end?: number | null;
   html_content: string;
   references?: string;
   book: string;
