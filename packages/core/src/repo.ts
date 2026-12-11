@@ -24,6 +24,11 @@ export interface Hadith extends HadithListItem {
   title_html: string;
   hukm_html: string | null;
   hukm_text: string | null;
+  /** fabricated | very-weak | no-chain | other, as the website gives it; null on older snapshots. */
+  ruling_category: string | null;
+  pdf_url: string | null;
+  pdf_page_start: number | null;
+  pdf_page_end: number | null;
   sections: Section[];
   references_html: string | null;
   narrators: NarratorRef[];
@@ -42,6 +47,11 @@ interface HadithRow {
   title_text: string;
   hukm_html: string | null;
   hukm_text: string | null;
+  // Absent on snapshots built before 11 Dec 2026.
+  ruling_category?: string | null;
+  pdf_url?: string | null;
+  pdf_page_start?: number | null;
+  pdf_page_end?: number | null;
   sections_json: string;
   references_html: string | null;
   narrators_json: string;
@@ -74,6 +84,10 @@ export async function getHadith(db: DbAdapter, slug: string): Promise<Hadith | n
     title_text: row.title_text,
     hukm_html: row.hukm_html,
     hukm_text: row.hukm_text,
+    ruling_category: row.ruling_category ?? null,
+    pdf_url: row.pdf_url ?? null,
+    pdf_page_start: row.pdf_page_start ?? null,
+    pdf_page_end: row.pdf_page_end ?? null,
     sections: JSON.parse(row.sections_json) as Section[],
     references_html: row.references_html,
     narrators: JSON.parse(row.narrators_json) as NarratorRef[],

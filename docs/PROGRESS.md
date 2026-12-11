@@ -2,16 +2,25 @@
 
 Where the work stands, what was learned, and exactly where to pick up. Update this file at the end of every working session, in the same PR as the work. The plan itself is [`PLAN.md`](PLAN.md).
 
-## Status — 23 Nov 2026
+## Status — 11 Dec 2026
 
 | Phase | State |
 |---|---|
 | 0 · Foundations | **Done** (PR #1) |
-| 1 · App data layer | **Code done**, needs a device check |
-| 2 · Screens | **Code done**, checked on web at phone width; needs a device walkthrough |
+| 1 · App data layer | **Runs on an Android phone** (development build, 11 Dec); content swap test still to do |
+| 2 · Screens | **Runs on an Android phone**: search, detail, all narrations, books, narrators, more, settings seen in screenshots; full airplane-mode walkthrough and iPhone remain |
 | 3 · Mobile release | Config done (`eas.json`, OTA, scheme, privacy page); builds and store steps need accounts |
 | 4 · Desktop | Shell and workflow done; updater and a Windows 10 install test remain |
 | 5 · Polish and public release | Not started (announcements banner and PDF library already in) |
+
+## Website changes found on 11 Dec 2026
+
+The website's API changed without changing any narration's `updated_at`, so the nightly build kept its cached copies and nothing failed:
+- `hukm` (ruling as HTML) is gone; `ruling_text` (plain text) and `ruling_category` (`fabricated`, `very-weak`, `no-chain`, `other`) replace it, on the list rows and the detail. The `content-20261207` snapshot had no ruling for 613 of 961 narrations.
+- The detail has `pdf_file` (an id in `/api/files`), `pdf_page_start`, `pdf_page_end`, `tags`, `ruling_source`, `raw_content`, `created_at`.
+- On the site: ruling filters on search and all narrations with labels «من گھڑت یا جو من گھڑت کے معنی میں ہو», «شدید ضعیف یا جو اس کے معنی میں ہو», «سندا نہیں ملتی یا جو اس کے معنی میں ہو», «دیگر»; «حکم: …» under every search result; «حصہ · فصل · روایت N · PDF ص N» on the detail; previous / next narration; a sources page («مصادر», 532 books cited in footnotes, each linking to its narrations); narrators by century of death; contact (phone, email, feedback form) on every page.
+
+Fixed in the builder (`feat/rulings-data`): reads `ruling_text`, `ruling_category` and the PDF pages into new nullable columns (`ruling_category`, `pdf_url`, `pdf_page_start`, `pdf_page_end`; schema version stays 1 because older apps ignore them and `getHadith` reads them with a null fallback); `HADITH_CACHE_VERSION` forces one re-fetch of every narration; every narration and narrator is also re-fetched once a week on its own night (`isDueForRefresh`, about 140 + 50 requests a night); the build fails instead of publishing when fewer than 90% of narrations have a ruling or a category is unknown (`checkRulings`).
 
 ## What exists now
 
@@ -65,11 +74,16 @@ Tauri 2 shell around `apps/app/dist` (the web export). Plugins: opener (links an
 - **Security alerts left open (9 Dec 2026)**: `minimatch@10.2.6` inside `@expo/fingerprint` (build tooling, not in the app; the fix is minimatch 11, so it waits for an Expo SDK release), and `glib` 0.18 in the desktop shell (Linux build only, comes with Tauri's GTK libraries; goes away when Tauri moves on). Neither affects what users run.
 
 ## Next
-1. Development build on an Android phone; airplane-mode walkthrough of every screen (PLAN phase 2 "done when"); fix what the device shows.
-2. Content swap test on the device (keep a bookmark, publish a test release).
-3. Owner confirms app name, icon (still the Expo template icon — needs real artwork) and splash.
-4. Google Play: everything that does not need the account is ready in [`play-store.md`](play-store.md) (listing text in Urdu and English, Data safety and content rating answers, unneeded Android permissions removed, `eas submit` to internal testing as a draft). Meanwhile share `eas build --profile preview` APKs with testers. When the friend is back: create the app in Play Console, service account key, upload, and (new personal account) 12 testers for 14 days before production.
-5. Desktop: updater keys, `desktop-v1.0.0` tag, install on Windows 10, download page.
+
+The plan agreed on 11 Dec 2026, in order. One small PR per step; a preview APK to testers after each stage.
+
+1. **Correct data.** Merge `feat/rulings-data`, run the `content` workflow once by hand on `main` (the one full re-fetch, about 1,400 requests, one at a time), check the release has rulings for ~956 of 961 narrations. Then the content swap test on the phone (bookmarks survive). Sources: check whether the API lists them; if not, see whether the footnotes give a reliable list. Do not guess.
+2. **Rulings everywhere.** Ruling text under every search result and list item; ruling filter chips on search with the website's four labels and counts. Start the Play 14-day tester clock as soon as the friend's account allows; until then share preview APKs.
+3. **Reading page.** «حصہ · فصل · روایت · PDF ص» line; open the part's PDF (parts 1–8 and the three تعاقبات have one); previous / next narration; clean share text; the missing space between a number and the next word («۹۶۱روایات», seen on the phone).
+4. **Sources and narrators.** Sources list with its narrations; narrators by century and by «زیادہ تذکرہ».
+5. **Home and release.** Recent searches, the website's example chips, continue reading; About with contact and the feedback form; TalkBack labels, large-font check, `/code-review`; production v1.0.0.
+
+Also waiting on the owner: real icon and splash. Later, only if asked: daily narration notification, website links opening the app, iPhone, desktop (updater keys, `desktop-v1.0.0`, Windows 10 install, download page).
 
 ## Decisions on record
 
@@ -81,4 +95,5 @@ Tauri 2 shell around `apps/app/dist` (the web export). Plugins: opener (links an
 - No licence chosen yet: all rights reserved.
 - Desktop search runs on SQLite wasm (FTS5) inside the web export (23 Nov 2026).
 - Expo pinned to exactly `58.1.2` (SDK 58), with the other SDK packages aligned by `npx expo install --fix`; `expo-doctor` 20/20 (11 Dec 2026). Never run `npm audit fix --force`: it "fixes" the minimatch alert by downgrading Expo to 52. Security fixes go through `overrides` instead.
+- Website changes reach the app only through the builder; the builder fails rather than publish a snapshot with missing rulings (11 Dec 2026).
 - No CODEOWNERS file (it requested a review on every PR, including Dependabot's). Dependabot runs monthly, one grouped PR per ecosystem, minor and patch only; major upgrades by hand (9 Dec 2026).
