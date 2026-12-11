@@ -80,4 +80,5 @@ Tauri 2 shell around `apps/app/dist` (the web export). Plugins: opener (links an
 - Repository public (owner's choice); it was created fresh so it never contained the owner's older private project history. Never merge history from other repositories into it.
 - No licence chosen yet: all rights reserved.
 - Desktop search runs on SQLite wasm (FTS5) inside the web export (23 Nov 2026).
+- Expo pinned to exactly `58.1.2` (SDK 58), with the other SDK packages aligned by `npx expo install --fix`; `expo-doctor` 20/20 (11 Dec 2026). Never run `npm audit fix --force`: it "fixes" the minimatch alert by downgrading Expo to 52. Security fixes go through `overrides` instead.
 - No CODEOWNERS file (it requested a review on every PR, including Dependabot's). Dependabot runs monthly, one grouped PR per ecosystem, minor and patch only; major upgrades by hand (9 Dec 2026).
