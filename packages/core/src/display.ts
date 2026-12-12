@@ -12,3 +12,11 @@ const NEXT_TO = new RegExp(`(?<=${DIGIT_OR_LATIN}) | (?=${DIGIT_OR_LATIN})`, 'g'
 export function widenNarrowSpaces(text: string): string {
   return text.replace(NEXT_TO, '\u2005');
 }
+
+/**
+ * A series part's short name as its title gives it, in brackets: «غیر معتبر روایات کا فنی جائزہ
+ * (حصہ پنجم)» → «حصہ پنجم». Null when the title has no brackets (the تعاقب books).
+ */
+export function bookShortName(name: string): string | null {
+  return /\(([^)]+)\)\s*$/.exec(name)?.[1]?.trim() || null;
+}

@@ -19,7 +19,14 @@ export interface PrintableNarration {
   referenceBlocks: readonly Block[];
   /** The narration on the website, printed at the end. */
   url: string;
+  /** Lines under the title as the website shows them (who reviewed it, when it was published). */
+  credits?: readonly string[];
 }
+
+/**
+ * Joins the meta line. Not «·»: beside Urdu digits («PDF ص ۳۹۸») it reads as the digit zero.
+ */
+const META_SEPARATOR = '، ';
 
 export interface PrintFonts {
   urdu: string;
@@ -55,12 +62,13 @@ function blocks(list: readonly Block[], fonts: PrintFonts, cls = ''): string {
 
 export function printableNarrationHtml(n: PrintableNarration, fonts: PrintFonts): string {
   const urdu = `font-family:${fontValue(fonts.urdu)}`;
-  const meta = [n.book, n.chapter, n.pdfLabel].filter((x): x is string => !!x).map(escapeHtml).join(' · ');
+  const meta = [n.book, n.chapter, n.pdfLabel].filter((x): x is string => !!x).map(escapeHtml).join(META_SEPARATOR);
   const parts = [
     `<article dir="rtl" lang="ur" style="${escapeHtml(urdu)}">`,
     `<header class="title">${blocks(n.titleBlocks, fonts)}</header>`,
     n.ruling ? `<p class="ruling">${escapeHtml(n.ruling)}</p>` : '',
     `<p class="meta">${meta}</p>`,
+    ...(n.credits ?? []).map((c) => `<p class="meta">${escapeHtml(c)}</p>`),
     ...n.sections.map(
       (s) =>
         `<section>${s.heading ? `<h2>${escapeHtml(s.heading)}</h2>` : ''}\n${blocks(s.blocks, fonts)}</section>`,
@@ -72,6 +80,30 @@ export function printableNarrationHtml(n: PrintableNarration, fonts: PrintFonts)
     '</article>',
   ];
   return parts.filter(Boolean).join('\n');
+}
+
+const blockText = (list: readonly Block[]) => list.map((b) => b.runs.map((r) => r.text).join('')).join('\n');
+
+/**
+ * The same narration as plain text, for «کاپی» (copy the whole research): title, ruling,
+ * book line, credits, every section under its heading, the references, the link. The text
+ * is the parsed text exactly; only headings and blank lines are added between parts.
+ */
+export function narrationPlainText(n: PrintableNarration): string {
+  const meta = [n.book, n.chapter, n.pdfLabel].filter((x): x is string => !!x).join(META_SEPARATOR);
+  const parts = [
+    blockText(n.titleBlocks),
+    n.ruling ?? '',
+    meta,
+    (n.credits ?? []).join('\n'),
+    ...n.sections.map((s) => [s.heading, blockText(s.blocks)].filter(Boolean).join('\n')),
+    n.referenceBlocks.length ? `${n.referencesHeading}\n${blockText(n.referenceBlocks)}` : '',
+    n.url,
+  ];
+  return parts
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .join('\n\n');
 }
 
 /** Print styles for the fragment above; everything else on the page is hidden while printing. */

@@ -153,5 +153,12 @@
   "about.email": "Email",
   "about.feedback": "Send feedback or a correction",
   "about.feedbackHint": "The website's form; needs internet",
-  "hadith.print": "Print"
+  "hadith.print": "Print",
+  "hadith.reviewedBy": "Research and review: Mufti Tariq Amir Khan",
+  "hadith.published": "Published: {date}",
+  "hadith.headingsOnly": "Headings only",
+  "hadith.fullResearch": "Full research",
+  "hadith.copy": "Copy",
+  "hadith.copied": "Copied",
+  "hadith.contents": "Contents"
 }

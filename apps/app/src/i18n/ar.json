@@ -153,5 +153,12 @@
   "about.email": "البريد الإلكتروني",
   "about.feedback": "أرسل رأيك أو تصحيحًا",
   "about.feedbackHint": "نموذج الموقع، يحتاج إلى الإنترنت",
-  "hadith.print": "طباعة"
+  "hadith.print": "طباعة",
+  "hadith.reviewedBy": "تحقيق ومراجعة: المفتي طارق أمير خان",
+  "hadith.published": "تاريخ النشر: {date}",
+  "hadith.headingsOnly": "العناوين فقط",
+  "hadith.fullResearch": "البحث كاملاً",
+  "hadith.copy": "نسخ",
+  "hadith.copied": "تم النسخ",
+  "hadith.contents": "المحتويات"
 }
