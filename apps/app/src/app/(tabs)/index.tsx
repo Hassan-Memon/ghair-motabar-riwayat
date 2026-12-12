@@ -1,6 +1,6 @@
 import { addRecentSearch, clearRecentSearches } from '@tehqeqat/core';
 import { router } from 'expo-router';
-import { useDeferredValue, useEffect, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { HadithList } from '@/components/hadith/hadith-list';
@@ -9,6 +9,7 @@ import { AppText, Card, Chip, Icon, IconButton, SectionTitle, UrduText } from '@
 import { EmptyState } from '@/components/ui/states';
 import { TabHeader } from '@/components/ui/tab-header';
 import { setSearchFilters, useSearchFilters } from '@/features/search/filters';
+import { useSearchFocusRequest } from '@/features/shortcuts/shortcuts';
 import {
   useAnnouncements,
   useChapterNames,
@@ -33,6 +34,14 @@ export default function SearchScreen() {
   const { colors } = useColors();
   const { user, justUpdated, dismissUpdated } = useDb();
   const [text, setText] = useState('');
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  // `/` or Ctrl+K on desktop: focus the field and select what is in it.
+  useSearchFocusRequest(
+    useCallback(() => {
+      inputRef.current?.focus();
+      (inputRef.current as unknown as { select?: () => void } | null)?.select?.();
+    }, []),
+  );
   const query = useDeferredValue(text);
   const filters = useSearchFilters();
   const search = useSearch(query, filters);
@@ -178,6 +187,7 @@ export default function SearchScreen() {
         <View style={[styles.inputWrap, { backgroundColor: colors.surface, borderColor: colors.separator }]}>
           <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={18} color="textMuted" />
           <TextInput
+            ref={inputRef}
             maxFontSizeMultiplier={maxFontScale}
             value={text}
             onChangeText={setText}

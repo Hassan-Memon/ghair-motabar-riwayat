@@ -152,5 +152,6 @@
   "about.contactName": "Mufti Tariq Amir Khan Sahib",
   "about.email": "Email",
   "about.feedback": "Send feedback or a correction",
-  "about.feedbackHint": "The website's form; needs internet"
+  "about.feedbackHint": "The website's form; needs internet",
+  "hadith.print": "Print"
 }

@@ -1,13 +1,14 @@
 import '@/features/content/backgroundTask';
 
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 
 import { ErrorState } from '@/components/ui/states';
+import { useGlobalShortcuts } from '@/features/shortcuts/shortcuts';
 import { AppProviders, useColors, useT } from '@/providers/app-providers';
 import { startupFonts } from '@/theme/fonts';
 import { fontFamily } from '@/theme/tokens';
@@ -52,6 +53,8 @@ function AppStack() {
   useEffect(() => {
     void SplashScreen.hideAsync();
   }, []);
+
+  useGlobalShortcuts(useCallback(() => router.navigate('/'), []));
 
   const navTheme = useMemo(() => {
     const base = dark ? DarkTheme : DefaultTheme;
