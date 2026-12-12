@@ -32,8 +32,9 @@ const pulse = {
 /** Placeholder cards while a list loads. */
 export function ListSkeleton({ rows = 6 }: { rows?: number }) {
   const { colors } = useColors();
+  const { t } = useT();
   return (
-    <View style={styles.list} accessibilityLabel="loading" accessibilityRole="progressbar">
+    <View style={styles.list} accessibilityLabel={t('common.loading')} accessibilityRole="progressbar">
       {Array.from({ length: rows }, (_, i) => (
         <View key={i} style={[styles.card, { backgroundColor: colors.surface }]}>
           <Skeleton width="92%" height={18} />
