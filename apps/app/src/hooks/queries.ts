@@ -21,7 +21,6 @@ import {
   listHadithBySource,
   listHadithForDisplay,
   listHistory,
-  getLastRead,
   listNarrators,
   listRecentSearches,
   listSources,
@@ -220,15 +219,17 @@ export function useHistory() {
   });
 }
 
-/** The narration opened last, for «continue reading» on the home screen. */
+/**
+ * The narration opened last that this snapshot still has, for «continue reading» on the home
+ * screen (one removed or renamed by a content update is skipped).
+ */
 export function useLastRead() {
   const { user, content, generation } = useDb();
   return useQuery({
     queryKey: ['user', 'last-read', generation],
     queryFn: async () => {
-      const last = await getLastRead(user);
-      if (!last) return null;
-      const [item] = await listHadithBySlugs(content, [last.slug]);
+      const recent = await listHistory(user, 20);
+      const [item] = await listHadithBySlugs(content, recent.map((r) => r.slug));
       return item ?? null;
     },
   });

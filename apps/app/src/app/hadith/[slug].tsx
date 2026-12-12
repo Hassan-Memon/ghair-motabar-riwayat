@@ -34,33 +34,44 @@ export default function HadithScreen() {
     if (hadith.data) void recordOpened(user, slug).then(invalidateUser);
   }, [hadith.data, user, slug, invalidateUser]);
 
-  // Reading position: saved as a fraction of the scrollable height shortly after scrolling stops.
+  // Reading position: the scroll offset, saved shortly after scrolling stops and flushed when
+  // the reader leaves (Back, or previous / next, which reuses this screen with a new slug).
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const restored = useRef(resume !== '1');
-  useEffect(() => () => clearTimeout(saveTimer.current), []);
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
-    const range = contentSize.height - layoutMeasurement.height;
-    if (range <= 0 || !restored.current) return;
-    const fraction = contentOffset.y / range;
-    clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => void saveScroll(user, slug, fraction), 600);
+  const pending = useRef<{ slug: string; offset: number; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const flush = () => {
+    const p = pending.current;
+    if (!p) return;
+    clearTimeout(p.timer);
+    pending.current = null;
+    void saveScroll(user, p.slug, p.offset);
   };
-  // Layout and content size arrive in either order (on web, content first); restore once both are known.
+  useEffect(() => flush, [slug, user]); // eslint-disable-line react-hooks/exhaustive-deps
+  const restored = useRef(resume !== '1');
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!restored.current) return;
+    if (pending.current) clearTimeout(pending.current.timer);
+    pending.current = { slug, offset: e.nativeEvent.contentOffset.y, timer: setTimeout(flush, 600) };
+  };
+  // Restore once the page has stopped growing (fonts, the open section), so the offset lands on
+  // the same text: each layout or size change restarts a short wait.
   const viewport = useRef(0);
   const content = useRef(0);
-  const tryRestore = () => {
-    const range = content.current - viewport.current;
-    if (restored.current || viewport.current === 0 || range <= 0) return;
-    restored.current = true;
-    void getScroll(user, slug).then((fraction) => {
-      if (fraction > 0) scrollRef.current?.scrollTo({ y: fraction * range, animated: false });
-    });
+  const restoreTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(restoreTimer.current), []);
+  const scheduleRestore = () => {
+    if (restored.current || viewport.current === 0 || content.current === 0) return;
+    clearTimeout(restoreTimer.current);
+    restoreTimer.current = setTimeout(() => {
+      restored.current = true;
+      void getScroll(user, slug).then((offset) => {
+        const max = Math.max(0, content.current - viewport.current);
+        if (offset > 0) scrollRef.current?.scrollTo({ y: Math.min(offset, max), animated: false });
+      });
+    }, 350);
   };
   const onContentSizeChange = (_w: number, height: number) => {
     content.current = height;
-    tryRestore();
+    scheduleRestore();
   };
 
   const openSections = useMemo(() => {
@@ -146,7 +157,7 @@ export default function HadithScreen() {
           scrollEventThrottle={250}
           onLayout={(e) => {
             viewport.current = e.nativeEvent.layout.height;
-            tryRestore();
+            scheduleRestore();
           }}
           onContentSizeChange={onContentSizeChange}>
           <RichText blocks={h.titleBlocks} tokens={tokens} size={typeScale.title + 2} />
