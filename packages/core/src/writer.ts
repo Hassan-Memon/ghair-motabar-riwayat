@@ -79,6 +79,23 @@ export async function insertHadith(db: DbAdapter, h: HadithInput, chapterName: s
   }
 }
 
+export interface SourceInput {
+  name: string;
+  sort_order: number;
+  /** The website's count of citing narrations. */
+  count: number;
+  /** Ids of the citing narrations, in the website's order. */
+  hadith_ids: string[];
+}
+
+export async function insertSource(db: DbAdapter, s: SourceInput): Promise<void> {
+  await db.run('INSERT INTO sources (name, sort_order, count) VALUES (?, ?, ?)', [s.name, s.sort_order, s.count]);
+  let position = 0;
+  for (const id of s.hadith_ids) {
+    await db.run('INSERT OR IGNORE INTO hadith_sources (source, hadith_id, position) VALUES (?, ?, ?)', [s.name, id, position++]);
+  }
+}
+
 export interface NarratorInput {
   id: string;
   slug: string;

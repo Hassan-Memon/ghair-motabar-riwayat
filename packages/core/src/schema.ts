@@ -6,8 +6,8 @@
  *
  * Bump CONTENT_SCHEMA_VERSION whenever a column the app reads changes meaning or is removed.
  * The app refuses a snapshot whose version is newer than the one it was built with.
- * Adding a nullable column needs no bump: older apps ignore it, and the app reads it with a
- * fallback to null so it also works on an older snapshot.
+ * Adding a nullable column or a new table needs no bump: older apps ignore it, and the app
+ * reads it with a fallback (null, or an empty list) so it also works on an older snapshot.
  */
 
 export const CONTENT_SCHEMA_VERSION = 1;
@@ -99,6 +99,22 @@ CREATE TABLE hadith_narrators (
   PRIMARY KEY (hadith_id, narrator_slug)
 );
 CREATE INDEX hadith_narrators_narrator ON hadith_narrators(narrator_slug);
+
+-- The books cited in the footnotes («مصادر»), as the website lists them, and the narrations
+-- whose footnotes cite each. Added 12 Dec 2026; absent from older snapshots.
+CREATE TABLE sources (
+  name TEXT PRIMARY KEY,
+  sort_order INTEGER NOT NULL,      -- the website's order (most cited first)
+  count INTEGER NOT NULL            -- the website's count of citing narrations
+);
+
+CREATE TABLE hadith_sources (
+  source TEXT NOT NULL,
+  hadith_id TEXT NOT NULL,
+  position INTEGER NOT NULL,        -- the website's order within the source
+  PRIMARY KEY (source, hadith_id)
+);
+CREATE INDEX hadith_sources_hadith ON hadith_sources(hadith_id);
 
 CREATE TABLE announcements (
   id TEXT PRIMARY KEY,

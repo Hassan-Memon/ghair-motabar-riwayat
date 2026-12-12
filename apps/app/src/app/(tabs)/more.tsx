@@ -24,6 +24,12 @@ export default function MoreScreen() {
             onPress={() => router.push('/history')}
           />
           <ListRow
+            icon={{ ios: 'books.vertical', android: 'menu_book', web: 'menu_book' }}
+            label={t('sources.title')}
+            detail={t('more.sourcesHint')}
+            onPress={() => router.push('/sources')}
+          />
+          <ListRow
             icon={{ ios: 'doc.richtext', android: 'picture_as_pdf', web: 'picture_as_pdf' }}
             label={t('more.library')}
             onPress={() => router.push('/library')}

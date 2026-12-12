@@ -7,7 +7,8 @@
  * cache so a nightly run only fetches narrations whose `updated_at` changed (and the
  * narrators linked to them). A cold run makes about 1,400 requests. Because the website can
  * change fields without touching `updated_at`, each item is also re-fetched once a week, on
- * its own night (about 140 narrations and 50 narrators a night).
+ * its own night (about 140 narrations and 50 narrators a night), and each cited source once a
+ * fortnight (about 40 a night).
  *
  * Refuses to write a snapshot whose rulings look wrong (see `checkRulings`).
  *
@@ -31,10 +32,12 @@ import {
   htmlToText,
   insertHadith,
   insertNarrator,
+  insertSource,
   parseSections,
   type ContentManifest,
   type HadithInput,
   type NarratorInput,
+  type SourceInput,
 } from '@tehqeqat/core';
 import { NodeDb } from '@tehqeqat/core/node';
 
@@ -107,6 +110,7 @@ async function main() {
   mkdirSync(OUT, { recursive: true });
   mkdirSync(join(CACHE, 'hadith'), { recursive: true });
   mkdirSync(join(CACHE, 'narrators'), { recursive: true });
+  mkdirSync(join(CACHE, 'sources'), { recursive: true });
   const t0 = Date.now();
 
   // 1. The list of narrations (id, slug, updated_at).
@@ -181,6 +185,59 @@ async function main() {
     if (++nFetched % 50 === 0) console.log(`  narrators fetched: ${nFetched}`);
   }
   console.log(`narrators: ${nFetched} fetched, ${narratorDetails.length - nFetched} from cache`);
+
+  // 4b. Sources («مصادر»): the list every night; a source's narrations when its count changed,
+  // when it cites a narration this build does not know and the narration list changed since
+  // it was fetched (a renamed slug), or on its own night once a fortnight.
+  // Sources are secondary: trouble with them is logged and never stops the snapshot that
+  // carries the narrations and rulings. A failed source keeps its cached copy, or is left out.
+  const idBySlug = new Map(details.map((d) => [d.slug, d.id]));
+  const listKey = fileKey([...idBySlug.keys()].sort().join('\n'));
+  const sameName = (a: string, b: string) => a.trim().normalize('NFC') === b.trim().normalize('NFC');
+  const listFile = join(CACHE, 'sources', '_list.json');
+  let sourceList: Api.SourceRow[] = [];
+  try {
+    const { books } = await getJson<{ books: Api.SourceRow[] }>('sources');
+    assert(Array.isArray(books) && books.every((s) => typeof s.name === 'string' && typeof s.count === 'number'), 'sources');
+    sourceList = books;
+    writeFileSync(listFile, JSON.stringify(books));
+  } catch (e) {
+    sourceList = readCache<Api.SourceRow[]>(listFile) ?? [];
+    console.warn(`sources list failed (${(e as Error).message}); using ${sourceList.length} cached`);
+  }
+  const seen = new Set<string>();
+  sourceList = sourceList.filter((s) => !seen.has(s.name) && !!seen.add(s.name));
+
+  const sources: SourceInput[] = [];
+  let sFetched = 0;
+  const unknownSlugs = new Set<string>();
+  for (const row of sourceList) {
+    const file = join(CACHE, 'sources', `${fileKey(row.name)}.json`);
+    const cached = readCache<{ count: number; slugs: string[]; listKey?: string }>(file);
+    let slugs = cached?.slugs;
+    const renamed = !!cached && cached.listKey !== listKey && cached.slugs.some((s) => !idBySlug.has(s));
+    if (!cached || cached.count !== row.count || renamed || isDueForRefresh(`source:${row.name}`, NOW, 14)) {
+      try {
+        const d = await getJson<Api.SourceDetail>(`sources?name=${enc(row.name)}`);
+        assert(typeof d.name === 'string' && sameName(d.name, row.name) && Array.isArray(d.narrations), `source ${row.name}`);
+        slugs = d.narrations.map((n) => n.slug);
+        writeFileSync(file, JSON.stringify({ count: row.count, slugs, listKey }));
+        if (++sFetched % 50 === 0) console.log(`  sources fetched: ${sFetched}`);
+      } catch (e) {
+        console.warn(`source ${row.name}: ${(e as Error).message}; ${slugs ? 'keeping the cached copy' : 'left out'}`);
+      }
+    }
+    if (!slugs) continue;
+    const ids: string[] = [];
+    for (const slug of slugs) {
+      const id = idBySlug.get(slug);
+      if (id) ids.push(id);
+      else unknownSlugs.add(slug);
+    }
+    sources.push({ name: row.name, sort_order: sources.length, count: row.count, hadith_ids: ids });
+  }
+  console.log(`sources: ${sources.length} of ${sourceList.length} (${sFetched} fetched)`);
+  if (unknownSlugs.size) console.warn(`sources cite narrations not in the list: ${[...unknownSlugs].join(', ')}`);
 
   // 5. Write the database.
   const dbPath = join(OUT, `hadith-v${CONTENT_SCHEMA_VERSION}.sqlite`);
@@ -309,6 +366,11 @@ async function main() {
       };
       feed(input);
       await insertNarrator(db, input);
+    }
+
+    for (const s of sources) {
+      feed(s);
+      await insertSource(db, s);
     }
 
     for (const a of announcements ?? []) {

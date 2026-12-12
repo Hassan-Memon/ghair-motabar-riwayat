@@ -106,6 +106,18 @@ export interface NarratorDetail {
   related?: { slug: string }[];
 }
 
+/** `/api/sources`: the books cited in the footnotes, most cited first (seen 12 Dec 2026). */
+export interface SourceRow {
+  name: string;
+  count: number;
+}
+
+/** `/api/sources?name=…`: the narrations whose footnotes cite one source. */
+export interface SourceDetail {
+  name: string;
+  narrations: { slug: string; title: string }[];
+}
+
 export interface Announcement {
   id: string;
   type: string;
