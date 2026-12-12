@@ -177,5 +177,11 @@
   "home.cardLibrary": "المكتبة",
   "home.cardAbout": "التعريف",
   "home.chapterSamples": "روايات من بعض الأبواب",
-  "home.narratorSamples": "بعض الرواة — أسماء جديدة في كل مرة"
+  "home.narratorSamples": "بعض الرواة — أسماء جديدة في كل مرة",
+  "books.series": "الأجزاء",
+  "books.other": "كتب أخرى",
+  "about.contents": "فهرس المحتويات",
+  "about.contentsCount": "{n} عنوانًا",
+  "about.fromWebsite": "من صفحة التعريف في الموقع، متاحة دون إنترنت",
+  "about.scanMissing": "هذه الصفحة غير موجودة"
 }

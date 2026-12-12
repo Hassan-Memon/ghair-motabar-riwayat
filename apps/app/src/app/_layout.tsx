@@ -106,6 +106,7 @@ function AppStack() {
             title: t('search.filters'),
           }}
         />
+        <Stack.Screen name="scan" options={{ presentation: 'modal', title: '' }} />
         <Stack.Screen name="books/[book]" options={{ title: t('books.title') }} />
         <Stack.Screen name="chapters/[slug]" options={{ title: t('all.chapters') }} />
         <Stack.Screen name="narrators/[slug]" options={{ title: t('narrators.title') }} />

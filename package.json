@@ -11,6 +11,7 @@
     "typecheck": "npm --workspaces --if-present run typecheck",
     "lint": "npm --workspace apps/app run lint",
     "content:build": "npm --workspace packages/content run build-snapshot",
-    "content:pull": "npm --workspace packages/content run pull --"
+    "content:pull": "npm --workspace packages/content run pull --",
+    "content:about": "npm --workspace packages/content run content:about --"
   }
 }
