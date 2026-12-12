@@ -1,16 +1,16 @@
 import { countByCentury, normalize, sortNarrators, type NarratorListItem, type NarratorSort } from '@tehqeqat/core';
 import { router } from 'expo-router';
 import { memo, useDeferredValue, useMemo, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { FilterField } from '@/components/ui/filter-field';
-import { AppText, Card, Chip, Segmented, UrduText } from '@/components/ui/primitives';
+import { AppText, Chip, Segmented, UrduText } from '@/components/ui/primitives';
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states';
 import { TabHeader } from '@/components/ui/tab-header';
 import { useNarrators } from '@/hooks/queries';
 import { formatNumber, type MessageKey, type Translate } from '@/i18n';
 import { useColors, useT } from '@/providers/app-providers';
-import { fontFamily, maxContentWidth, space } from '@/theme/tokens';
+import { fontFamily, maxContentWidth, radius, smoothCorners, space } from '@/theme/tokens';
 
 const firstLetter = (name: string) => normalize(name).charAt(0);
 
@@ -103,7 +103,7 @@ export default function NarratorsScreen() {
           contentContainerStyle={styles.content}
           keyboardDismissMode="on-drag"
           initialNumToRender={10}
-          renderItem={({ item }) => <NarratorCard n={item} />}
+          renderItem={({ item, index }) => <NarratorRow n={item} first={index === 0} last={index === items.length - 1} />}
           ListEmptyComponent={
             <EmptyState icon={{ ios: 'person.crop.circle.badge.questionmark', android: 'person_search', web: 'person_search' }} title={t('search.noResults', { query: filter })} />
           }
@@ -113,13 +113,23 @@ export default function NarratorsScreen() {
   );
 }
 
-const NarratorCard = memo(function NarratorCard({ n }: { n: NarratorListItem }) {
+/** One row of the list; the rows together read as one group divided by hairlines, not a card each. */
+const NarratorRow = memo(function NarratorRow({ n, first, last }: { n: NarratorListItem; first: boolean; last: boolean }) {
   const { t } = useT();
+  const { colors } = useColors();
   const mentions = n.hadith_count === 1 ? t('narrators.mentionsOne') : t('narrators.mentions', { count: n.hadith_count });
   return (
-    <Card
+    <Pressable
+      accessibilityRole="button"
       accessibilityLabel={[n.name, n.arabic_name, n.death_note, mentions].filter(Boolean).join('۔ ')}
-      onPress={() => router.push({ pathname: '/narrators/[slug]', params: { slug: n.slug } })}>
+      onPress={() => router.push({ pathname: '/narrators/[slug]', params: { slug: n.slug } })}
+      style={({ pressed }) => [
+        styles.row,
+        { backgroundColor: pressed ? colors.surfaceSunken : colors.surface },
+        first && styles.rowFirst,
+        last && styles.rowLast,
+        !last && { borderBottomColor: colors.separator, borderBottomWidth: StyleSheet.hairlineWidth },
+      ]}>
       <UrduText>{n.name}</UrduText>
       {n.arabic_name ? (
         <AppText variant="caption" color="textSecondary" style={{ fontFamily: fontFamily.arabic }}>
@@ -136,13 +146,16 @@ const NarratorCard = memo(function NarratorCard({ n }: { n: NarratorListItem }) 
           {mentions}
         </AppText>
       </View>
-    </Card>
+    </Pressable>
   );
 });
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   chips: { gap: space.xs, paddingVertical: space.xs },
-  content: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', padding: space.lg, gap: space.md, paddingBottom: space.xxl * 2 },
+  content: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', padding: space.lg, paddingBottom: space.xxl * 2 },
+  row: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.xxs },
+  rowFirst: { borderTopStartRadius: radius.lg, borderTopEndRadius: radius.lg, ...smoothCorners },
+  rowLast: { borderBottomStartRadius: radius.lg, borderBottomEndRadius: radius.lg, ...smoothCorners },
   meta: { flexDirection: 'row', gap: space.md, flexWrap: 'wrap' },
 });

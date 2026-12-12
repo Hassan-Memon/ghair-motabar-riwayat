@@ -153,5 +153,12 @@
   "about.email": "ای میل",
   "about.feedback": "اپنی رائے یا تصحیح بھیجیں",
   "about.feedbackHint": "ویب سائٹ کا فارم، انٹرنیٹ درکار ہے",
-  "hadith.print": "پرنٹ کریں"
+  "hadith.print": "پرنٹ کریں",
+  "hadith.reviewedBy": "تحقیق و نظرِ ثانی: مفتی طارق امیر خان صاحب",
+  "hadith.published": "تاریخِ اشاعت: {date}",
+  "hadith.headingsOnly": "صرف عنوانات",
+  "hadith.fullResearch": "مکمل تحقیق",
+  "hadith.copy": "کاپی",
+  "hadith.copied": "کاپی ہو گئی",
+  "hadith.contents": "فہرستِ مضامین"
 }

@@ -1,6 +1,8 @@
 import {
+  bookShortName,
   getScroll,
   hadithWebUrl,
+  narrationPlainText,
   normalize,
   printableNarrationHtml,
   recordOpened,
@@ -9,8 +11,9 @@ import {
   toggleBookmark,
   type Block,
 } from '@tehqeqat/core';
+import * as Clipboard from 'expo-clipboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useRef, type ComponentRef } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, Share, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { canPrint, printHtml } from '@/features/print/print';
@@ -19,9 +22,10 @@ import { openExternal } from '@/lib/open-external';
 import { Accordion } from '@/components/hadith/accordion';
 import { HAS_HUKM_LABEL, HadithCard, type HadithCardItem } from '@/components/hadith/hadith-card';
 import { RichText } from '@/components/hadith/rich-text';
-import { AppText, Badge, Button, Card, Chip, IconButton, ScreenScroll, SectionTitle } from '@/components/ui/primitives';
+import { AppText, Badge, Button, Card, Chip, Group, IconButton, ListRow, ScreenScroll, SectionTitle } from '@/components/ui/primitives';
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states';
 import { useChapterNames, useHadith, useInvalidateUser, useIsBookmarked, useNeighbours } from '@/hooks/queries';
+import { formatDate } from '@/i18n';
 import { useColors, useDb, useSettings, useT } from '@/providers/app-providers';
 import { fontFamily, space, typeScale } from '@/theme/tokens';
 import { useTypography } from '@/theme/typography';
@@ -32,7 +36,7 @@ const plain = (blocks: readonly Block[]) => blocks.map((b) => b.runs.map((r) => 
 export default function HadithScreen() {
   // `resume`: opened from «continue reading», so return to where the reader left off.
   const { slug, q, resume } = useLocalSearchParams<{ slug: string; q?: string; resume?: string }>();
-  const { t } = useT();
+  const { t, lang } = useT();
   const { colors } = useColors();
   const { user } = useDb();
   const { settings, update } = useSettings();
@@ -97,6 +101,37 @@ export default function HadithScreen() {
     return matched.some(Boolean) ? matched : secs.map((_, i) => i === 0);
   }, [hadith.data, tokens]);
 
+  // Which sections are open: as above on arrival, then the reader's (one tap, «صرف عنوانات» or
+  // «مکمل تحقیق», or a line of the contents). The last index is the references.
+  const [chosen, setChosen] = useState<{ slug: string; open: boolean[] } | null>(null);
+  const sectionCount = (hadith.data?.sectionBlocks.length ?? 0) + 1;
+  const open = chosen?.slug === slug ? chosen.open : [...openSections, false];
+  const setOpenAt = (i: number, value: boolean) => {
+    const next = Array.from({ length: sectionCount }, (_, k) => open[k] ?? false);
+    next[i] = value;
+    setChosen({ slug, open: next });
+  };
+  const setAll = (value: boolean) => setChosen({ slug, open: Array.from({ length: sectionCount }, () => value) });
+
+  // Where the sections sit, for the contents list: the group's offset in the page plus each
+  // section's offset in the group.
+  const groupY = useRef(0);
+  const sectionY = useRef<number[]>([]);
+  const relatedY = useRef(0);
+  const scrollToY = (y: number) => scrollRef.current?.scrollTo({ y: Math.max(0, y - space.sm), animated: true });
+  const goToSection = (i: number) => {
+    setOpenAt(i, true);
+    // After the section has opened and laid out.
+    requestAnimationFrame(() => requestAnimationFrame(() => scrollToY(groupY.current + (sectionY.current[i] ?? 0))));
+  };
+
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const id = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(id);
+  }, [copied]);
+
   const { urdu: urduFace } = useTypography();
   const rulingLineOf = (blocks: readonly Block[]) => {
     const ruling = plain(blocks).trim();
@@ -132,27 +167,43 @@ export default function HadithScreen() {
         : t('hadith.pdfPage', { page: h.pdf_page_start });
   // Browsers open a PDF at `#page=`; phone PDF viewers open it at the start.
   const openPdf = h?.pdf_url ? () => openExternal(`${h.pdf_url}#page=${h.pdf_page_start ?? 1}`) : undefined;
+  // As the website shows under the title: who reviewed the research, and when it was published.
+  const credits = h
+    ? [t('hadith.reviewedBy'), ...(h.authored_at ? [t('hadith.published', { date: formatDate(lang, h.authored_at) })] : [])]
+    : [];
+  const printable = () =>
+    h
+      ? {
+          titleBlocks: h.titleBlocks,
+          ruling: rulingLineOf(h.hukmBlocks),
+          book: h.book,
+          chapter: h.chapter ? (chapterNames.data?.[h.chapter] ?? h.chapter) : null,
+          pdfLabel,
+          sections: h.sectionBlocks,
+          referencesHeading: t('hadith.references'),
+          referenceBlocks: h.referenceBlocks,
+          url: hadithWebUrl(h.slug),
+          credits,
+        }
+      : null;
   // Desktop and browser: a clean copy of the narration on paper (Ctrl+P on this screen).
   const print =
     canPrint && h
       ? () =>
           printHtml(
-            printableNarrationHtml(
-              {
-                titleBlocks: h.titleBlocks,
-                ruling: rulingLineOf(h.hukmBlocks),
-                book: h.book,
-                chapter: h.chapter ? (chapterNames.data?.[h.chapter] ?? h.chapter) : null,
-                pdfLabel,
-                sections: h.sectionBlocks,
-                referencesHeading: t('hadith.references'),
-                referenceBlocks: h.referenceBlocks,
-                url: hadithWebUrl(h.slug),
-              },
-              { urdu: urduFace === 'jameel' ? fontFamily.jameel : fontFamily.mehr, arabic: fontFamily.arabic },
-            ),
+            printableNarrationHtml(printable()!, {
+              urdu: urduFace === 'jameel' ? fontFamily.jameel : fontFamily.mehr,
+              arabic: fontFamily.arabic,
+            }),
           )
       : undefined;
+  // «کاپی»: the whole research as text, as the website's copy button gives it.
+  const copy = async () => {
+    const n = printable();
+    if (!n) return;
+    await Clipboard.setStringAsync(narrationPlainText(n));
+    setCopied(true);
+  };
   useScreenShortcut('p', print);
   useScreenShortcut('b', h ? () => void toggle() : undefined);
   const goTo = (item: HadithCardItem) => router.replace({ pathname: '/hadith/[slug]', params: { slug: item.slug } });
@@ -206,8 +257,13 @@ export default function HadithScreen() {
           }}
           onContentSizeChange={onContentSizeChange}>
           <RichText blocks={h.titleBlocks} tokens={tokens} size={typeScale.title + 2} />
+          {/* The website's breadcrumb: part, section, chapter, PDF page. */}
           <View style={styles.badges}>
-            <Badge label={h.book} onPress={() => router.push({ pathname: '/books/[book]', params: { book: h.book } })} />
+            <Badge
+              label={bookShortName(h.book) ?? h.book}
+              onPress={() => router.push({ pathname: '/books/[book]', params: { book: h.book } })}
+            />
+            {h.type ? <Badge label={h.type} /> : null}
             {h.chapter ? (
               <Badge
                 label={chapterNames.data?.[h.chapter] ?? h.chapter}
@@ -216,9 +272,17 @@ export default function HadithScreen() {
             ) : null}
             {pdfLabel ? <Badge label={pdfLabel} onPress={openPdf} /> : null}
           </View>
+          <View style={styles.credits}>
+            {credits.map((c) => (
+              <AppText key={c} variant="caption" color="textSecondary">
+                {c}
+              </AppText>
+            ))}
+          </View>
 
           {h.hukmBlocks.length > 0 ? (
-            <Card>
+            // The ruling stands apart from the research: a bar of the primary colour on its start edge.
+            <Card style={{ borderStartWidth: 3, borderStartColor: colors.primary }}>
               <AppText variant="caption" color="primary" weight="bold">
                 {t('hadith.hukm')}
               </AppText>
@@ -226,21 +290,57 @@ export default function HadithScreen() {
             </Card>
           ) : null}
 
-          {h.sectionBlocks.map((s, i) => (
-            <Accordion
-              key={`${slug}-${i}`}
-              urduTitle={s.heading || undefined}
-              title={s.heading ? undefined : t('hadith.section', { n: i + 1 })}
-              initiallyOpen={openSections[i]}>
-              <RichText blocks={s.blocks} tokens={tokens} onFootnote={onFootnote} />
-            </Accordion>
-          ))}
+          <View style={styles.badges}>
+            <Chip label={t('hadith.headingsOnly')} onPress={() => setAll(false)} />
+            <Chip label={t('hadith.fullResearch')} onPress={() => setAll(true)} />
+            <Chip label={copied ? t('hadith.copied') : t('hadith.copy')} selected={copied} onPress={() => void copy()} />
+          </View>
 
-          {h.referenceBlocks.length > 0 ? (
-            <Accordion title={t('hadith.references')}>
-              <RichText blocks={h.referenceBlocks} size={16} />
+          {h.sectionBlocks.length > 1 ? (
+            <Accordion title={t('hadith.contents')}>
+              <View>
+                {h.sectionBlocks.map((s, i) => (
+                  <ListRow key={i} label={s.heading || t('hadith.section', { n: i + 1 })} onPress={() => goToSection(i)} />
+                ))}
+                {h.referenceBlocks.length > 0 ? (
+                  <ListRow label={t('hadith.references')} onPress={() => goToSection(h.sectionBlocks.length)} />
+                ) : null}
+                {h.relatedTitles.length > 0 ? (
+                  <ListRow label={t('hadith.related')} onPress={() => scrollToY(relatedY.current)} last />
+                ) : null}
+              </View>
             </Accordion>
           ) : null}
+
+          {/* One group, sections divided by hairlines, not a card each. */}
+          <View onLayout={(e) => (groupY.current = e.nativeEvent.layout.y)}>
+            <Group>
+              {h.sectionBlocks.map((s, i) => (
+                <Accordion
+                  key={`${slug}-${i}`}
+                  grouped
+                  first={i === 0}
+                  urduTitle={s.heading || undefined}
+                  title={s.heading ? undefined : t('hadith.section', { n: i + 1 })}
+                  open={open[i] ?? false}
+                  onToggle={(v) => setOpenAt(i, v)}
+                  onLayout={(e) => (sectionY.current[i] = e.nativeEvent.layout.y)}>
+                  <RichText blocks={s.blocks} tokens={tokens} onFootnote={onFootnote} />
+                </Accordion>
+              ))}
+              {h.referenceBlocks.length > 0 ? (
+                <Accordion
+                  grouped
+                  first={h.sectionBlocks.length === 0}
+                  title={t('hadith.references')}
+                  open={open[h.sectionBlocks.length] ?? false}
+                  onToggle={(v) => setOpenAt(h.sectionBlocks.length, v)}
+                  onLayout={(e) => (sectionY.current[h.sectionBlocks.length] = e.nativeEvent.layout.y)}>
+                  <RichText blocks={h.referenceBlocks} size={16} />
+                </Accordion>
+              ) : null}
+            </Group>
+          </View>
 
           <View style={styles.tools}>
             <AppText variant="caption" color="textSecondary">
@@ -267,7 +367,9 @@ export default function HadithScreen() {
 
           {h.relatedTitles.length > 0 ? (
             <>
-              <SectionTitle>{t('hadith.related')}</SectionTitle>
+              <View onLayout={(e) => (relatedY.current = e.nativeEvent.layout.y)}>
+                <SectionTitle>{t('hadith.related')}</SectionTitle>
+              </View>
               {h.relatedTitles.map((r) => (
                 <HadithCard key={r.slug} item={r} chapterName={r.chapter ? chapterNames.data?.[r.chapter] : undefined} />
               ))}
@@ -312,6 +414,7 @@ export default function HadithScreen() {
 const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row', gap: space.sm },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  credits: { gap: space.xxs },
   tools: { flexDirection: 'row', alignItems: 'center', gap: space.sm, justifyContent: 'center' },
   neighbours: { flexDirection: 'row', gap: space.sm },
   neighbour: { flex: 1, gap: space.xs },

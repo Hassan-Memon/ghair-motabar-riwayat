@@ -12,8 +12,15 @@ Where the work stands, what was learned, and exactly where to pick up. Update th
 | 3 · Mobile release | Config done (`eas.json`, OTA, scheme, privacy page); builds and store steps need accounts |
 | 4 · Desktop | Shell and workflow done; updater and a Windows 10 install test remain |
 | 5 · Polish and public release | Not started (announcements banner and PDF library already in) |
-| 6 · Match the 12 Dec website | Planned (steps 19–23) |
-| 7 · Theme and motion review | Steps 24, 25, 27, 28 done on `feat/theme-motion` (checked on web at 390 px); 26 waits for step 19; haptics wait for the owner |
+| 6 · Match the 12 Dec website | Step 19 done (`feat/narration-page`, with Phase 7 step 26); 20–23 in progress |
+| 7 · Theme and motion review | Steps 24–28 done (`feat/theme-motion`; 26 on `feat/narration-page`); haptics wait for the owner |
+
+## Narration page, 12 Dec 2026 (`feat/narration-page`, PLAN step 19 and 26)
+
+- Under the title, as on the website: the breadcrumb (the part's short name from its title, `bookShortName` in core; the section; the chapter; the PDF page), «تحقیق و نظرِ ثانی: مفتی طارق امیر خان صاحب» and «تاریخِ اشاعت» from `authored_at`.
+- «صرف عنوانات / مکمل تحقیق» close or open every section; «کاپی» copies the whole research as text (`narrationPlainText` in core, tested; `expo-clipboard`, a native module, so the next phone build needs it); «فہرستِ مضامین» lists the sections, the references and the related narrations, and a line opens that section and scrolls to it.
+- Step 26: the sections are one group divided by hairlines (`Accordion grouped`, controlled by the screen); the ruling has a primary bar on its start edge; narrators are one grouped list. Print gets the credits and joins its meta line with «، ».
+- Checked on web at 390 px in RTL: open all (26,634 characters of text) and close all (4,257), a contents line lands on its section open, copy puts 24,535 characters on the clipboard; no console errors.
 
 ## Theme and motion, 12 Dec 2026 (`feat/theme-motion`, PLAN Phase 7)
 
@@ -116,7 +123,7 @@ The plan agreed on 11 Dec 2026, in order. One small PR per step; a preview APK t
 
 7. **Match the 12 Dec website** — PLAN Phase 6, steps 19–23, one PR each. Waiting on the owner for step 23 (About: read the website's page in the builder, or link to it) and on whether the five narrations ruled «not-established» or «baseless» should also count under «دیگر» (today they do not, on the website or in the app).
 8. **Nightly schedule**: GitHub did not start the scheduled content runs of 11 and 12 Dec. Watch tonight's; if it is skipped again, move the cron off the hour (GitHub drops scheduled runs at busy times, especially at minute 0).
-9. **Theme and motion review** — PLAN Phase 7: 24, 25, 27, 28 on `feat/theme-motion` (see «Theme and motion, 12 Dec 2026»). Left: feel it on an Android release build; step 26 (fewer cards on the narration page and narrators) with step 19. Ask the owner: haptics need Android's vibration permission, which the store listing says the app does not take.
+9. **Theme and motion review** — PLAN Phase 7 done (`feat/theme-motion`, step 26 on `feat/narration-page`). Left: feel it on an Android release build. Ask the owner: haptics need Android's vibration permission, which the store listing says the app does not take.
 
 Also waiting on the owner: real icon and splash. Later, only if asked: daily narration notification, website links opening the app, iPhone, desktop (updater keys, `desktop-v1.0.0`, Windows 10 install, download page).
 

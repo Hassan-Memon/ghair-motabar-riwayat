@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { widenNarrowSpaces } from '../src/display';
+import { bookShortName, widenNarrowSpaces } from '../src/display';
 
 describe('widenNarrowSpaces', () => {
   it('widens a space after or before Urdu, Arabic and Latin digits', () => {
@@ -13,5 +13,17 @@ describe('widenNarrowSpaces', () => {
   it('leaves spaces between words alone', () => {
     expect(widenNarrowSpaces('انٹرنیٹ کے بغیر · ۹۶۱ روایات')).toBe('انٹرنیٹ کے بغیر ·\u2005۹۶۱\u2005روایات');
     expect(widenNarrowSpaces('حکم کے لحاظ سے')).toBe('حکم کے لحاظ سے');
+  });
+});
+
+describe('bookShortName', () => {
+  it('takes the part from the brackets at the end of the title', () => {
+    expect(bookShortName('غیر معتبر روایات کا فنی جائزہ (حصہ پنجم)')).toBe('حصہ پنجم');
+    expect(bookShortName('غیر معتبر روایات کا فنی جائزہ (گیارہواں حصہ)')).toBe('گیارہواں حصہ');
+  });
+
+  it('is null for a title without a bracketed part', () => {
+    expect(bookShortName('حضرت مولانا محمد یونس جونپوری صاحب رحمۃ اللہ علیہ کا من گھڑت روایات پر تعاقب')).toBeNull();
+    expect(bookShortName('()')).toBeNull();
   });
 });
