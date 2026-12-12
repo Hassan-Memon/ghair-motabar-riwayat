@@ -34,9 +34,12 @@ export const HadithCard = memo(function HadithCard({
   const { colors } = useColors();
   const { t } = useT();
   const segs = tokens?.length ? splitForHighlight(item.title, tokens) : null;
+  // What the card shows, in reading order, so a screen reader hears the ruling and book too.
+  const ruling = item.hukm ? (HAS_HUKM_LABEL.test(item.hukm) ? item.hukm : `${t('hadith.hukmPrefix')} ${item.hukm}`) : null;
+  const label = [item.title, ruling, item.book, chapterName].filter(Boolean).join('۔ ');
   return (
     <Card
-      accessibilityLabel={item.title}
+      accessibilityLabel={label}
       onPress={() =>
         router.push({ pathname: '/hadith/[slug]', params: query ? { slug: item.slug, q: query } : { slug: item.slug } })
       }>

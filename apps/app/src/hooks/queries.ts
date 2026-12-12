@@ -21,6 +21,7 @@ import {
   listHadithBySource,
   listHadithForDisplay,
   listHistory,
+  getLastRead,
   listNarrators,
   listRecentSearches,
   listSources,
@@ -32,6 +33,7 @@ import {
   type SearchOptions,
 } from '@tehqeqat/core';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
 
 import { useDb } from '@/providers/app-providers';
 
@@ -218,6 +220,20 @@ export function useHistory() {
   });
 }
 
+/** The narration opened last, for «continue reading» on the home screen. */
+export function useLastRead() {
+  const { user, content, generation } = useDb();
+  return useQuery({
+    queryKey: ['user', 'last-read', generation],
+    queryFn: async () => {
+      const last = await getLastRead(user);
+      if (!last) return null;
+      const [item] = await listHadithBySlugs(content, [last.slug]);
+      return item ?? null;
+    },
+  });
+}
+
 export function useIsBookmarked(slug: string) {
   const { user } = useDb();
   return useQuery({ queryKey: ['user', 'bookmarked', slug], queryFn: () => isBookmarked(user, slug) });
@@ -229,7 +245,8 @@ export function useRecentSearches() {
 }
 
 /** Refetch user-data queries after a write. */
+/** Stable across renders, so effects that depend on it run once per change, not every render. */
 export function useInvalidateUser() {
   const qc = useQueryClient();
-  return () => qc.invalidateQueries({ queryKey: ['user'] });
+  return useCallback(() => qc.invalidateQueries({ queryKey: ['user'] }), [qc]);
 }

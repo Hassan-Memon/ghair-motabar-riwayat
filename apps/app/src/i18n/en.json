@@ -147,5 +147,10 @@
   "narrators.sortDeath": "Year of death",
   "narrators.sortMentions": "Most mentioned",
   "narrators.mentions": "Mentioned in {count} narrations",
-  "narrators.mentionsOne": "Mentioned in one narration"
+  "narrators.mentionsOne": "Mentioned in one narration",
+  "search.continue": "Continue reading",
+  "about.contactName": "Mufti Tariq Amir Khan Sahib",
+  "about.email": "Email",
+  "about.feedback": "Send feedback or a correction",
+  "about.feedbackHint": "The website's form; needs internet"
 }

@@ -60,6 +60,13 @@ export const fontFamily = {
  * Nastaliq stacks its letters high and low, so it needs far more line height than Latin
  * text; too little and Android clips the top of the first line.
  */
+/**
+ * Cap on the phone's own font-size setting. Text still grows for readers who need it, but the
+ * largest Android setting (2×) would push Nastaliq lines out of chips, tabs and headers; the
+ * reading text has its own size control in the app on top of this.
+ */
+export const maxFontScale = 1.6;
+
 export const lineHeightFactor = { jameel: 1.95, mehr: 1.8, arabic: 1.7, ui: 1.5 } as const;
 
 /** Base sizes before the reader's text scale. */

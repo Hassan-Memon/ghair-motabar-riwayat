@@ -4,7 +4,7 @@ import { StyleSheet, Text, View, type TextStyle } from 'react-native';
 
 import { openExternal } from '@/lib/open-external';
 import { useColors } from '@/providers/app-providers';
-import { space } from '@/theme/tokens';
+import { maxFontScale, space } from '@/theme/tokens';
 import { useTypography } from '@/theme/typography';
 
 interface Props {
@@ -82,6 +82,7 @@ export const RichText = memo(function RichText({ blocks, tokens, size = 19, onFo
         <Text
           key={i}
           selectable
+          maxFontSizeMultiplier={maxFontScale}
           style={[
             styles.block,
             typo.script('urdu', fontSize),

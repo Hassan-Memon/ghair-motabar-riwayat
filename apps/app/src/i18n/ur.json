@@ -147,5 +147,10 @@
   "narrators.sortDeath": "سنِ وفات",
   "narrators.sortMentions": "زیادہ تذکرہ",
   "narrators.mentions": "{count} روایات میں تذکرہ",
-  "narrators.mentionsOne": "ایک روایت میں تذکرہ"
+  "narrators.mentionsOne": "ایک روایت میں تذکرہ",
+  "search.continue": "پڑھنا جاری رکھیں",
+  "about.contactName": "مفتی طارق امیر خان صاحب",
+  "about.email": "ای میل",
+  "about.feedback": "اپنی رائے یا تصحیح بھیجیں",
+  "about.feedbackHint": "ویب سائٹ کا فارم، انٹرنیٹ درکار ہے"
 }

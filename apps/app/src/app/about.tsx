@@ -1,14 +1,14 @@
 import { router } from 'expo-router';
+import { CONTACT, ltr } from '@/lib/contact';
 import { openExternal } from '@/lib/open-external';
-import { AppText, Card, Group, ListRow, ScreenScroll, UrduText } from '@/components/ui/primitives';
-import { useAnnouncements, useChapters } from '@/hooks/queries';
+import { AppText, Card, Group, ListRow, ScreenScroll, SectionTitle, UrduText } from '@/components/ui/primitives';
+import { useChapters } from '@/hooks/queries';
 import { useT } from '@/providers/app-providers';
 
 const INTRO_CHAPTER = 'مقدمات-و-تعارف';
 
 export default function AboutScreen() {
   const { t } = useT();
-  const announcements = useAnnouncements();
   const chapters = useChapters();
   const intro = chapters.data?.find((c) => c.slug === INTRO_CHAPTER);
   return (
@@ -36,18 +36,28 @@ export default function AboutScreen() {
           last
         />
       </Group>
-      {announcements.data && announcements.data.length > 0 ? (
-        <Card>
-          <AppText variant="caption" color="primary" weight="bold">
-            {t('about.contact')}
-          </AppText>
-          {announcements.data.map((a) => (
-            <AppText key={a.id} color="textSecondary">
-              {a.text}
-            </AppText>
-          ))}
-        </Card>
-      ) : null}
+      <SectionTitle>{t('about.contact')}</SectionTitle>
+      <Group>
+        <ListRow
+          icon={{ ios: 'phone', android: 'call', web: 'call' }}
+          label={t('about.contactName')}
+          detail={ltr(CONTACT.phoneDisplay)}
+          onPress={() => openExternal(`tel:${CONTACT.phone}`)}
+        />
+        <ListRow
+          icon={{ ios: 'envelope', android: 'mail', web: 'mail' }}
+          label={t('about.email')}
+          detail={ltr(CONTACT.email)}
+          onPress={() => openExternal(`mailto:${CONTACT.email}`)}
+        />
+        <ListRow
+          icon={{ ios: 'text.bubble', android: 'feedback', web: 'feedback' }}
+          label={t('about.feedback')}
+          detail={t('about.feedbackHint')}
+          onPress={() => openExternal(CONTACT.feedbackForm)}
+          last
+        />
+      </Group>
       <AppText variant="caption" color="textMuted">
         {t('about.privacy')}
       </AppText>

@@ -60,6 +60,28 @@ export async function listHistory(db: DbAdapter, limit = HISTORY_LIMIT): Promise
   );
 }
 
+/**
+ * How far the reader got in a narration, as a fraction of its scrollable height (0 = top,
+ * 1 = end). Only for narrations in the history; others are ignored.
+ */
+export async function saveScroll(db: DbAdapter, slug: string, scroll: number): Promise<void> {
+  const value = Number.isFinite(scroll) ? Math.min(1, Math.max(0, scroll)) : 0;
+  await db.run('UPDATE history SET scroll = ? WHERE hadith_slug = ?', [value, slug]);
+}
+
+export async function getScroll(db: DbAdapter, slug: string): Promise<number> {
+  const row = await db.get<{ scroll: number }>('SELECT scroll FROM history WHERE hadith_slug = ?', [slug]);
+  return row?.scroll ?? 0;
+}
+
+/** The narration opened most recently, for «continue reading»; null with an empty history. */
+export async function getLastRead(db: DbAdapter): Promise<(UserEntry & { scroll: number }) | null> {
+  const row = await db.get<UserEntry & { scroll: number }>(
+    'SELECT hadith_slug AS slug, opened_at AS at, scroll FROM history ORDER BY opened_at DESC LIMIT 1',
+  );
+  return row ?? null;
+}
+
 export async function clearHistory(db: DbAdapter): Promise<void> {
   await db.run('DELETE FROM history');
 }

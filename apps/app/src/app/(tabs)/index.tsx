@@ -5,7 +5,7 @@ import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { HadithList } from '@/components/hadith/hadith-list';
 import { RulingChips } from '@/components/hadith/ruling-chips';
-import { AppText, Card, Chip, Icon, IconButton, SectionTitle } from '@/components/ui/primitives';
+import { AppText, Card, Chip, Icon, IconButton, SectionTitle, UrduText } from '@/components/ui/primitives';
 import { EmptyState } from '@/components/ui/states';
 import { TabHeader } from '@/components/ui/tab-header';
 import { setSearchFilters, useSearchFilters } from '@/features/search/filters';
@@ -15,6 +15,7 @@ import {
   useContentInfo,
   useHadithList,
   useInvalidateUser,
+  useLastRead,
   useNarratorSearch,
   useRecentSearches,
   useRulingCounts,
@@ -22,7 +23,7 @@ import {
 } from '@/hooks/queries';
 import { useColors, useDb, useT } from '@/providers/app-providers';
 import { formatDate } from '@/i18n';
-import { fontFamily, lineHeightFactor, radius, space } from '@/theme/tokens';
+import { fontFamily, lineHeightFactor, maxFontScale, radius, space } from '@/theme/tokens';
 
 // The website's example queries.
 const EXAMPLES = ['نماز', 'روزہ', 'درود', 'جمعہ'];
@@ -38,6 +39,7 @@ export default function SearchScreen() {
   const narrators = useNarratorSearch(query);
   const info = useContentInfo();
   const recent = useRecentSearches();
+  const lastRead = useLastRead();
   const announcements = useAnnouncements();
   const chapterNames = useChapterNames();
   const invalidateUser = useInvalidateUser();
@@ -106,6 +108,21 @@ export default function SearchScreen() {
               </Pressable>
             </Card>
           ) : null}
+          {lastRead.data ? (
+            <>
+              <SectionTitle>{t('search.continue')}</SectionTitle>
+              <Card
+                accessibilityLabel={`${t('search.continue')}: ${lastRead.data.title}`}
+                onPress={() =>
+                  router.push({ pathname: '/hadith/[slug]', params: { slug: lastRead.data!.slug, resume: '1' } })
+                }>
+                <UrduText numberOfLines={2}>{lastRead.data.title}</UrduText>
+                <AppText variant="caption" color="textMuted" numberOfLines={1}>
+                  {lastRead.data.book}
+                </AppText>
+              </Card>
+            </>
+          ) : null}
           <SectionTitle>{t('search.examples')}</SectionTitle>
           <View style={styles.filterRow}>
             {EXAMPLES.map((e) => (
@@ -161,6 +178,7 @@ export default function SearchScreen() {
         <View style={[styles.inputWrap, { backgroundColor: colors.surface, borderColor: colors.separator }]}>
           <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={18} color="textMuted" />
           <TextInput
+            maxFontSizeMultiplier={maxFontScale}
             value={text}
             onChangeText={setText}
             placeholder={t('search.placeholder')}

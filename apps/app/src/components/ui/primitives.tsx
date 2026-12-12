@@ -1,5 +1,5 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 
 import { useColors } from '@/providers/app-providers';
-import { elevation, maxContentWidth, radius, space, type ColorName } from '@/theme/tokens';
+import { elevation, maxContentWidth, maxFontScale, radius, space, type ColorName } from '@/theme/tokens';
 import { useTypography, type TypeVariant } from '@/theme/typography';
 
 // ── text ─────────────────────────────────────────────────────────────────────
@@ -31,6 +31,7 @@ export function AppText({
   const { ui } = useTypography();
   return (
     <Text
+      maxFontSizeMultiplier={maxFontScale}
       {...rest}
       style={[ui(variant), { color: colors[color], writingDirection: 'rtl' }, weight && styles.bold, style]}
     />
@@ -48,7 +49,7 @@ export function UrduText({
   const { colors } = useColors();
   const t = useTypography();
   const fontSize = scaled ? t.scaled(size) : t.scaled(size) / t.textScale;
-  return <Text {...rest} style={[t.script('urdu', fontSize), styles.urdu, { color: colors[color] }, style]} />;
+  return <Text maxFontSizeMultiplier={maxFontScale} {...rest} style={[t.script('urdu', fontSize), styles.urdu, { color: colors[color] }, style]} />;
 }
 
 // ── icons ────────────────────────────────────────────────────────────────────
@@ -57,17 +58,33 @@ export type IconName = SymbolViewProps['name'];
 
 export function Icon({ name, size = 22, color = 'text' }: { name: IconName; size?: number; color?: ColorName }) {
   const { colors } = useColors();
-  return <SymbolView name={name} size={size} tintColor={colors[color]} resizeMode="scaleAspectFit" />;
+  // Icons sit beside a text label (or inside a labelled button), so screen readers skip them.
+  return (
+    <SymbolView
+      name={name}
+      size={size}
+      tintColor={colors[color]}
+      resizeMode="scaleAspectFit"
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+    />
+  );
 }
 
 // ── layout ───────────────────────────────────────────────────────────────────
 
 /** Scrollable screen body, centred and capped in width on tablets and desktop. */
-export function ScreenScroll({ children, contentContainerStyle, ...rest }: ScrollViewProps & { children: ReactNode }) {
+export function ScreenScroll({
+  children,
+  contentContainerStyle,
+  ref,
+  ...rest
+}: ScrollViewProps & { children: ReactNode; ref?: Ref<ComponentRef<typeof ScrollView>> }) {
   const { colors } = useColors();
   return (
     <ScrollView
       {...rest}
+      ref={ref}
       style={[{ backgroundColor: colors.background }, rest.style]}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"

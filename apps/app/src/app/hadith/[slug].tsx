@@ -1,7 +1,7 @@
-import { hadithWebUrl, normalize, recordOpened, tokenize, toggleBookmark, type Block } from '@tehqeqat/core';
+import { getScroll, hadithWebUrl, normalize, recordOpened, saveScroll, tokenize, toggleBookmark, type Block } from '@tehqeqat/core';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo } from 'react';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef, type ComponentRef } from 'react';
+import { Pressable, ScrollView, Share, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { openExternal } from '@/lib/open-external';
 import { Accordion } from '@/components/hadith/accordion';
@@ -17,7 +17,8 @@ import { TEXT_SCALE_MAX, TEXT_SCALE_MIN } from '@tehqeqat/core';
 const plain = (blocks: readonly Block[]) => blocks.map((b) => b.runs.map((r) => r.text).join('')).join('\n');
 
 export default function HadithScreen() {
-  const { slug, q } = useLocalSearchParams<{ slug: string; q?: string }>();
+  // `resume`: opened from «continue reading», so return to where the reader left off.
+  const { slug, q, resume } = useLocalSearchParams<{ slug: string; q?: string; resume?: string }>();
   const { t } = useT();
   const { colors } = useColors();
   const { user } = useDb();
@@ -32,6 +33,35 @@ export default function HadithScreen() {
   useEffect(() => {
     if (hadith.data) void recordOpened(user, slug).then(invalidateUser);
   }, [hadith.data, user, slug, invalidateUser]);
+
+  // Reading position: saved as a fraction of the scrollable height shortly after scrolling stops.
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const restored = useRef(resume !== '1');
+  useEffect(() => () => clearTimeout(saveTimer.current), []);
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+    const range = contentSize.height - layoutMeasurement.height;
+    if (range <= 0 || !restored.current) return;
+    const fraction = contentOffset.y / range;
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => void saveScroll(user, slug, fraction), 600);
+  };
+  // Layout and content size arrive in either order (on web, content first); restore once both are known.
+  const viewport = useRef(0);
+  const content = useRef(0);
+  const tryRestore = () => {
+    const range = content.current - viewport.current;
+    if (restored.current || viewport.current === 0 || range <= 0) return;
+    restored.current = true;
+    void getScroll(user, slug).then((fraction) => {
+      if (fraction > 0) scrollRef.current?.scrollTo({ y: fraction * range, animated: false });
+    });
+  };
+  const onContentSizeChange = (_w: number, height: number) => {
+    content.current = height;
+    tryRestore();
+  };
 
   const openSections = useMemo(() => {
     const secs = hadith.data?.sectionBlocks ?? [];
@@ -110,7 +140,15 @@ export default function HadithScreen() {
       ) : !h ? (
         <EmptyState icon={{ ios: 'doc.questionmark', android: 'help', web: 'help' }} title={t('hadith.notFound')} />
       ) : (
-        <ScreenScroll>
+        <ScreenScroll
+          ref={scrollRef}
+          onScroll={onScroll}
+          scrollEventThrottle={250}
+          onLayout={(e) => {
+            viewport.current = e.nativeEvent.layout.height;
+            tryRestore();
+          }}
+          onContentSizeChange={onContentSizeChange}>
           <RichText blocks={h.titleBlocks} tokens={tokens} size={typeScale.title + 2} />
           <View style={styles.badges}>
             <Pressable onPress={() => router.push({ pathname: '/books/[book]', params: { book: h.book } })} accessibilityRole="link">
