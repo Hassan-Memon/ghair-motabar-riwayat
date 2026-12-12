@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/ui/states';
 import { useSource } from '@/hooks/queries';
 import { useColors, useT } from '@/providers/app-providers';
 import { useTypography } from '@/theme/typography';
-import { space, typeScale } from '@/theme/tokens';
+import { maxFontScale, space, typeScale } from '@/theme/tokens';
 
 /** One source and the narrations whose footnotes cite it, in the website's order. */
 export default function SourceScreen() {
@@ -25,7 +25,7 @@ export default function SourceScreen() {
       onRetry={() => void source.refetch()}
       header={
         <View style={styles.header}>
-          <Text style={[script('arabic', typeScale.title), styles.title, { color: colors.text }]} accessibilityRole="header">
+          <Text maxFontSizeMultiplier={maxFontScale} style={[script('arabic', typeScale.title), styles.title, { color: colors.text }]} accessibilityRole="header">
             {name}
           </Text>
           {source.data ? (

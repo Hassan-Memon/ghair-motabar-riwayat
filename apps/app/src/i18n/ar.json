@@ -147,5 +147,10 @@
   "narrators.sortDeath": "سنة الوفاة",
   "narrators.sortMentions": "الأكثر ذكرًا",
   "narrators.mentions": "مذكور في {count} روايات",
-  "narrators.mentionsOne": "مذكور في رواية واحدة"
+  "narrators.mentionsOne": "مذكور في رواية واحدة",
+  "search.continue": "تابع القراءة",
+  "about.contactName": "مفتی طارق امیر خان صاحب",
+  "about.email": "البريد الإلكتروني",
+  "about.feedback": "أرسل رأيك أو تصحيحًا",
+  "about.feedbackHint": "نموذج الموقع، يحتاج إلى الإنترنت"
 }

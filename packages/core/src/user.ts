@@ -60,6 +60,21 @@ export async function listHistory(db: DbAdapter, limit = HISTORY_LIMIT): Promise
   );
 }
 
+/**
+ * How far the reader got in a narration: the scroll offset from the top, in layout pixels.
+ * An offset rather than a fraction, so sections opened or closed below the place read do not
+ * move it. Only for narrations in the history; others are ignored.
+ */
+export async function saveScroll(db: DbAdapter, slug: string, scroll: number): Promise<void> {
+  const value = Number.isFinite(scroll) ? Math.max(0, scroll) : 0;
+  await db.run('UPDATE history SET scroll = ? WHERE hadith_slug = ?', [value, slug]);
+}
+
+export async function getScroll(db: DbAdapter, slug: string): Promise<number> {
+  const row = await db.get<{ scroll: number }>('SELECT scroll FROM history WHERE hadith_slug = ?', [slug]);
+  return row?.scroll ?? 0;
+}
+
 export async function clearHistory(db: DbAdapter): Promise<void> {
   await db.run('DELETE FROM history');
 }

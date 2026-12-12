@@ -1,7 +1,7 @@
-import { hadithWebUrl, normalize, recordOpened, tokenize, toggleBookmark, type Block } from '@tehqeqat/core';
+import { getScroll, hadithWebUrl, normalize, recordOpened, saveScroll, tokenize, toggleBookmark, type Block } from '@tehqeqat/core';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo } from 'react';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef, type ComponentRef } from 'react';
+import { Pressable, ScrollView, Share, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { openExternal } from '@/lib/open-external';
 import { Accordion } from '@/components/hadith/accordion';
@@ -17,7 +17,8 @@ import { TEXT_SCALE_MAX, TEXT_SCALE_MIN } from '@tehqeqat/core';
 const plain = (blocks: readonly Block[]) => blocks.map((b) => b.runs.map((r) => r.text).join('')).join('\n');
 
 export default function HadithScreen() {
-  const { slug, q } = useLocalSearchParams<{ slug: string; q?: string }>();
+  // `resume`: opened from «continue reading», so return to where the reader left off.
+  const { slug, q, resume } = useLocalSearchParams<{ slug: string; q?: string; resume?: string }>();
   const { t } = useT();
   const { colors } = useColors();
   const { user } = useDb();
@@ -32,6 +33,46 @@ export default function HadithScreen() {
   useEffect(() => {
     if (hadith.data) void recordOpened(user, slug).then(invalidateUser);
   }, [hadith.data, user, slug, invalidateUser]);
+
+  // Reading position: the scroll offset, saved shortly after scrolling stops and flushed when
+  // the reader leaves (Back, or previous / next, which reuses this screen with a new slug).
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const pending = useRef<{ slug: string; offset: number; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const flush = () => {
+    const p = pending.current;
+    if (!p) return;
+    clearTimeout(p.timer);
+    pending.current = null;
+    void saveScroll(user, p.slug, p.offset);
+  };
+  useEffect(() => flush, [slug, user]); // eslint-disable-line react-hooks/exhaustive-deps
+  const restored = useRef(resume !== '1');
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (!restored.current) return;
+    if (pending.current) clearTimeout(pending.current.timer);
+    pending.current = { slug, offset: e.nativeEvent.contentOffset.y, timer: setTimeout(flush, 600) };
+  };
+  // Restore once the page has stopped growing (fonts, the open section), so the offset lands on
+  // the same text: each layout or size change restarts a short wait.
+  const viewport = useRef(0);
+  const content = useRef(0);
+  const restoreTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(restoreTimer.current), []);
+  const scheduleRestore = () => {
+    if (restored.current || viewport.current === 0 || content.current === 0) return;
+    clearTimeout(restoreTimer.current);
+    restoreTimer.current = setTimeout(() => {
+      restored.current = true;
+      void getScroll(user, slug).then((offset) => {
+        const max = Math.max(0, content.current - viewport.current);
+        if (offset > 0) scrollRef.current?.scrollTo({ y: Math.min(offset, max), animated: false });
+      });
+    }, 350);
+  };
+  const onContentSizeChange = (_w: number, height: number) => {
+    content.current = height;
+    scheduleRestore();
+  };
 
   const openSections = useMemo(() => {
     const secs = hadith.data?.sectionBlocks ?? [];
@@ -110,7 +151,15 @@ export default function HadithScreen() {
       ) : !h ? (
         <EmptyState icon={{ ios: 'doc.questionmark', android: 'help', web: 'help' }} title={t('hadith.notFound')} />
       ) : (
-        <ScreenScroll>
+        <ScreenScroll
+          ref={scrollRef}
+          onScroll={onScroll}
+          scrollEventThrottle={250}
+          onLayout={(e) => {
+            viewport.current = e.nativeEvent.layout.height;
+            scheduleRestore();
+          }}
+          onContentSizeChange={onContentSizeChange}>
           <RichText blocks={h.titleBlocks} tokens={tokens} size={typeScale.title + 2} />
           <View style={styles.badges}>
             <Pressable onPress={() => router.push({ pathname: '/books/[book]', params: { book: h.book } })} accessibilityRole="link">

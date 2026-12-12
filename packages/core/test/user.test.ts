@@ -5,6 +5,7 @@ import { failureState, shouldCheck, STATE_KEYS, successState, toHex } from '../s
 import {
   addRecentSearch,
   clearHistory,
+  getScroll,
   getSettings,
   getState,
   initUserDb,
@@ -15,6 +16,7 @@ import {
   parseSettings,
   recordOpened,
   RECENT_SEARCH_LIMIT,
+  saveScroll,
   setSetting,
   setState,
   toggleBookmark,
@@ -43,6 +45,19 @@ describe('user db', () => {
     expect((await listHistory(db)).map((h) => h.slug)).toEqual(['a', 'b']);
     await clearHistory(db);
     expect(await listHistory(db)).toEqual([]);
+  });
+
+  it('remembers the reading position of narrations in the history', async () => {
+    await recordOpened(db, 'a', '2026-01-01');
+    await saveScroll(db, 'a', 1800);
+    await saveScroll(db, 'not-opened', 500);
+    expect(await getScroll(db, 'a')).toBe(1800);
+    expect(await getScroll(db, 'not-opened')).toBe(0);
+    await saveScroll(db, 'a', -5);
+    expect(await getScroll(db, 'a')).toBe(0);
+    await recordOpened(db, 'a', '2026-01-02');
+    await saveScroll(db, 'a', 300);
+    expect(await getScroll(db, 'a')).toBe(300);
   });
 
   it('keeps the latest recent searches, trimmed and de-duplicated', async () => {

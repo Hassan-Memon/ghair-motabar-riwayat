@@ -9,7 +9,7 @@ import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states';
 import { useSources } from '@/hooks/queries';
 import { useColors, useT } from '@/providers/app-providers';
 import { useTypography } from '@/theme/typography';
-import { maxContentWidth, radius, space, typeScale } from '@/theme/tokens';
+import { maxContentWidth, maxFontScale, radius, space, typeScale } from '@/theme/tokens';
 
 /** «مصادر»: the books cited in the research footnotes, as the website lists them. */
 export default function SourcesScreen() {
@@ -74,7 +74,7 @@ const SourceRow = memo(function SourceRow({ source, last }: { source: Source; la
         { backgroundColor: pressed ? colors.surfaceSunken : colors.surface },
         !last && { borderBottomColor: colors.separator, borderBottomWidth: StyleSheet.hairlineWidth },
       ]}>
-      <Text style={[script('arabic', typeScale.body), styles.name, { color: colors.text }]}>
+      <Text maxFontSizeMultiplier={maxFontScale} style={[script('arabic', typeScale.body), styles.name, { color: colors.text }]}>
         {source.name}
       </Text>
       <AppText variant="caption" color="textMuted">

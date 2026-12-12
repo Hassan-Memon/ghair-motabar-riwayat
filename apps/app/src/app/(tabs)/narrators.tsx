@@ -115,8 +115,11 @@ export default function NarratorsScreen() {
 
 const NarratorCard = memo(function NarratorCard({ n }: { n: NarratorListItem }) {
   const { t } = useT();
+  const mentions = n.hadith_count === 1 ? t('narrators.mentionsOne') : t('narrators.mentions', { count: n.hadith_count });
   return (
-    <Card accessibilityLabel={n.name} onPress={() => router.push({ pathname: '/narrators/[slug]', params: { slug: n.slug } })}>
+    <Card
+      accessibilityLabel={[n.name, n.arabic_name, n.death_note, mentions].filter(Boolean).join('۔ ')}
+      onPress={() => router.push({ pathname: '/narrators/[slug]', params: { slug: n.slug } })}>
       <UrduText>{n.name}</UrduText>
       {n.arabic_name ? (
         <AppText variant="caption" color="textSecondary" style={{ fontFamily: fontFamily.arabic }}>
@@ -130,7 +133,7 @@ const NarratorCard = memo(function NarratorCard({ n }: { n: NarratorListItem }) 
           </AppText>
         ) : null}
         <AppText variant="caption" color="textMuted">
-          {n.hadith_count === 1 ? t('narrators.mentionsOne') : t('narrators.mentions', { count: n.hadith_count })}
+          {mentions}
         </AppText>
       </View>
     </Card>

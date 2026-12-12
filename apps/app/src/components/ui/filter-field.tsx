@@ -1,7 +1,7 @@
 import { Platform, StyleSheet, TextInput } from 'react-native';
 
 import { useColors, useT } from '@/providers/app-providers';
-import { fontFamily, lineHeightFactor, radius, space } from '@/theme/tokens';
+import { fontFamily, lineHeightFactor, maxFontScale, radius, space } from '@/theme/tokens';
 
 /** A text field that narrows a list already on screen (narrators, sources). */
 export function FilterField({ value, onChangeText, placeholder }: {
@@ -13,6 +13,7 @@ export function FilterField({ value, onChangeText, placeholder }: {
   const { colors } = useColors();
   return (
     <TextInput
+      maxFontSizeMultiplier={maxFontScale}
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}
