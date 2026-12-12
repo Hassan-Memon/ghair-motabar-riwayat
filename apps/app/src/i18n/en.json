@@ -163,5 +163,7 @@
   "books.partDetail": "{year}, {count} narrations",
   "books.method": "Introduction and research method",
   "books.taaqubat": "Critiques (taʿāqub)",
-  "books.others": "Other ({count})"
+  "books.others": "Other ({count})",
+  "all.chooseBook": "Choose a book",
+  "all.allBooks": "All books"
 }
