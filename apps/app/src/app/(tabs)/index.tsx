@@ -23,7 +23,7 @@ import {
   useSearch,
 } from '@/hooks/queries';
 import { useColors, useDb, useT } from '@/providers/app-providers';
-import { formatDate } from '@/i18n';
+import { formatDate, listSeparator } from '@/i18n';
 import { fontFamily, lineHeightFactor, maxFontScale, radius, space } from '@/theme/tokens';
 
 // The website's example queries.
@@ -73,7 +73,7 @@ export default function SearchScreen() {
 
   const filterLabel = [filters.book, filters.chapter ? chapterNames.data?.[filters.chapter] : null]
     .filter(Boolean)
-    .join(' · ');
+    .join(listSeparator(lang));
 
   const header = (
     <View style={styles.headerStack}>

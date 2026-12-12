@@ -433,6 +433,48 @@ Everything below uses data the API already gives; nothing here needs the website
 **Done when** each screen shows the same information as its page on the website, checked side
 by side at phone width.
 
+### Phase 7 — theme and motion review of 12 Dec 2026 (2–3 days)
+
+A review of the phone screenshots of 11 Dec against the `expo-design-system`, `expo-native-ui`
+and `expo-animation` skills. Look and feel only; no stored content changes. Steps in order:
+
+24. **Numbers read right.** The separator «·» beside Urdu digits looks like «۰», so Settings'
+    «961 روایات · 340 روات · 17 کتب» reads as 3400 and 70: use «، » or a line break wherever
+    counts are joined. Interface numbers use one digit system (today the snapshot date is Latin
+    while the rest is Urdu). The version stays «1.0.0»: «۱.۰.۰» has the same dot-and-zero problem.
+25. **Contrast and colour.** `textMuted` `#87929B` is about 3.2:1 on white: darken to about
+    `#6B7680` (4.5:1). Nastaliq captions at least 15 (section labels, «تحقیقات» on narrator
+    cards). Settings' slider and switch take the theme's primary, not the platform's lavender.
+26. **Fewer cards.** The narration page's research sections become one group with hairlines
+    (like More), not ten shadowed cards; the same for the narrators list. Cards stay where an item
+    holds several things (search results). The «حکم» block stands apart from the sections (tinted
+    surface or a primary bar on its start edge), with only the text the research gives. Done with
+    step 19, which rebuilds that page anyway.
+27. **Smaller fixes.** Book and chapter badges on a result either open that book or chapter or
+    become plain secondary text (today they look like buttons and do nothing). A tab's count sits on
+    the title's line. Books: the 3-column grid of numbered circles becomes a list
+    row per part (fits step 21's year, count and PDF). Shadows: one `boxShadow` string in
+    `tokens.ts` instead of the old shadow props, and `borderCurve: 'continuous'` on rounded
+    corners.
+28. **Motion, with reduced motion in the same PR.** Reanimated 4, UI thread only:
+    - Buttons, chips, icon buttons: scale 0.97 in 120 ms on press-in (CSS transition, ease-out
+      `cubicBezier(0.23, 1, 0.32, 1)`), in place of opacity 0.6.
+    - Cards and full-width rows: background highlight on press, as `ListRow` already does (not
+      opacity, which fades the shadow too).
+    - Accordion: the chevron turns in 200 ms and the body fades in over 150 ms; height is never
+      animated (Nastaliq heights change with the reader's text size).
+    - Loading skeleton: Reanimated CSS animation instead of core `Animated`, still when the
+      system's reduce-motion is on.
+    - Bookmark: a short swell of the icon on save. Haptics (`expo-haptics`, light impact) only if
+      the owner agrees: Android needs the vibration permission, which `app.json` blocks and the
+      store listing says the app does not take.
+    - Not animated, by rule: tab switches, the ruling filter and segmented control, search
+      results (a virtualised list), screen transitions (native stack defaults).
+
+**Done when** each changed screen is checked at phone width in RTL, light and dark, at the
+largest text size; motion is felt on a release build on the slowest Android at hand, with
+reduce-motion on and off.
+
 ### Owner-dependent extras (ask, do not assume)
 
 - Universal/App Links so `https://tehqeqatehadees.com/hadees-detail/<slug>` opens the app:

@@ -2,7 +2,7 @@
 
 Where the work stands, what was learned, and exactly where to pick up. Update this file at the end of every working session, in the same PR as the work. The plan itself is [`PLAN.md`](PLAN.md).
 
-## Status — 12 Dec 2026 (afternoon)
+## Status — 12 Dec 2026 (evening)
 
 | Phase | State |
 |---|---|
@@ -12,6 +12,16 @@ Where the work stands, what was learned, and exactly where to pick up. Update th
 | 3 · Mobile release | Config done (`eas.json`, OTA, scheme, privacy page); builds and store steps need accounts |
 | 4 · Desktop | Shell and workflow done; updater and a Windows 10 install test remain |
 | 5 · Polish and public release | Not started (announcements banner and PDF library already in) |
+| 6 · Match the 12 Dec website | Planned (steps 19–23) |
+| 7 · Theme and motion review | Steps 24, 25, 27, 28 done on `feat/theme-motion` (checked on web at 390 px); 26 waits for step 19; haptics wait for the owner |
+
+## Theme and motion, 12 Dec 2026 (`feat/theme-motion`, PLAN Phase 7)
+
+- **24** The «·» separator becomes «، » in Urdu and Arabic (`listSeparator` in `i18n`; the search line, Settings' counts, the search filter chip): beside Urdu digits «·» looked like «۰». Dates go through `formatNumber`, so the snapshot date is in Urdu digits like the rest. The version stays «1.0.0» on purpose: in Urdu digits «۱.۰.۰» has the same dot-and-zero problem.
+- **25** `textMuted` darkened to 4.5:1 on `surfaceSunken` (light `#646F79`, dark `#8A959D`); Nastaliq interface text is never under 15 (`minNastaliqSize`); Settings' slider and switch get the theme's primary through `Host seedColor`.
+- **27** Result cards show book and chapter as one line of plain text (they were badges that did nothing); `Badge` with `onPress` is a link and looks like one (primary tint) — used for book, chapter and PDF on the narration page. A tab's count sits on the title's line. Books: the series is a list of rows, not a grid. `elevation.card` is a `boxShadow` string; `smoothCorners` (`borderCurve: 'continuous'`, iOS only, since web would pass it on) on cards, groups, segmented, buttons and the accordion.
+- **28** `theme/motion.ts` (ease-out `cubicBezier(0.23, 1, 0.32, 1)`, press scale 0.97, bookmark swell). Buttons, chips and icon buttons shrink on press (`ScalePressable`, 120 ms CSS transition; a dim instead with reduced motion); tappable cards darken instead of fading. The accordion's chevron turns (220 ms) and a section the reader opens fades in (150 ms); height never animates. The skeleton is a Reanimated CSS animation, still with reduced motion. The bookmark icon swells once when the reader saves (not when a saved bookmark loads in). No haptics: Android's vibration permission is blocked on purpose (`app.json`, `docs/play-store.md` says «internet and network state only»), so adding it is the owner's call.
+- Checked: typecheck, lint, 110 tests; web at 390 px in RTL (search, books, narrators, settings, a narration, opening a section mid-turn): no console errors. **Not yet:** the feel on an Android release build (press scale, chevron, bookmark swell, reduce-motion on and off) and dark mode on the phone.
 
 ## Website changes found on 11 Dec 2026
 
@@ -106,6 +116,7 @@ The plan agreed on 11 Dec 2026, in order. One small PR per step; a preview APK t
 
 7. **Match the 12 Dec website** — PLAN Phase 6, steps 19–23, one PR each. Waiting on the owner for step 23 (About: read the website's page in the builder, or link to it) and on whether the five narrations ruled «not-established» or «baseless» should also count under «دیگر» (today they do not, on the website or in the app).
 8. **Nightly schedule**: GitHub did not start the scheduled content runs of 11 and 12 Dec. Watch tonight's; if it is skipped again, move the cron off the hour (GitHub drops scheduled runs at busy times, especially at minute 0).
+9. **Theme and motion review** — PLAN Phase 7: 24, 25, 27, 28 on `feat/theme-motion` (see «Theme and motion, 12 Dec 2026»). Left: feel it on an Android release build; step 26 (fewer cards on the narration page and narrators) with step 19. Ask the owner: haptics need Android's vibration permission, which the store listing says the app does not take.
 
 Also waiting on the owner: real icon and splash. Later, only if asked: daily narration notification, website links opening the app, iPhone, desktop (updater keys, `desktop-v1.0.0`, Windows 10 install, download page).
 

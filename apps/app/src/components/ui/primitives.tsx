@@ -1,5 +1,5 @@
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import type { ComponentRef, ReactNode, Ref } from 'react';
+import { useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -13,9 +13,11 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { useColors } from '@/providers/app-providers';
-import { elevation, maxContentWidth, maxFontScale, radius, space, type ColorName } from '@/theme/tokens';
+import { elevation, maxContentWidth, maxFontScale, radius, smoothCorners, space, type ColorName } from '@/theme/tokens';
+import { popAnimation, pressedScale, pressTransition } from '@/theme/motion';
 import { useTypography, type TypeVariant } from '@/theme/typography';
 
 // ── text ─────────────────────────────────────────────────────────────────────
@@ -108,7 +110,8 @@ export function Card({ children, style, onPress, accessibilityLabel }: {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [base, pressed && styles.pressed]}>
+      // A card is wide: it darkens under the finger rather than shrinking or fading its shadow.
+      style={({ pressed }) => [base, pressed && { backgroundColor: colors.surfaceSunken }]}>
       {children}
     </Pressable>
   );
@@ -172,6 +175,37 @@ export function Group({ children }: { children: ReactNode }) {
 
 // ── controls ─────────────────────────────────────────────────────────────────
 
+/**
+ * A button-like control: it shrinks a little the moment a finger lands (feedback on press-in,
+ * the action on release). With reduced motion it dims instead. `style` is the look, drawn by the
+ * inner view so the scale takes the background with it; `outerStyle` is layout only.
+ */
+function ScalePressable({
+  style,
+  outerStyle,
+  children,
+  ...rest
+}: Omit<PressableProps, 'style' | 'children'> & {
+  style: (pressed: boolean) => StyleProp<ViewStyle>;
+  outerStyle?: StyleProp<ViewStyle>;
+  children: ReactNode;
+}) {
+  const reduced = useReducedMotion();
+  return (
+    <Pressable {...rest} style={outerStyle}>
+      {({ pressed }) => (
+        <Animated.View
+          style={[
+            style(pressed),
+            reduced ? pressed && styles.dim : [pressTransition, { transform: [{ scale: pressed ? pressedScale : 1 }] }],
+          ]}>
+          {children}
+        </Animated.View>
+      )}
+    </Pressable>
+  );
+}
+
 export function Chip({ label, selected, onPress, style }: {
   label: string;
   selected?: boolean;
@@ -180,31 +214,36 @@ export function Chip({ label, selected, onPress, style }: {
 }) {
   const { colors } = useColors();
   return (
-    <Pressable
+    <ScalePressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      style={({ pressed }) => [
-        styles.chip,
-        { backgroundColor: selected ? colors.primary : colors.primarySoft },
-        pressed && styles.pressed,
-        style,
-      ]}>
+      outerStyle={style}
+      style={() => [styles.chip, { backgroundColor: selected ? colors.primary : colors.primarySoft }]}>
       <AppText variant="caption" color={selected ? 'primaryText' : 'primarySoftText'}>
         {label}
       </AppText>
-    </Pressable>
+    </ScalePressable>
   );
 }
 
-export function Badge({ label, style }: { label: string; style?: StyleProp<ViewStyle> }) {
+/** A small label; with `onPress` it is a link and looks like one (primary tint). */
+export function Badge({ label, onPress, style }: { label: string; onPress?: () => void; style?: StyleProp<ViewStyle> }) {
   const { colors } = useColors();
+  const text = (
+    <AppText variant="caption" color={onPress ? 'primarySoftText' : 'textSecondary'} numberOfLines={1}>
+      {label}
+    </AppText>
+  );
+  if (!onPress) return <View style={[styles.badge, { backgroundColor: colors.surfaceSunken }, style]}>{text}</View>;
   return (
-    <View style={[styles.badge, { backgroundColor: colors.surfaceSunken }, style]}>
-      <AppText variant="caption" color="textSecondary" numberOfLines={1}>
-        {label}
-      </AppText>
-    </View>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="link"
+      hitSlop={6}
+      style={({ pressed }) => [styles.badge, { backgroundColor: pressed ? colors.surfaceSunken : colors.primarySoft }, style]}>
+      {text}
+    </Pressable>
   );
 }
 
@@ -245,38 +284,57 @@ export function Button({ label, onPress, icon, kind = 'primary', disabled }: {
   const { colors } = useColors();
   const fg: ColorName = kind === 'primary' ? 'primaryText' : 'primarySoftText';
   return (
-    <Pressable
+    <ScalePressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      style={({ pressed }) => [
+      accessibilityState={{ disabled: !!disabled }}
+      style={() => [
         styles.button,
         { backgroundColor: kind === 'primary' ? colors.primary : colors.primarySoft },
-        (pressed || disabled) && styles.pressed,
+        disabled && styles.dim,
       ]}>
       {icon ? <Icon name={icon} size={18} color={fg} /> : null}
       <AppText color={fg} weight="bold">
         {label}
       </AppText>
-    </Pressable>
+    </ScalePressable>
   );
 }
 
-export function IconButton({ icon, label, onPress, color = 'primary' }: PressableProps & {
+/**
+ * An icon-only button. `active` marks a state it turns on (a bookmark; `undefined` while it
+ * loads): the icon swells once when the reader turns it on, as the visual answer to the tap.
+ */
+export function IconButton({ icon, label, onPress, color = 'primary', active }: {
   icon: IconName;
   label: string;
   onPress: () => void;
   color?: ColorName;
+  active?: boolean;
 }) {
+  const reduced = useReducedMotion();
+  // Count the times it turned on (React's «previous prop» pattern). `undefined` is «not known
+  // yet»: a saved bookmark loading in is not the reader turning it on.
+  const [prev, setPrev] = useState(active);
+  const [pops, setPops] = useState(0);
+  if (active !== prev) {
+    setPrev(active);
+    if (active && prev !== undefined) setPops((n) => n + 1);
+  }
   return (
-    <Pressable
+    <ScalePressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={active === undefined ? undefined : { selected: active }}
       hitSlop={8}
-      style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}>
-      <Icon name={icon} size={22} color={color} />
-    </Pressable>
+      style={() => styles.iconButton}>
+      {/* A new key restarts the swell; the first render never plays it. */}
+      <Animated.View key={pops} style={pops > 0 && !reduced ? popAnimation : undefined}>
+        <Icon name={icon} size={22} color={color} />
+      </Animated.View>
+    </ScalePressable>
   );
 }
 
@@ -292,8 +350,8 @@ const styles = StyleSheet.create({
     gap: space.lg,
     paddingBottom: space.xxl * 2,
   },
-  card: { borderRadius: radius.lg, padding: space.lg, gap: space.sm },
-  pressed: { opacity: 0.6 },
+  card: { borderRadius: radius.lg, padding: space.lg, gap: space.sm, ...smoothCorners },
+  dim: { opacity: 0.6 },
   sectionTitle: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -301,7 +359,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.xs,
     marginTop: space.sm,
   },
-  group: { borderRadius: radius.lg, overflow: 'hidden' },
+  group: { borderRadius: radius.lg, overflow: 'hidden', ...smoothCorners },
   row: { flexDirection: 'row', alignItems: 'center', paddingStart: space.lg, gap: space.md, minHeight: 52 },
   rowBody: {
     flex: 1,
@@ -314,7 +372,7 @@ const styles = StyleSheet.create({
   },
   chip: { paddingHorizontal: space.md, paddingVertical: space.xs + 2, borderRadius: radius.pill },
   badge: { paddingHorizontal: space.sm, paddingVertical: space.xxs, borderRadius: radius.sm, maxWidth: '100%' },
-  segmented: { flexDirection: 'row', borderRadius: radius.md, padding: space.xxs + 1 },
+  segmented: { flexDirection: 'row', borderRadius: radius.md, padding: space.xxs + 1, ...smoothCorners },
   segment: { flex: 1, alignItems: 'center', paddingVertical: space.xs + 2, borderRadius: radius.md - 2 },
   button: {
     flexDirection: 'row',
@@ -324,6 +382,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
     borderRadius: radius.md,
+    ...smoothCorners,
   },
   iconButton: { padding: space.xs },
 });

@@ -29,6 +29,14 @@ export function formatNumber(lang: Language, n: number | string): string {
   return lang === 'ur' ? urduDigits(s) : lang === 'ar' ? arabicDigits(s) : s;
 }
 
+/**
+ * Joins items in a line of interface text. Not «·» in Urdu or Arabic: beside their digits it
+ * looks like zero («۰», «٠»), so «340 · 17» reads as 3400 and 70.
+ */
+export function listSeparator(lang: Language): string {
+  return lang === 'en' ? ' · ' : '، ';
+}
+
 export function makeTranslate(lang: Language): Translate {
   const cat = catalogs[lang];
   return (key, params) => {
@@ -49,7 +57,8 @@ export function formatDate(lang: Language, iso: string | null): string {
   if (Number.isNaN(d.getTime())) return '—';
   const tag = lang === 'ur' ? 'ur-PK' : lang === 'ar' ? 'ar' : 'en-GB';
   try {
-    return d.toLocaleDateString(tag, { year: 'numeric', month: 'long', day: 'numeric' });
+    // Hermes gives Latin digits for ur-PK; the rest of the interface uses the language's own.
+    return formatNumber(lang, d.toLocaleDateString(tag, { year: 'numeric', month: 'long', day: 'numeric' }));
   } catch {
     return formatNumber(lang, d.toISOString().slice(0, 10));
   }
