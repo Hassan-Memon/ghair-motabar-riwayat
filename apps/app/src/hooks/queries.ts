@@ -17,6 +17,7 @@ import {
   listBooks,
   listChapters,
   listFiles,
+  listOtherFiles,
   listHadithBySlugs,
   listHadithBySource,
   listHadithForDisplay,
@@ -182,6 +183,12 @@ export function useAnnouncements() {
 export function useFiles() {
   const { content } = useDb();
   return useContentQuery(['files'], () => listFiles(content));
+}
+
+/** The library's PDFs that are not a book's PDF (the books page's «دیگر»). */
+export function useOtherFiles() {
+  const { content } = useDb();
+  return useContentQuery(['files', 'other'], () => listOtherFiles(content));
 }
 
 export function useContentInfo() {

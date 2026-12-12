@@ -27,8 +27,6 @@
   "all.chapters": "الأبواب",
   "all.count": "{count} رواية",
   "books.title": "الكتب",
-  "books.series": "الأجزاء",
-  "books.other": "كتب أخرى",
   "books.volume": "الجزء {n}",
   "books.count": "{count} رواية",
   "books.pdf": "فتح ملف PDF",
@@ -160,5 +158,10 @@
   "hadith.fullResearch": "البحث كاملاً",
   "hadith.copy": "نسخ",
   "hadith.copied": "تم النسخ",
-  "hadith.contents": "المحتويات"
+  "hadith.contents": "المحتويات",
+  "books.seriesSummary": "{parts} أجزاء، {count} رواية",
+  "books.partDetail": "{year}، {count} رواية",
+  "books.method": "المقدمة ومنهج البحث",
+  "books.taaqubat": "التعقّبات",
+  "books.others": "أخرى ({count})"
 }
