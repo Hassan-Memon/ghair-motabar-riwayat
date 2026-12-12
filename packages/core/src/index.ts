@@ -13,3 +13,4 @@ export * from './richtext';
 export * from './sync';
 export * from './user';
 export * from './print';
+export * from './about';

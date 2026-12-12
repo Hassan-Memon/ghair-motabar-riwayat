@@ -177,5 +177,11 @@
   "home.cardLibrary": "کتب خانہ",
   "home.cardAbout": "تعارف",
   "home.chapterSamples": "چند ابواب سے روایات",
-  "home.narratorSamples": "چند روات — ہر بار نئے نام"
+  "home.narratorSamples": "چند روات — ہر بار نئے نام",
+  "books.series": "جلدیں",
+  "books.other": "دیگر کتب",
+  "about.contents": "فہرستِ مضامین",
+  "about.contentsCount": "{n} عنوانات",
+  "about.fromWebsite": "ویب سائٹ کے صفحۂ تعارف سے، انٹرنیٹ کے بغیر",
+  "about.scanMissing": "یہ صفحہ موجود نہیں"
 }

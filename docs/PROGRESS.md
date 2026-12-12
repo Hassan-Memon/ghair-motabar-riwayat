@@ -12,7 +12,7 @@ Where the work stands, what was learned, and exactly where to pick up. Update th
 | 3 · Mobile release | Config done (`eas.json`, OTA, scheme, privacy page); builds and store steps need accounts |
 | 4 · Desktop | Shell and workflow done; updater and a Windows 10 install test remain |
 | 5 · Polish and public release | Not started (announcements banner and PDF library already in) |
-| 6 · Match the 12 Dec website | Steps 19–22 done (`feat/narration-page`, `feat/books-groups`, `feat/all-by-book`, `feat/search-home`); 23 in progress |
+| 6 · Match the 12 Dec website | **Done**: 19 `feat/narration-page`, 21 `feat/books-groups`, 22 `feat/all-by-book`, 20 `feat/search-home`, 23 `feat/about-bundled` |
 | 7 · Theme and motion review | Steps 24–28 done (`feat/theme-motion`; 26 on `feat/narration-page`); haptics wait for the owner |
 
 ## Home, books and all narrations, 13 Dec 2026 (PLAN steps 20–22)
@@ -65,9 +65,14 @@ What to change is Phase 6 in PLAN.md (steps 19–23).
 
 The website's API lists sources: `/api/sources` gives `{books: [{name, count}]}` (532 books, most cited first, the same list as the «مصادر» page) and `/api/sources?name=<name>` gives `{name, narrations: [{slug, title}]}` in the website's order. (`/api/sources/<name>` is a 404.) A narration's detail does not name its sources, so the builder asks once per source. Checked by hand with five requests on 12 Dec; all 7 narrations of «الرسالة القشيرية» are in the 7 Dec snapshot. The same day one detail still sent `hukm` (HTML) with `ruling_text` null; the builder already falls back to `hukm` (`rulingHtml`).
 
+## About page bundled on 12 Dec 2026
+
+The website's new About page (`/about`: intro and stats, the cover, the two تقاریظ as scans, the author's مقدمہ in 29 sections with its references, the part-two introduction and «فائدہ: بندہ کی بعض تعبیرات کی توضیح») is not in the API. It was fetched **once** on 12 Dec 2026 — five requests: the page and its four images (`cover.jpg`, `taqriz-saleemullah-khan.jpg`, `taqriz-noor-ul-bashar-1.jpg`, `taqriz-noor-ul-bashar-2.jpg`) — parsed with `parseAboutPage` (`packages/core/src/about.ts`) by `npm run content:about -- <saved.html>` (no network code), and bundled as `apps/app/assets/about/about.json` plus the images byte for byte. It is **never fetched again**; nothing nightly touches it. If the owner changes the page, save it by hand and rerun the script. The raw page is not committed. The parser keeps text exactly as published (checked: the visible text of all 32 bodies matches the saved page, whitespace aside; all 9 footnote marks resolve); it keeps only the markup `parseRichText` renders, re-escapes all text, and points the footnote marks (the website drops their links) back at their references. Two headings on the website show a stray ARBO letter «l» as plain text (e.g. «… حسن بن محمد l (المتوفی ۶۵۰ھ)»); kept as published.
+
 ## What exists now
 
-### `@tehqeqat/core` additions (106 tests in total)
+### `@tehqeqat/core` additions (130 tests in total)
+- `about.ts`: `parseAboutPage` turns the saved About page into the bundled JSON; `cleanAboutHtml` keeps only what `parseRichText` renders and escapes the rest.
 - `richtext.ts`: Word HTML → blocks of styled runs for native `<Text>` (no WebView). Fonts by `font-class-*` (Urdu / Arabic / Latin), bold, italic, underline, superscript, footnote links and anchors, Word heading paragraphs. ARBO symbol-font letters are written out exactly as the website does for copy and screen readers: honorifics as words (`l` → «رحمہ اللہ»), circled numbers as ①…㉘. `findFootnote()` finds a reference by its `_ftnN` anchor. Checked against all 910 narrations: 12,320 footnote marks, every one resolves.
 - `user.ts`: bookmarks, history (200), recent searches (10), settings with defaults and validation, `content_state`.
 - `sync.ts`: refresh rules — check at most every 24 h unless asked, back-off 1 h / 6 h / 24 h, retry when waiting for Wi-Fi.
@@ -128,7 +133,7 @@ The plan agreed on 11 Dec 2026, in order. One small PR per step; a preview APK t
 
 6. **Desktop polish** (`feat/desktop-polish`, stacked on `feat/home-about`): keyboard shortcuts on web and desktop (`/` or Ctrl+K search with the field focused, Ctrl+B bookmark, Ctrl+P print; `features/shortcuts`); printing a narration — a clean copy (title, ruling, book, sections, references, link) built in core from the parsed text with everything escaped (`printableNarrationHtml`, tested against injected markup), shown only on paper by print CSS, with a print button beside share on desktop. macOS WebViews ignore `window.print`, so the button does nothing there until the shell gets a print command. Download page `site/index.html` (one file, no scripts, links to the store and the `desktop-v*` releases; SmartScreen note) and `pages.yml`, run by hand once Pages is switched on (Settings → Pages → Source: GitHub Actions). Checked in the browser: shortcuts, the print layout under print media, the download page at 390 px; no console errors. Not done: the plan's command palette is the search screen itself (Ctrl+K), and there is no native menu. **Desktop updater** still needs a signing key pair (private key as the `TAURI_SIGNING_PRIVATE_KEY` secret, kept safe by the owner: losing it means installed copies can never update).
 
-7. **Match the 12 Dec website** — PLAN Phase 6, steps 19–23, one PR each. Waiting on the owner for step 23 (About: read the website's page in the builder, or link to it) and on whether the five narrations ruled «not-established» or «baseless» should also count under «دیگر» (today they do not, on the website or in the app).
+7. **Match the 12 Dec website** — PLAN Phase 6 done (steps 19–23, one PR each; see the sections above). About (23): the website's page fetched once on 12 Dec and bundled (see «About page bundled»); the scans open full screen. «دیگر» stays as on the website (owner, 12 Dec): the five narrations ruled «not-established» or «baseless» are under «تمام احکام» only.
 8. **Nightly schedule**: GitHub did not start the scheduled content runs of 11 and 12 Dec. Watch tonight's; if it is skipped again, move the cron off the hour (GitHub drops scheduled runs at busy times, especially at minute 0).
 9. **Theme and motion review** — PLAN Phase 7 done (`feat/theme-motion`, step 26 on `feat/narration-page`). Left: feel it on an Android release build. Ask the owner: haptics need Android's vibration permission, which the store listing says the app does not take.
 

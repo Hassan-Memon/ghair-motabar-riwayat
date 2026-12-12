@@ -8,7 +8,8 @@
     "build-snapshot": "tsx src/build.ts",
     "typecheck": "tsc --noEmit",
     "compare": "tsx src/compare.ts",
-    "pull": "tsx src/pull.ts"
+    "pull": "tsx src/pull.ts",
+    "content:about": "tsx src/about.ts"
   },
   "dependencies": {
     "@tehqeqat/core": "*"

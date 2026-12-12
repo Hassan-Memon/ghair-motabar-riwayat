@@ -177,5 +177,11 @@
   "home.cardLibrary": "Library",
   "home.cardAbout": "About",
   "home.chapterSamples": "Narrations from a few chapters",
-  "home.narratorSamples": "A few narrators — new names each time"
+  "home.narratorSamples": "A few narrators — new names each time",
+  "books.series": "Volumes",
+  "books.other": "Other books",
+  "about.contents": "Contents",
+  "about.contentsCount": "{n} headings",
+  "about.fromWebsite": "From the website’s About page, available offline",
+  "about.scanMissing": "This page is not available"
 }
