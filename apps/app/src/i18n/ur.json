@@ -27,8 +27,6 @@
   "all.chapters": "ابواب",
   "all.count": "{count} روایات",
   "books.title": "کتب",
-  "books.series": "جلدیں",
-  "books.other": "دیگر کتب",
   "books.volume": "حصہ {n}",
   "books.count": "{count} روایات",
   "books.pdf": "پی ڈی ایف کھولیں",
@@ -160,5 +158,10 @@
   "hadith.fullResearch": "مکمل تحقیق",
   "hadith.copy": "کاپی",
   "hadith.copied": "کاپی ہو گئی",
-  "hadith.contents": "فہرستِ مضامین"
+  "hadith.contents": "فہرستِ مضامین",
+  "books.seriesSummary": "{parts} حصے، {count} روایات",
+  "books.partDetail": "{year}، {count} روایات",
+  "books.method": "مقدمہ اور طریقۂ تحقیق",
+  "books.taaqubat": "تعاقبات",
+  "books.others": "دیگر ({count})"
 }

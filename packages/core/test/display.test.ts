@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bookShortName, widenNarrowSpaces } from '../src/display';
+import { bookShortName, seriesName, widenNarrowSpaces } from '../src/display';
 
 describe('widenNarrowSpaces', () => {
   it('widens a space after or before Urdu, Arabic and Latin digits', () => {
@@ -25,5 +25,12 @@ describe('bookShortName', () => {
   it('is null for a title without a bracketed part', () => {
     expect(bookShortName('حضرت مولانا محمد یونس جونپوری صاحب رحمۃ اللہ علیہ کا من گھڑت روایات پر تعاقب')).toBeNull();
     expect(bookShortName('()')).toBeNull();
+  });
+});
+
+describe('seriesName', () => {
+  it('drops the bracketed part', () => {
+    expect(seriesName('غیر معتبر روایات کا فنی جائزہ (حصہ پنجم)')).toBe('غیر معتبر روایات کا فنی جائزہ');
+    expect(seriesName('بلا قوسین')).toBe('بلا قوسین');
   });
 });

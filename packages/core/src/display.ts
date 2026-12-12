@@ -20,3 +20,8 @@ export function widenNarrowSpaces(text: string): string {
 export function bookShortName(name: string): string | null {
   return /\(([^)]+)\)\s*$/.exec(name)?.[1]?.trim() || null;
 }
+
+/** A series part's title without its bracketed part: «غیر معتبر روایات کا فنی جائزہ». */
+export function seriesName(name: string): string {
+  return name.replace(/\s*\([^)]*\)\s*$/, '').trim();
+}

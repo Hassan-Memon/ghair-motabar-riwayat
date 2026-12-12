@@ -1,21 +1,31 @@
-import type { Book } from '@tehqeqat/core';
+import { bookShortName, seriesName, type Book, type LibraryFile } from '@tehqeqat/core';
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Card, Group, ScreenScroll, SectionTitle, UrduText } from '@/components/ui/primitives';
+import { AppText, Group, Icon, IconButton, ListRow, ScreenScroll, SectionTitle, UrduText } from '@/components/ui/primitives';
 import { ErrorState, ListSkeleton } from '@/components/ui/states';
 import { TabHeader } from '@/components/ui/tab-header';
-import { useBooks } from '@/hooks/queries';
-import { useColors, useT } from '@/providers/app-providers';
+import { useBooks, useOtherFiles } from '@/hooks/queries';
 import { formatNumber } from '@/i18n';
+import { openExternal } from '@/lib/open-external';
+import { useColors, useT } from '@/providers/app-providers';
 import { radius, space } from '@/theme/tokens';
 
+const PDF_ICON = { ios: 'doc.richtext', android: 'picture_as_pdf', web: 'picture_as_pdf' } as const;
+
+/**
+ * The website's books page: the series with its parts (year, count, PDF), its introduction and
+ * method, the «تعاقبات», and the library's other PDFs («دیگر»).
+ */
 export default function BooksScreen() {
   const { t } = useT();
   const { colors } = useColors();
   const books = useBooks();
+  const others = useOtherFiles();
   const series = books.data?.filter((b) => b.is_series) ?? [];
-  const other = books.data?.filter((b) => !b.is_series) ?? [];
+  const taaqubat = books.data?.filter((b) => !b.is_series) ?? [];
+  const seriesTotal = series.reduce((n, b) => n + b.count, 0);
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
@@ -26,21 +36,51 @@ export default function BooksScreen() {
         <ErrorState onRetry={() => void books.refetch()} />
       ) : (
         <ScreenScroll>
-          <SectionTitle>{t('books.series')}</SectionTitle>
+          {series.length > 0 ? (
+            <View style={styles.groupHead}>
+              <UrduText size="title" accessibilityRole="header">
+                {seriesName(series[0]!.name)}
+              </UrduText>
+              <AppText variant="caption" color="textSecondary">
+                {t('books.seriesSummary', { parts: series.length, count: seriesTotal })}
+              </AppText>
+            </View>
+          ) : null}
           <Group>
             {series.map((b, i) => (
-              <VolumeRow key={b.id} book={b} last={i === series.length - 1} />
+              <BookRow
+                key={b.id}
+                book={b}
+                title={bookShortName(b.name) ?? t('books.volume', { n: b.volume_no ?? i + 1 })}
+                leading={<VolumeNumber n={b.volume_no ?? i + 1} />}
+                last={false}
+              />
             ))}
+            <ListRow
+              icon={{ ios: 'book', android: 'menu_book', web: 'menu_book' }}
+              label={t('books.method')}
+              onPress={() => router.push('/about')}
+              last
+            />
           </Group>
-          {other.length > 0 ? <SectionTitle>{t('books.other')}</SectionTitle> : null}
-          {other.map((b) => (
-            <Card key={b.id} accessibilityLabel={b.name} onPress={() => openBook(b)}>
-              <UrduText>{b.name}</UrduText>
-              <AppText variant="caption" color="textSecondary">
-                {t('books.count', { count: b.count })}
-              </AppText>
-            </Card>
-          ))}
+
+          {taaqubat.length > 0 ? <SectionTitle>{t('books.taaqubat')}</SectionTitle> : null}
+          {taaqubat.length > 0 ? (
+            <Group>
+              {taaqubat.map((b, i) => (
+                <BookRow key={b.id} book={b} title={b.name} last={i === taaqubat.length - 1} />
+              ))}
+            </Group>
+          ) : null}
+
+          {others.data?.length ? <SectionTitle>{t('books.others', { count: others.data.length })}</SectionTitle> : null}
+          {others.data?.length ? (
+            <Group>
+              {others.data.map((f, i) => (
+                <FileRow key={f.id} file={f} last={i === others.data.length - 1} />
+              ))}
+            </Group>
+          ) : null}
         </ScreenScroll>
       )}
     </View>
@@ -51,29 +91,56 @@ function openBook(b: Book) {
   router.push({ pathname: '/books/[book]', params: { book: b.name } });
 }
 
-/** A row per part of the series: its number, its name as the title gives it, its count. */
-function VolumeRow({ book, last }: { book: Book; last: boolean }) {
-  const { t, lang } = useT();
+function VolumeNumber({ n }: { n: number }) {
+  const { lang } = useT();
   const { colors } = useColors();
+  return (
+    <View style={[styles.number, { backgroundColor: colors.primarySoft }]}>
+      <AppText weight="bold" color="primarySoftText">
+        {formatNumber(lang, n)}
+      </AppText>
+    </View>
+  );
+}
+
+/** A book: its name, the year it was published and its count; the PDF button when it has one. */
+function BookRow({ book, title, leading, last }: { book: Book; title: string; leading?: ReactNode; last: boolean }) {
+  const { t } = useT();
+  const { colors } = useColors();
+  const year = book.published_at ? Number(book.published_at.slice(0, 4)) : null;
+  const detail = year ? t('books.partDetail', { year, count: book.count }) : t('books.count', { count: book.count });
   return (
     <Pressable
       onPress={() => openBook(book)}
       accessibilityRole="button"
-      accessibilityLabel={book.name}
+      accessibilityLabel={`${book.name}، ${detail}`}
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surfaceSunken }]}>
-      <View style={[styles.number, { backgroundColor: colors.primarySoft }]}>
-        <AppText weight="bold" color="primarySoftText">
-          {formatNumber(lang, book.volume_no ?? '')}
-        </AppText>
-      </View>
+      {leading}
       <View style={[styles.rowBody, !last && { borderBottomColor: colors.separator, borderBottomWidth: StyleSheet.hairlineWidth }]}>
-        <UrduText style={styles.flex} numberOfLines={1}>
-          {/* The part's name as the book title gives it, e.g. «حصہ اول». */}
-          {/\(([^)]+)\)/.exec(book.name)?.[1] ?? t('books.volume', { n: book.volume_no ?? 0 })}
-        </UrduText>
-        <AppText variant="caption" color="textSecondary">
-          {t('books.count', { count: book.count })}
-        </AppText>
+        <View style={styles.flex}>
+          <UrduText numberOfLines={2}>{title}</UrduText>
+          <AppText variant="caption" color="textSecondary">
+            {detail}
+          </AppText>
+        </View>
+        {book.pdf_url ? <IconButton icon={PDF_ICON} label={t('books.pdf')} onPress={() => openExternal(book.pdf_url!)} /> : null}
+      </View>
+    </Pressable>
+  );
+}
+
+/** One of the library's other PDFs; it opens online. */
+function FileRow({ file, last }: { file: LibraryFile; last: boolean }) {
+  const { colors } = useColors();
+  return (
+    <Pressable
+      onPress={() => openExternal(file.url)}
+      accessibilityRole="link"
+      accessibilityLabel={file.name}
+      style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surfaceSunken }]}>
+      <Icon name={PDF_ICON} size={20} color="primary" />
+      <View style={[styles.rowBody, !last && { borderBottomColor: colors.separator, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+        <AppText style={styles.flex}>{file.name.replace(/\.pdf$/i, '')}</AppText>
       </View>
     </Pressable>
   );
@@ -81,6 +148,7 @@ function VolumeRow({ book, last }: { book: Book; last: boolean }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  groupHead: { gap: space.xxs, paddingHorizontal: space.xs },
   row: { flexDirection: 'row', alignItems: 'center', paddingStart: space.lg, gap: space.md, minHeight: 56 },
   rowBody: {
     flex: 1,
@@ -88,7 +156,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.sm,
     paddingVertical: space.sm,
-    paddingEnd: space.lg,
+    paddingEnd: space.md,
     alignSelf: 'stretch',
   },
   number: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },

@@ -27,8 +27,6 @@
   "all.chapters": "Chapters",
   "all.count": "{count} narrations",
   "books.title": "Books",
-  "books.series": "Volumes",
-  "books.other": "Other books",
   "books.volume": "Volume {n}",
   "books.count": "{count} narrations",
   "books.pdf": "Open PDF",
@@ -160,5 +158,10 @@
   "hadith.fullResearch": "Full research",
   "hadith.copy": "Copy",
   "hadith.copied": "Copied",
-  "hadith.contents": "Contents"
+  "hadith.contents": "Contents",
+  "books.seriesSummary": "{parts} parts, {count} narrations",
+  "books.partDetail": "{year}, {count} narrations",
+  "books.method": "Introduction and research method",
+  "books.taaqubat": "Critiques (taʿāqub)",
+  "books.others": "Other ({count})"
 }

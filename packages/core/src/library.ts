@@ -237,6 +237,18 @@ export async function listFiles(db: DbAdapter): Promise<LibraryFile[]> {
   return db.all<LibraryFile>('SELECT id, name, url, image_url FROM files ORDER BY created_at DESC, name');
 }
 
+/**
+ * The website's «دیگر» on its books page: the library's PDFs that are not the PDF of a book
+ * (the series parts and the تعاقب books are shown with their books).
+ */
+export async function listOtherFiles(db: DbAdapter): Promise<LibraryFile[]> {
+  return db.all<LibraryFile>(
+    `SELECT id, name, url, image_url FROM files
+     WHERE url NOT IN (SELECT pdf_url FROM books WHERE pdf_url IS NOT NULL)
+     ORDER BY created_at DESC, name`,
+  );
+}
+
 export interface ContentInfo {
   schemaVersion: number;
   builtAt: string | null;
