@@ -1,6 +1,6 @@
 import { Host, Picker } from '@expo/ui';
 import { bookShortName, type Chapter } from '@tehqeqat/core';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { SectionList, StyleSheet, View } from 'react-native';
 
@@ -15,7 +15,14 @@ import { maxContentWidth, space } from '@/theme/tokens';
 export default function AllScreen() {
   const { t } = useT();
   const { colors, dark } = useColors();
-  const [view, setView] = useState<'list' | 'chapters'>('list');
+  // `view=chapters` opens the chapters view (the home's «ابواب» card), also when the tab is already open.
+  const { view: asked } = useLocalSearchParams<{ view?: string }>();
+  const [view, setView] = useState<'list' | 'chapters'>(asked === 'chapters' ? 'chapters' : 'list');
+  const [lastAsked, setLastAsked] = useState(asked);
+  if (asked !== lastAsked) {
+    setLastAsked(asked);
+    if (asked === 'chapters' || asked === 'list') setView(asked);
+  }
   // «کتاب منتخب کریں»: the list narrowed to one book, as on the website ('' is every book).
   const [book, setBook] = useState('');
   const books = useBooks();

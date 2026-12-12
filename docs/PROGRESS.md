@@ -12,8 +12,15 @@ Where the work stands, what was learned, and exactly where to pick up. Update th
 | 3 · Mobile release | Config done (`eas.json`, OTA, scheme, privacy page); builds and store steps need accounts |
 | 4 · Desktop | Shell and workflow done; updater and a Windows 10 install test remain |
 | 5 · Polish and public release | Not started (announcements banner and PDF library already in) |
-| 6 · Match the 12 Dec website | Step 19 done (`feat/narration-page`, with Phase 7 step 26); 20–23 in progress |
+| 6 · Match the 12 Dec website | Steps 19–22 done (`feat/narration-page`, `feat/books-groups`, `feat/all-by-book`, `feat/search-home`); 23 in progress |
 | 7 · Theme and motion review | Steps 24–28 done (`feat/theme-motion`; 26 on `feat/narration-page`); haptics wait for the owner |
+
+## Home, books and all narrations, 13 Dec 2026 (PLAN steps 20–22)
+
+- **20 Home** (`feat/search-home`, `features/search/home-sections.tsx`): below the search examples and ruling filter, the counts (روایات، حصے، کتب، روات), the website's six cards (search focuses the field; «ابواب» opens all narrations at `?view=chapters`; «کتب خانہ» is the Books tab, as on the website), «چند ابواب سے روایات» (four chapters with their first narration, `listChapterSamples`) and «چند روات — ہر بار نئے نام» (eight narrators); both picks change each time the screen opens (`pickSample`, seeded, tested).
+- **21 Books** (`feat/books-groups`): the series under its own title with «14 حصے، 713 روایات», each part with its year, count and a PDF button; «مقدمہ اور طریقۂ تحقیق» opens About; «تعاقبات»; «دیگر (5)», the library PDFs that are no book's PDF (`listOtherFiles`, tested).
+- **22 All narrations** (`feat/all-by-book`): «کتاب منتخب کریں», an `@expo/ui` Picker that narrows the list to one book (961 → 55 for part five on web).
+- Found on web and fixed: the books' PDF button was a button inside a button (invalid HTML); the picker sized to the longest title and pushed the page sideways. Checked at 390 px in RTL; no console errors.
 
 ## Narration page, 12 Dec 2026 (`feat/narration-page`, PLAN step 19 and 26)
 

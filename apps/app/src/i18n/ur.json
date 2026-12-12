@@ -165,5 +165,17 @@
   "books.taaqubat": "تعاقبات",
   "books.others": "دیگر ({count})",
   "all.chooseBook": "کتاب منتخب کریں",
-  "all.allBooks": "تمام کتب"
+  "all.allBooks": "تمام کتب",
+  "home.statHadith": "روایات",
+  "home.statParts": "حصے",
+  "home.statBooks": "کتب",
+  "home.statNarrators": "روات",
+  "home.cardSearch": "روایات کی تلاش",
+  "home.cardAll": "تمام روایات",
+  "home.cardChapters": "ابواب",
+  "home.cardNarrators": "روات",
+  "home.cardLibrary": "کتب خانہ",
+  "home.cardAbout": "تعارف",
+  "home.chapterSamples": "چند ابواب سے روایات",
+  "home.narratorSamples": "چند روات — ہر بار نئے نام"
 }

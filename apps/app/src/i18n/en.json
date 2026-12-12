@@ -165,5 +165,17 @@
   "books.taaqubat": "Critiques (taʿāqub)",
   "books.others": "Other ({count})",
   "all.chooseBook": "Choose a book",
-  "all.allBooks": "All books"
+  "all.allBooks": "All books",
+  "home.statHadith": "narrations",
+  "home.statParts": "parts",
+  "home.statBooks": "books",
+  "home.statNarrators": "narrators",
+  "home.cardSearch": "Search narrations",
+  "home.cardAll": "All narrations",
+  "home.cardChapters": "Chapters",
+  "home.cardNarrators": "Narrators",
+  "home.cardLibrary": "Library",
+  "home.cardAbout": "About",
+  "home.chapterSamples": "Narrations from a few chapters",
+  "home.narratorSamples": "A few narrators — new names each time"
 }

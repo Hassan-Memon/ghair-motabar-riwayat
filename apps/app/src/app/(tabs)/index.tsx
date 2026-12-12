@@ -9,6 +9,7 @@ import { AppText, Card, Chip, Icon, IconButton, SectionTitle, UrduText } from '@
 import { EmptyState } from '@/components/ui/states';
 import { TabHeader } from '@/components/ui/tab-header';
 import { setSearchFilters, useSearchFilters } from '@/features/search/filters';
+import { HomeSections } from '@/features/search/home-sections';
 import { useSearchFocusRequest } from '@/features/shortcuts/shortcuts';
 import {
   useAnnouncements,
@@ -144,6 +145,7 @@ export default function SearchScreen() {
               <RulingChips counts={rulingCounts.data} selected={filters.ruling} onSelect={setRuling} />
             </>
           ) : null}
+          <HomeSections onSearch={() => inputRef.current?.focus()} />
           {recent.data && recent.data.length > 0 ? (
             <>
               <SectionTitle

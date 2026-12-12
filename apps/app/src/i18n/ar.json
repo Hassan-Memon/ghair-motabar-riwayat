@@ -165,5 +165,17 @@
   "books.taaqubat": "التعقّبات",
   "books.others": "أخرى ({count})",
   "all.chooseBook": "اختر كتاباً",
-  "all.allBooks": "جميع الكتب"
+  "all.allBooks": "جميع الكتب",
+  "home.statHadith": "روايات",
+  "home.statParts": "أجزاء",
+  "home.statBooks": "كتب",
+  "home.statNarrators": "رواة",
+  "home.cardSearch": "البحث في الروايات",
+  "home.cardAll": "جميع الروايات",
+  "home.cardChapters": "الأبواب",
+  "home.cardNarrators": "الرواة",
+  "home.cardLibrary": "المكتبة",
+  "home.cardAbout": "التعريف",
+  "home.chapterSamples": "روايات من بعض الأبواب",
+  "home.narratorSamples": "بعض الرواة — أسماء جديدة في كل مرة"
 }
