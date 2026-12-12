@@ -412,6 +412,27 @@ reaches a device.
 17. `/code-review` pass, accessibility pass (VoiceOver/TalkBack labels on cards and controls).
 18. Production store release; tag `mobile-v1.0.0`, `desktop-v1.0.0`.
 
+### Phase 6 — match the website as updated on 12 Dec 2026 (2–3 days)
+
+The website was redesigned (findings in PROGRESS.md, «Website changes found on 12 Dec 2026»).
+Everything below uses data the API already gives; nothing here needs the website to change.
+
+19. Narration page: «تحقیق و نظرِ ثانی: مفتی طارق امیر خان صاحب» and «تاریخِ اشاعت» (from
+    `authored_at`); a breadcrumb «حصہ · فصل · PDF ص»; «صرف عنوانات / مکمل تحقیق» (close or open
+    every section); «کاپی» (copy the whole research as text); a contents list of the sections.
+20. Search home like the website's: counts (روایات، حصے، کتب، روات), its six cards, a few
+    chapters with a sample narration, and «چند روات» (a few narrators, new on each visit).
+21. Books: the series as one group «غیر معتبر روایات کا فنی جائزہ — 14 حصے · 713 روایات», each
+    part with its year and PDF, a link to «مقدمہ اور طریقۂ تحقیق»; «تعاقبات» as the second group;
+    the five other PDFs as «دیگر».
+22. All narrations: «کتاب منتخب کریں» (filter the list by book), as on the website.
+23. About: the website's new page (author's مقدمہ as text with contents, تقاریظ images,
+    «توضیح تعبیرات») is not in the API. Either the builder reads it from the `/about` page once a
+    night (one request; HTML parsing in the builder, tested), or the app links to it. Owner decides.
+
+**Done when** each screen shows the same information as its page on the website, checked side
+by side at phone width.
+
 ### Owner-dependent extras (ask, do not assume)
 
 - Universal/App Links so `https://tehqeqatehadees.com/hadees-detail/<slug>` opens the app:
