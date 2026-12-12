@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { NodeDb } from '../src/adapters/node';
-import { listOtherFiles } from '../src/library';
-import { createContentDb } from '../src/writer';
+import { listChapterSamples, listOtherFiles, pickSample } from '../src/library';
+import { createContentDb, insertHadith, type HadithInput } from '../src/writer';
 
 const db = new NodeDb(':memory:');
 
@@ -21,6 +21,40 @@ beforeAll(async () => {
   await file('f1', 'Vol-1.pdf', 'https://x/part-1.pdf', '2025-10-03');
   await file('f2', 'Mukhtasar.pdf', 'https://x/mukhtasar.pdf', '2025-10-03');
   await file('f3', 'التحقیق المنیف.pdf', 'https://x/tahqeeq.pdf', '2026-02-26');
+
+  const chapter = (id: string, slug: string, name: string, order: number) =>
+    db.run('INSERT INTO chapters (id, slug, name, parent, sort_order, description, count) VALUES (?, ?, ?, ?, ?, NULL, 1)', [
+      id,
+      slug,
+      name,
+      'عبادات',
+      order,
+    ]);
+  await chapter('c1', 'namaz', 'نماز', 2);
+  await chapter('c2', 'roza', 'روزہ', 1);
+  const h = (slug: string, chapter: string | null): HadithInput => ({
+    id: `id-${slug}`,
+    slug,
+    book: 'حصہ اول',
+    chapter,
+    type: null,
+    title_html: `<p>${slug}</p>`,
+    hukm_html: null,
+    ruling_category: null,
+    pdf_url: null,
+    pdf_page_start: null,
+    pdf_page_end: null,
+    sections: [],
+    references_html: null,
+    narrators: [],
+    related: [],
+    authored_at: null,
+    updated_at: '2026-12-12T00:00:00Z',
+  });
+  await insertHadith(db, h('namaz-1', 'namaz'), 'نماز');
+  await insertHadith(db, h('namaz-2', 'namaz'), 'نماز');
+  await insertHadith(db, h('roza-1', 'roza'), 'روزہ');
+  await insertHadith(db, h('loose', null), null);
 });
 
 afterAll(() => db.close());
@@ -29,5 +63,37 @@ describe('listOtherFiles', () => {
   it('lists only the PDFs that are not a book\'s PDF, newest first', async () => {
     const files = await listOtherFiles(db);
     expect(files.map((f) => f.id)).toEqual(['f3', 'f2']);
+  });
+});
+
+describe('listChapterSamples', () => {
+  it('gives each chapter its first narration, in the chapters\' order', async () => {
+    const samples = await listChapterSamples(db);
+    expect(samples.map((x) => [x.chapterSlug, x.slug])).toEqual([
+      ['roza', 'roza-1'],
+      ['namaz', 'namaz-1'],
+    ]);
+    expect(samples[0]).toMatchObject({ chapterName: 'روزہ', parent: 'عبادات' });
+  });
+});
+
+describe('pickSample', () => {
+  const items = Array.from({ length: 50 }, (_, i) => i);
+
+  it('picks k distinct items in their original order', () => {
+    const pick = pickSample(items, 6, 42);
+    expect(pick).toHaveLength(6);
+    expect(new Set(pick).size).toBe(6);
+    expect([...pick].sort((a, b) => a - b)).toEqual(pick);
+  });
+
+  it('is the same for the same seed and differs between seeds', () => {
+    expect(pickSample(items, 6, 7)).toEqual(pickSample(items, 6, 7));
+    expect(pickSample(items, 6, 7)).not.toEqual(pickSample(items, 6, 8));
+  });
+
+  it('copes with fewer items than asked for', () => {
+    expect(pickSample([1, 2], 5, 1)).toEqual([1, 2]);
+    expect(pickSample([], 3, 1)).toEqual([]);
   });
 });

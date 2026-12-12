@@ -18,6 +18,7 @@ import {
   listChapters,
   listFiles,
   listOtherFiles,
+  listChapterSamples,
   listHadithBySlugs,
   listHadithBySource,
   listHadithForDisplay,
@@ -189,6 +190,12 @@ export function useFiles() {
 export function useOtherFiles() {
   const { content } = useDb();
   return useContentQuery(['files', 'other'], () => listOtherFiles(content));
+}
+
+/** Every chapter with its first narration (the home picks a few). */
+export function useChapterSamples() {
+  const { content } = useDb();
+  return useContentQuery(['chapter-samples'], () => listChapterSamples(content));
 }
 
 export function useContentInfo() {

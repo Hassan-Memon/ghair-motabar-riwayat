@@ -213,6 +213,50 @@ export async function chapterNames(db: DbAdapter): Promise<Record<string, string
   return Object.fromEntries(rows.map((r) => [r.slug, r.name]));
 }
 
+export interface ChapterSample {
+  chapterSlug: string;
+  chapterName: string;
+  parent: string | null;
+  /** The chapter's first narration, in the website's order. */
+  slug: string;
+  title: string;
+}
+
+/** Every chapter with its first narration: the home's «چند ابواب سے روایات» picks from these. */
+export async function listChapterSamples(db: DbAdapter): Promise<ChapterSample[]> {
+  return db.all<ChapterSample>(
+    `SELECT c.slug AS chapterSlug, c.name AS chapterName, c.parent AS parent, h.slug AS slug, h.title_text AS title
+     FROM hadith h JOIN chapters c ON c.slug = h.chapter
+     WHERE h.rowid IN (SELECT MIN(rowid) FROM hadith WHERE chapter IS NOT NULL GROUP BY chapter)
+     ORDER BY COALESCE(c.sort_order, 9999), c.name`,
+  );
+}
+
+/**
+ * `k` items picked at random, the same for the same seed (tests; one pick per visit), in their
+ * original order. The website shows a few narrators, new on each visit; this does the same.
+ */
+export function pickSample<T>(items: readonly T[], k: number, seed: number): T[] {
+  // mulberry32: a small seeded generator, enough to vary a sample.
+  let a = seed >>> 0;
+  const rand = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const idx = items.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [idx[i], idx[j]] = [idx[j]!, idx[i]!];
+  }
+  return idx
+    .slice(0, Math.max(0, k))
+    .sort((x, y) => x - y)
+    .map((i) => items[i]!);
+}
+
 export interface Announcement {
   id: string;
   kind: string;
