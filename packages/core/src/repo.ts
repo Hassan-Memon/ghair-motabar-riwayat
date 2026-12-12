@@ -191,6 +191,8 @@ export interface NarratorListItem {
   arabic_name: string | null;
   death_note: string | null;
   death_year: number | null;
+  /** Hijri century of death; null when the website gives no year. */
+  century: number | null;
   study_count: number;
   hadith_count: number;
   excerpt: string | null;
@@ -198,7 +200,7 @@ export interface NarratorListItem {
 
 export async function listNarrators(db: DbAdapter): Promise<NarratorListItem[]> {
   return db.all<NarratorListItem>(
-    `SELECT slug, name, arabic_name, death_note, death_year, study_count, hadith_count, excerpt
+    `SELECT slug, name, arabic_name, death_note, death_year, century, study_count, hadith_count, excerpt
      FROM narrators ORDER BY name`,
   );
 }
@@ -235,6 +237,7 @@ export async function getNarrator(db: DbAdapter, slug: string): Promise<Narrator
     arabic_name: rest.arabic_name,
     death_note: rest.death_note,
     death_year: rest.death_year,
+    century: rest.century,
     study_count: rest.study_count,
     hadith_count: rest.hadith_count,
     excerpt: rest.excerpt,

@@ -109,6 +109,82 @@ export async function getNeighbours(
   return { prev: (prev && bySlug.get(prev.slug)) || null, next: (next && bySlug.get(next.slug)) || null };
 }
 
+const sourcesTableCache = new WeakMap<DbAdapter, Promise<boolean>>();
+
+/** Snapshots built before 12 Dec 2026 have no sources. Checked once per connection. */
+function hasSources(db: DbAdapter): Promise<boolean> {
+  let has = sourcesTableCache.get(db);
+  if (!has) {
+    has = db
+      .all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('sources', 'hadith_sources')")
+      .then((rows) => rows.length === 2);
+    sourcesTableCache.set(db, has);
+  }
+  return has;
+}
+
+export interface Source {
+  /** The book's name as the website gives it. */
+  name: string;
+  /** How many narrations cite it, as the website counts them. */
+  count: number;
+}
+
+/** The books cited in the footnotes («مصادر»), in the website's order; empty on older snapshots. */
+export async function listSources(db: DbAdapter): Promise<Source[]> {
+  if (!(await hasSources(db))) return [];
+  return db.all<Source>('SELECT name, count FROM sources ORDER BY sort_order');
+}
+
+export async function getSource(db: DbAdapter, name: string): Promise<Source | null> {
+  if (!(await hasSources(db))) return null;
+  return (await db.get<Source>('SELECT name, count FROM sources WHERE name = ?', [name])) ?? null;
+}
+
+/** The narrations whose footnotes cite this source, in the website's order. */
+export async function listHadithBySource(db: DbAdapter, name: string): Promise<DisplayListItem[]> {
+  if (!(await hasSources(db))) return [];
+  const rows = await db.all<DisplayRow>(
+    `SELECT ${await displayCols(db)} FROM hadith_sources s JOIN hadith h ON h.id = s.hadith_id
+     WHERE s.source = ? ORDER BY s.position`,
+    [name],
+  );
+  return rows.map(toDisplay);
+}
+
+/** Orders of the narrators list, as on the website: by name, by year of death, most mentioned. */
+export const NARRATOR_SORTS = ['name', 'death', 'mentions'] as const;
+export type NarratorSort = (typeof NARRATOR_SORTS)[number];
+
+type SortableNarrator = { death_year: number | null; hadith_count: number };
+
+/**
+ * Sorts narrators already in name order. `death`: earliest first, those without a year last.
+ * `mentions`: in the most narrations first. Ties keep name order.
+ */
+export function sortNarrators<T extends SortableNarrator>(items: readonly T[], sort: NarratorSort): T[] {
+  const out = [...items];
+  if (sort === 'death') out.sort((a, b) => nullsLast(a.death_year, b.death_year));
+  else if (sort === 'mentions') out.sort((a, b) => b.hadith_count - a.hadith_count);
+  return out;
+}
+
+/** How many narrators died in each Hijri century, earliest first; those without one (null) last. */
+export function countByCentury(items: readonly { century: number | null }[]): { century: number | null; count: number }[] {
+  const counts = new Map<number | null, number>();
+  for (const n of items) counts.set(n.century, (counts.get(n.century) ?? 0) + 1);
+  return [...counts]
+    .map(([century, count]) => ({ century, count }))
+    .sort((a, b) => nullsLast(a.century, b.century));
+}
+
+function nullsLast(a: number | null, b: number | null): number {
+  if (a === b) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return a - b;
+}
+
 /** How many narrations have each ruling category; empty on snapshots without categories. */
 export async function countByRuling(db: DbAdapter): Promise<Record<string, number>> {
   const ruling = await rulingCategorySql(db);

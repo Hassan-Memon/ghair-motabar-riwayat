@@ -1,10 +1,20 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { NodeDb } from '../src/adapters/node';
-import { countByRuling, getNeighbours, listHadithBySlugs, listHadithForDisplay } from '../src/library';
-import { getHadith, listHadith } from '../src/repo';
+import {
+  countByCentury,
+  countByRuling,
+  getNeighbours,
+  getSource,
+  listHadithBySlugs,
+  listHadithBySource,
+  listHadithForDisplay,
+  listSources,
+  sortNarrators,
+} from '../src/library';
+import { getHadith, getNarrator, listHadith, listNarrators } from '../src/repo';
 import { excerptAround, searchHadith, searchNarrators, splitForHighlight } from '../src/search';
-import { createContentDb, insertHadith, insertNarrator, type HadithInput } from '../src/writer';
+import { createContentDb, insertHadith, insertNarrator, insertSource, type HadithInput } from '../src/writer';
 
 const db = new NodeDb(':memory:');
 
@@ -58,6 +68,8 @@ beforeAll(async () => {
       other_studies: [],
       related: [],
     });
+    await insertSource(db, { name: 'ميزان الاعتدال', sort_order: 0, count: 2, hadith_ids: ['id-namaz', 'id-janaza'] });
+    await insertSource(db, { name: 'الرسالة القشيرية', sort_order: 1, count: 1, hadith_ids: ['id-walidain', 'id-gone'] });
   });
 });
 
@@ -187,6 +199,62 @@ describe('narrators', () => {
   it('finds a narrator by Arabic or Urdu spelling', async () => {
     expect((await searchNarrators(db, 'ابان'))[0]?.slug).toBe('aban');
     expect((await searchNarrators(db, 'أبي عياش'))[0]?.slug).toBe('aban');
+  });
+});
+
+describe('sources', () => {
+  it('lists sources in the website order with its counts', async () => {
+    expect(await listSources(db)).toEqual([
+      { name: 'ميزان الاعتدال', count: 2 },
+      { name: 'الرسالة القشيرية', count: 1 },
+    ]);
+    expect(await getSource(db, 'الرسالة القشيرية')).toEqual({ name: 'الرسالة القشيرية', count: 1 });
+    expect(await getSource(db, 'missing')).toBeNull();
+  });
+
+  it('lists the citing narrations in the website order, skipping ones not in the snapshot', async () => {
+    expect((await listHadithBySource(db, 'ميزان الاعتدال')).map((r) => r.slug)).toEqual(['namaz', 'janaza']);
+    expect((await listHadithBySource(db, 'الرسالة القشيرية')).map((r) => r.slug)).toEqual(['walidain']);
+    expect((await listHadithBySource(db, 'ميزان الاعتدال'))[0]).toMatchObject({ hukm: 'سند نہیں ملی', ruling: 'no-chain' });
+  });
+
+  it('is empty on a snapshot built before sources existed', async () => {
+    const old = new NodeDb(':memory:');
+    await createContentDb(old);
+    await old.exec('DROP TABLE hadith_sources; DROP TABLE sources;');
+    expect(await listSources(old)).toEqual([]);
+    expect(await getSource(old, 'x')).toBeNull();
+    expect(await listHadithBySource(old, 'x')).toEqual([]);
+    old.close();
+  });
+});
+
+describe('narrator order and centuries', () => {
+  const n = (name: string, death_year: number | null, century: number | null, hadith_count: number) => ({
+    name,
+    death_year,
+    century,
+    hadith_count,
+  });
+  const list = [n('a', 200, 2, 1), n('b', null, null, 5), n('c', 138, 2, 8), n('d', 387, 4, 1), n('e', null, null, 1)];
+
+  it('keeps name order, or sorts by death year (unknown last) or by mentions', () => {
+    expect(sortNarrators(list, 'name').map((x) => x.name)).toEqual(['a', 'b', 'c', 'd', 'e']);
+    expect(sortNarrators(list, 'death').map((x) => x.name)).toEqual(['c', 'a', 'd', 'b', 'e']);
+    expect(sortNarrators(list, 'mentions').map((x) => x.name)).toEqual(['c', 'b', 'a', 'd', 'e']);
+  });
+
+  it('counts narrators per century, unknown last', () => {
+    expect(countByCentury(list)).toEqual([
+      { century: 2, count: 2 },
+      { century: 4, count: 1 },
+      { century: null, count: 2 },
+    ]);
+  });
+
+  it('reads the century from the snapshot', async () => {
+    expect((await listNarrators(db))[0]?.century).toBe(2);
+    expect((await getNarrator(db, 'aban'))?.century).toBe(2);
   });
 });
 

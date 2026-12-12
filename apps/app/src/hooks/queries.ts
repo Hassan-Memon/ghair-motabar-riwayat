@@ -10,6 +10,7 @@ import {
   getHadith,
   getNarrator,
   getNeighbours,
+  getSource,
   isBookmarked,
   listAnnouncements,
   listBookmarks,
@@ -17,10 +18,12 @@ import {
   listChapters,
   listFiles,
   listHadithBySlugs,
+  listHadithBySource,
   listHadithForDisplay,
   listHistory,
   listNarrators,
   listRecentSearches,
+  listSources,
   parseRichText,
   richTextToPlain,
   searchHadith,
@@ -153,6 +156,21 @@ export function useNarrator(slug: string, enabled = true) {
       relatedNarrators: (await listNarrators(content)).filter((x) => n.related.includes(x.slug)),
     };
   }, enabled);
+}
+
+/** The books cited in the footnotes; empty on snapshots built before sources existed. */
+export function useSources() {
+  const { content } = useDb();
+  return useContentQuery(['sources'], () => listSources(content));
+}
+
+/** One source and the narrations that cite it; null when this snapshot does not have it. */
+export function useSource(name: string) {
+  const { content } = useDb();
+  return useContentQuery(['source', name], async () => {
+    const source = await getSource(content, name);
+    return source ? { ...source, items: await listHadithBySource(content, name) } : null;
+  });
 }
 
 export function useAnnouncements() {

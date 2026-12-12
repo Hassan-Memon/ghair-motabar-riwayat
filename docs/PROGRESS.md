@@ -2,7 +2,7 @@
 
 Where the work stands, what was learned, and exactly where to pick up. Update this file at the end of every working session, in the same PR as the work. The plan itself is [`PLAN.md`](PLAN.md).
 
-## Status — 11 Dec 2026
+## Status — 12 Dec 2026
 
 | Phase | State |
 |---|---|
@@ -22,9 +22,13 @@ The website's API changed without changing any narration's `updated_at`, so the 
 
 Fixed in the builder (`feat/rulings-data`): reads `ruling_text`, `ruling_category` and the PDF pages into new nullable columns (`ruling_category`, `pdf_url`, `pdf_page_start`, `pdf_page_end`; schema version stays 1 because older apps ignore them and `getHadith` reads them with a null fallback); `HADITH_CACHE_VERSION` forces one re-fetch of every narration; every narration and narrator is also re-fetched once a week on its own night (`isDueForRefresh`, about 140 + 50 requests a night); the build fails instead of publishing when fewer than 80% of narrations have a ruling or a category is unknown (`checkRulings`). The first run after merging failed this guard as it should have (90% was too strict, and two categories were new); fixed in `fix/ruling-guard`, which also saves the API cache when a build fails so a failed night never costs a second full crawl. The full re-fetch then runs in the 03:00 PKT nightly instead of a second manual run the same day.
 
+## Sources found on 12 Dec 2026
+
+The website's API lists sources: `/api/sources` gives `{books: [{name, count}]}` (532 books, most cited first, the same list as the «مصادر» page) and `/api/sources?name=<name>` gives `{name, narrations: [{slug, title}]}` in the website's order. (`/api/sources/<name>` is a 404.) A narration's detail does not name its sources, so the builder asks once per source. Checked by hand with five requests on 12 Dec; all 7 narrations of «الرسالة القشيرية» are in the 7 Dec snapshot. The same day one detail still sent `hukm` (HTML) with `ruling_text` null; the builder already falls back to `hukm` (`rulingHtml`).
+
 ## What exists now
 
-### `@tehqeqat/core` additions (78 tests in total, 18 new)
+### `@tehqeqat/core` additions (105 tests in total)
 - `richtext.ts`: Word HTML → blocks of styled runs for native `<Text>` (no WebView). Fonts by `font-class-*` (Urdu / Arabic / Latin), bold, italic, underline, superscript, footnote links and anchors, Word heading paragraphs. ARBO symbol-font letters are written out exactly as the website does for copy and screen readers: honorifics as words (`l` → «رحمہ اللہ»), circled numbers as ①…㉘. `findFootnote()` finds a reference by its `_ftnN` anchor. Checked against all 910 narrations: 12,320 footnote marks, every one resolves.
 - `user.ts`: bookmarks, history (200), recent searches (10), settings with defaults and validation, `content_state`.
 - `sync.ts`: refresh rules — check at most every 24 h unless asked, back-off 1 h / 6 h / 24 h, retry when waiting for Wi-Fi.
@@ -77,10 +81,10 @@ Tauri 2 shell around `apps/app/dist` (the web export). Plugins: opener (links an
 
 The plan agreed on 11 Dec 2026, in order. One small PR per step; a preview APK to testers after each stage.
 
-1. **Correct data.** After the nightly run, check the new `content-*` release: rulings for ~853 of 961 narrations, categories as above, PDF pages present. Then the content swap test on the phone (bookmarks survive). Sources: check whether the API lists them; if not, see whether the footnotes give a reliable list. Do not guess.
+1. **Correct data.** As of 12 Dec 07:20 UTC the 11 Dec scheduled run had not started yet (GitHub delays scheduled runs by hours; earlier nights started between 03:00 and 11:30 UTC). After the nightly run, check the new `content-*` release: rulings for ~853 of 961 narrations, categories as above, PDF pages present. Then the content swap test on the phone (bookmarks survive). Sources: the API lists them (see above); done in step 4.
 2. **Rulings everywhere.** *Code done (`feat/rulings-ui`):* «حکم: …» under every narration card (search, all, books, chapters, narrators, bookmarks, history; the label is left out when the ruling text already starts with «حکم:»); ruling chips with the website's four labels and counts while searching (`searchHadith` counts every category, then filters; `rulingCounts`); «حکم کے لحاظ سے» on the search home lists every narration of a ruling, like `/search-hadees?ruling=…`. Snapshots without categories show no chips (`rulingCategorySql` checks the column once per connection). Checked on the web export at 390 px in RTL with a local preview snapshot (categories copied from the list API; never published): no console errors. Still to do: look at it on the phone once the nightly release has the categories; then a preview APK to testers. Start the Play 14-day tester clock as soon as the friend's account allows.
 3. **Reading page.** *Code done (`feat/reading-page`):* «PDF ص ۳۹۸» badge beside the book and chapter (opens the part's PDF at `#page=` where a PDF exists; browsers honour the page, phone viewers open at the start); previous / next narration in the same book in list order (`getNeighbours`; previous on the right, next on the left; `router.replace` so Back returns to the list); share text with title, ruling and book before the link; the missing space next to numbers and Latin words in Urdu interface strings (Mehr Nastaliq's space is 0.5 px at 14 px; `widenNarrowSpaces` uses U+2005 in the app's own strings only). The website's «روایت 16» number is left out: the API does not give it. Checked on the web export at 390 px in RTL with the preview snapshot: no console errors. Look at it on the phone with the next preview build.
-4. **Sources and narrators.** Sources list with its narrations; narrators by century and by «زیادہ تذکرہ».
+4. **Sources and narrators.** *Code done (`feat/sources-narrators`):* the builder reads the sources list every night and a source's narrations when its count changes, otherwise once a fortnight on its own night (532 extra requests on the first run, about 40 a night after; cached in `.cache/sources`). New tables `sources` and `hadith_sources` (no schema bump; `listSources`, `getSource`, `listHadithBySource` return empty on older snapshots, and the screen then says sources come with the next update). «مصادر» in More: the website's intro, a filter, every source with its count in the website's order, and each source's narrations with their rulings. Narrators tab: century chips with counts (پہلی … چھٹی صدی ہجری, «سنِ وفات درج نہیں»), sort by name / year of death / «زیادہ تذکرہ» (letters only with name order), and «N روایات میں تذکرہ» on each card as on the website (`sortNarrators`, `countByCentury`). Checked on the web dev server at 390 px in RTL with a local preview snapshot (the real source list, narrations for one source; never published): no console errors. Look at it on the phone once the nightly release has sources.
 5. **Home and release.** Recent searches, the website's example chips, continue reading; About with contact and the feedback form; TalkBack labels, large-font check, `/code-review`; production v1.0.0.
 
 Also waiting on the owner: real icon and splash. Later, only if asked: daily narration notification, website links opening the app, iPhone, desktop (updater keys, `desktop-v1.0.0`, Windows 10 install, download page).

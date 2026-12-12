@@ -106,6 +106,8 @@ function AppStack() {
         <Stack.Screen name="books/[book]" options={{ title: t('books.title') }} />
         <Stack.Screen name="chapters/[slug]" options={{ title: t('all.chapters') }} />
         <Stack.Screen name="narrators/[slug]" options={{ title: t('narrators.title') }} />
+        <Stack.Screen name="sources/index" options={{ title: t('sources.title') }} />
+        <Stack.Screen name="sources/[name]" options={{ title: t('sources.title') }} />
         <Stack.Screen name="bookmarks" options={{ title: t('bookmarks.title') }} />
         <Stack.Screen name="history" options={{ title: t('history.title') }} />
         <Stack.Screen name="library" options={{ title: t('library.title') }} />
