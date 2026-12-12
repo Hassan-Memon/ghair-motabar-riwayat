@@ -49,7 +49,12 @@ export function HomeSections({ onSearch }: { onSearch: () => void }) {
     <>
       <View style={styles.stats}>
         {stats.map((s) => (
-          <View key={s.key} style={[styles.stat, { backgroundColor: colors.surface }]}>
+          // One item for a screen reader: «۹۶۱ روایات», not the number and the word apart.
+          <View
+            key={s.key}
+            accessible
+            accessibilityLabel={s.value == null ? t(s.key) : `${formatNumber(lang, s.value)} ${t(s.key)}`}
+            style={[styles.stat, { backgroundColor: colors.surface }]}>
             <AppText variant="title" weight="bold" color="primary" style={styles.tabular}>
               {s.value == null ? '—' : formatNumber(lang, s.value)}
             </AppText>
