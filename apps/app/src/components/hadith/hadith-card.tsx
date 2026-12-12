@@ -1,11 +1,11 @@
 import { splitForHighlight } from '@tehqeqat/core';
 import { router } from 'expo-router';
 import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from 'react-native';
 
-import { AppText, Badge, Card, UrduText } from '@/components/ui/primitives';
+import { AppText, Card, UrduText } from '@/components/ui/primitives';
+import { listSeparator } from '@/i18n';
 import { useColors, useT } from '@/providers/app-providers';
-import { space } from '@/theme/tokens';
 
 export interface HadithCardItem {
   slug: string;
@@ -32,7 +32,7 @@ export const HadithCard = memo(function HadithCard({
   query?: string;
 }) {
   const { colors } = useColors();
-  const { t } = useT();
+  const { t, lang } = useT();
   const segs = tokens?.length ? splitForHighlight(item.title, tokens) : null;
   // What the card shows, in reading order, so a screen reader hears the ruling and book too.
   const ruling = item.hukm ? (HAS_HUKM_LABEL.test(item.hukm) ? item.hukm : `${t('hadith.hukmPrefix')} ${item.hukm}`) : null;
@@ -68,15 +68,11 @@ export const HadithCard = memo(function HadithCard({
           {item.hukm}
         </AppText>
       ) : null}
-      <View style={styles.meta}>
-        <Badge label={item.book} style={styles.shrink} />
-        {chapterName ? <Badge label={chapterName} style={styles.shrink} /> : null}
-      </View>
+      {/* Plain text, not badges: the whole card is the one thing to tap. */}
+      <AppText variant="caption" color="textMuted" numberOfLines={2}>
+        {[item.book, chapterName].filter(Boolean).join(listSeparator(lang))}
+      </AppText>
     </Card>
   );
 });
 
-const styles = StyleSheet.create({
-  meta: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  shrink: { flexShrink: 1 },
-});

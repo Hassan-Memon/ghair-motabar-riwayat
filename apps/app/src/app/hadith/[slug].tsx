@@ -11,7 +11,7 @@ import {
 } from '@tehqeqat/core';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, type ComponentRef } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ScrollView, Share, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { canPrint, printHtml } from '@/features/print/print';
 import { useScreenShortcut } from '@/features/shortcuts/shortcuts';
@@ -174,6 +174,7 @@ export default function HadithScreen() {
                       : { ios: 'bookmark', android: 'bookmark_border', web: 'bookmark_border' }
                   }
                   label={bookmarked.data ? t('hadith.bookmarked') : t('hadith.bookmark')}
+                  active={bookmarked.data}
                   onPress={() => void toggle()}
                 />
                 <IconButton
@@ -206,25 +207,14 @@ export default function HadithScreen() {
           onContentSizeChange={onContentSizeChange}>
           <RichText blocks={h.titleBlocks} tokens={tokens} size={typeScale.title + 2} />
           <View style={styles.badges}>
-            <Pressable onPress={() => router.push({ pathname: '/books/[book]', params: { book: h.book } })} accessibilityRole="link">
-              <Badge label={h.book} />
-            </Pressable>
+            <Badge label={h.book} onPress={() => router.push({ pathname: '/books/[book]', params: { book: h.book } })} />
             {h.chapter ? (
-              <Pressable
+              <Badge
+                label={chapterNames.data?.[h.chapter] ?? h.chapter}
                 onPress={() => router.push({ pathname: '/chapters/[slug]', params: { slug: h.chapter! } })}
-                accessibilityRole="link">
-                <Badge label={chapterNames.data?.[h.chapter] ?? h.chapter} />
-              </Pressable>
+              />
             ) : null}
-            {pdfLabel ? (
-              openPdf ? (
-                <Pressable onPress={openPdf} accessibilityRole="link">
-                  <Badge label={pdfLabel} />
-                </Pressable>
-              ) : (
-                <Badge label={pdfLabel} />
-              )
-            ) : null}
+            {pdfLabel ? <Badge label={pdfLabel} onPress={openPdf} /> : null}
           </View>
 
           {h.hukmBlocks.length > 0 ? (

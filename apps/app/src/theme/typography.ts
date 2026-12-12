@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import type { TextStyle } from 'react-native';
 
 import { useJameelReady } from './fonts';
-import { fontFamily, lineHeightFactor, typeScale } from './tokens';
+import { fontFamily, lineHeightFactor, minNastaliqSize, typeScale } from './tokens';
 import { useSettings, useT } from '@/providers/app-providers';
 
 export type TypeVariant = keyof typeof typeScale;
@@ -42,7 +42,8 @@ export function useTypography() {
         return { fontFamily: fontFamily.arabicFallback, fontSize: size, lineHeight: size * lineHeightFactor.arabic };
       }
       // Mehr is the lighter Nastaliq face and reads well at interface sizes.
-      return { fontFamily: fontFamily.mehr, fontSize: size, lineHeight: size * lineHeightFactor.mehr };
+      const nastaliq = Math.max(size, minNastaliqSize);
+      return { fontFamily: fontFamily.mehr, fontSize: nastaliq, lineHeight: nastaliq * lineHeightFactor.mehr };
     };
 
     return { urdu, scaled, script, ui, textScale: settings.textScale };

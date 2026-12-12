@@ -22,7 +22,7 @@ const RESULT_MESSAGE: Record<RefreshResult, MessageKey> = {
 
 export default function SettingsScreen() {
   const { t, lang } = useT();
-  const { dark } = useColors();
+  const { colors, dark } = useColors();
   const { settings, update } = useSettings();
   const { supportsRefresh, checkNow, user } = useDb();
   const info = useContentInfo();
@@ -81,7 +81,7 @@ export default function SettingsScreen() {
         <UrduText scaled size="reading">
           {t('settings.preview')}
         </UrduText>
-        <Host matchContents={{ vertical: true }} colorScheme={dark ? 'dark' : 'light'} style={styles.host}>
+        <Host matchContents={{ vertical: true }} colorScheme={dark ? 'dark' : 'light'} seedColor={colors.primary} style={styles.host}>
           <Slider
             value={settings.textScale}
             min={TEXT_SCALE_MIN}
@@ -104,7 +104,7 @@ export default function SettingsScreen() {
             label={t('settings.allowCellular')}
             last
             trailing={
-              <Host matchContents colorScheme={dark ? 'dark' : 'light'}>
+              <Host matchContents colorScheme={dark ? 'dark' : 'light'} seedColor={colors.primary}>
                 <Switch value={settings.allowCellular} onValueChange={(v) => update('allowCellular', v)} />
               </Host>
             }

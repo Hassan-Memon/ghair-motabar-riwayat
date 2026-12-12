@@ -1,30 +1,33 @@
-import { useEffect, useState } from 'react';
-import { Animated, Platform, StyleSheet, View, type DimensionValue } from 'react-native';
+import { StyleSheet, View, type DimensionValue } from 'react-native';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { useColors, useT } from '@/providers/app-providers';
 import { radius, space } from '@/theme/tokens';
 
 import { AppText, Button, Icon, type IconName } from './primitives';
 
+/** A grey bar that breathes while content loads; still when the system asks for reduced motion. */
 export function Skeleton({ width = '100%', height = 16 }: { width?: DimensionValue; height?: number }) {
   const { colors } = useColors();
-  const [pulse] = useState(() => new Animated.Value(0.5));
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: Platform.OS !== 'web' }),
-        Animated.timing(pulse, { toValue: 0.5, duration: 700, useNativeDriver: Platform.OS !== 'web' }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [pulse]);
+  const reduced = useReducedMotion();
   return (
     <Animated.View
-      style={{ width, height, borderRadius: radius.sm, backgroundColor: colors.surfaceSunken, opacity: pulse }}
+      style={[
+        { width, height, borderRadius: radius.sm, backgroundColor: colors.surfaceSunken, opacity: 0.75 },
+        !reduced && pulse,
+      ]}
     />
   );
 }
+
+// Constant motion, so linear; 700 ms each way as before.
+const pulse = {
+  animationName: { from: { opacity: 0.5 }, to: { opacity: 1 } },
+  animationDuration: 700,
+  animationDirection: 'alternate',
+  animationIterationCount: 'infinite',
+  animationTimingFunction: 'linear',
+} as const;
 
 /** Placeholder cards while a list loads. */
 export function ListSkeleton({ rows = 6 }: { rows?: number }) {

@@ -14,14 +14,17 @@ export function TabHeader({ title, subtitle, children }: { title: string; subtit
   return (
     <View style={[styles.wrap, { paddingTop: insets.top + space.md, backgroundColor: colors.background }]}>
       <View style={styles.inner}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
-          {title}
-        </AppText>
-        {subtitle ? (
-          <AppText variant="caption" color="textSecondary">
-            {subtitle}
+        {/* The count sits on the title's line, not as a small line under it. */}
+        <View style={styles.titleRow}>
+          <AppText variant="headline" weight="bold" accessibilityRole="header">
+            {title}
           </AppText>
-        ) : null}
+          {subtitle ? (
+            <AppText variant="caption" color="textSecondary">
+              {subtitle}
+            </AppText>
+          ) : null}
+        </View>
         {children}
       </View>
     </View>
@@ -30,5 +33,6 @@ export function TabHeader({ title, subtitle, children }: { title: string; subtit
 
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: space.lg, paddingBottom: space.sm },
+  titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: space.sm },
   inner: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', gap: space.xs },
 });

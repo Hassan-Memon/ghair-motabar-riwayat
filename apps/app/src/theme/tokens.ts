@@ -1,3 +1,5 @@
+import { Platform, type ViewStyle } from 'react-native';
+
 /**
  * The one source of visual values. No colour, size or font name appears outside this file.
  * Primary is the website's teal (oklch hue 213.8), converted to sRGB.
@@ -10,7 +12,7 @@ export const palette = {
     surfaceSunken: '#EEF2F4',
     text: '#1B1F22',
     textSecondary: '#5B6670',
-    textMuted: '#87929B',
+    textMuted: '#646F79', // 4.5:1 on surfaceSunken
     separator: '#E2E7EA',
     primary: '#00728F',
     primaryText: '#FFFFFF',
@@ -27,7 +29,7 @@ export const palette = {
     surfaceSunken: '#1F262B',
     text: '#ECEFF1',
     textSecondary: '#A9B3BA',
-    textMuted: '#7A858D',
+    textMuted: '#8A959D', // 4.5:1 on surfaceSunken
     separator: '#2A3238',
     primary: '#4FC2E3',
     primaryText: '#04252F',
@@ -69,6 +71,9 @@ export const maxFontScale = 1.6;
 
 export const lineHeightFactor = { jameel: 1.95, mehr: 1.8, arabic: 1.7, ui: 1.5 } as const;
 
+/** Smallest Nastaliq size: its dots and joins blur below this. */
+export const minNastaliqSize = 15;
+
 /** Base sizes before the reader's text scale. */
 export const typeScale = {
   caption: 14,
@@ -81,16 +86,13 @@ export const typeScale = {
 
 export const motion = { fast: 120, normal: 220 } as const;
 
-/** One shadow level for raised surfaces on light backgrounds. */
+/** One shadow level for raised surfaces on light backgrounds (`boxShadow`, not the old shadow props). */
 export const elevation = {
-  card: {
-    shadowColor: '#0F172A',
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
-  },
+  card: { boxShadow: '0 2px 10px rgba(15, 23, 42, 0.06)' },
 } as const;
+
+/** iOS's smooth («continuous») corners; other platforms ignore the key, and web would pass it on. */
+export const smoothCorners: ViewStyle = Platform.OS === 'ios' ? { borderCurve: 'continuous' } : {};
 
 /** Content never stretches wider than this on tablets and desktop. */
 export const maxContentWidth = 760;

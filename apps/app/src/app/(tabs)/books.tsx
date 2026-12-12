@@ -1,8 +1,8 @@
 import type { Book } from '@tehqeqat/core';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Card, ScreenScroll, SectionTitle, UrduText } from '@/components/ui/primitives';
+import { AppText, Card, Group, ScreenScroll, SectionTitle, UrduText } from '@/components/ui/primitives';
 import { ErrorState, ListSkeleton } from '@/components/ui/states';
 import { TabHeader } from '@/components/ui/tab-header';
 import { useBooks } from '@/hooks/queries';
@@ -27,11 +27,11 @@ export default function BooksScreen() {
       ) : (
         <ScreenScroll>
           <SectionTitle>{t('books.series')}</SectionTitle>
-          <View style={styles.grid}>
-            {series.map((b) => (
-              <VolumeCard key={b.id} book={b} />
+          <Group>
+            {series.map((b, i) => (
+              <VolumeRow key={b.id} book={b} last={i === series.length - 1} />
             ))}
-          </View>
+          </Group>
           {other.length > 0 ? <SectionTitle>{t('books.other')}</SectionTitle> : null}
           {other.map((b) => (
             <Card key={b.id} accessibilityLabel={b.name} onPress={() => openBook(b)}>
@@ -51,31 +51,45 @@ function openBook(b: Book) {
   router.push({ pathname: '/books/[book]', params: { book: b.name } });
 }
 
-/** Numbered card for a volume of the series. */
-function VolumeCard({ book }: { book: Book }) {
+/** A row per part of the series: its number, its name as the title gives it, its count. */
+function VolumeRow({ book, last }: { book: Book; last: boolean }) {
   const { t, lang } = useT();
   const { colors } = useColors();
   return (
-    <Card style={styles.volume} accessibilityLabel={book.name} onPress={() => openBook(book)}>
+    <Pressable
+      onPress={() => openBook(book)}
+      accessibilityRole="button"
+      accessibilityLabel={book.name}
+      style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surfaceSunken }]}>
       <View style={[styles.number, { backgroundColor: colors.primarySoft }]}>
-        <AppText variant="title" weight="bold" color="primarySoftText">
+        <AppText weight="bold" color="primarySoftText">
           {formatNumber(lang, book.volume_no ?? '')}
         </AppText>
       </View>
-      <UrduText color="textSecondary" numberOfLines={1}>
-        {/* The part's name as the book title gives it, e.g. «حصہ اول». */}
-        {/\(([^)]+)\)/.exec(book.name)?.[1] ?? t('books.volume', { n: book.volume_no ?? 0 })}
-      </UrduText>
-      <AppText variant="caption" color="textMuted">
-        {t('books.count', { count: book.count })}
-      </AppText>
-    </Card>
+      <View style={[styles.rowBody, !last && { borderBottomColor: colors.separator, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+        <UrduText style={styles.flex} numberOfLines={1}>
+          {/* The part's name as the book title gives it, e.g. «حصہ اول». */}
+          {/\(([^)]+)\)/.exec(book.name)?.[1] ?? t('books.volume', { n: book.volume_no ?? 0 })}
+        </UrduText>
+        <AppText variant="caption" color="textSecondary">
+          {t('books.count', { count: book.count })}
+        </AppText>
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  volume: { width: '30%', flexGrow: 1, alignItems: 'center', minWidth: 96 },
-  number: { width: 48, height: 48, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', paddingStart: space.lg, gap: space.md, minHeight: 56 },
+  rowBody: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingVertical: space.sm,
+    paddingEnd: space.lg,
+    alignSelf: 'stretch',
+  },
+  number: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });
