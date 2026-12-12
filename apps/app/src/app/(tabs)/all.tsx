@@ -41,7 +41,13 @@ export default function AllScreen() {
             <AppText variant="caption" color="textSecondary">
               {t('all.chooseBook')}
             </AppText>
-            <Host matchContents colorScheme={dark ? 'dark' : 'light'} seedColor={colors.primary} layoutDirection="rightToLeft">
+            {/* Height only: sized to its contents, the web dropdown takes the longest title's width and overflows the screen. */}
+            <Host
+              matchContents={{ vertical: true }}
+              style={styles.picker}
+              colorScheme={dark ? 'dark' : 'light'}
+              seedColor={colors.primary}
+              layoutDirection="rightToLeft">
               <Picker selectedValue={book} onValueChange={setBook} accessibilityLabel={t('all.chooseBook')}>
                 <Picker.Item label={t('all.allBooks')} value="" />
                 {books.data.map((b) => (
@@ -109,7 +115,8 @@ function ChapterGroups() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   segment: { marginTop: space.sm },
-  bookRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
+  bookRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  picker: { flex: 1, minWidth: 0 },
   content: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', padding: space.lg, paddingBottom: space.xxl * 2 },
   item: { marginBottom: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
