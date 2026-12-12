@@ -109,23 +109,28 @@ function BookRow({ book, title, leading, last }: { book: Book; title: string; le
   const { colors } = useColors();
   const year = book.published_at ? Number(book.published_at.slice(0, 4)) : null;
   const detail = year ? t('books.partDetail', { year, count: book.count }) : t('books.count', { count: book.count });
+  // The PDF button sits beside the row's button, not inside it (a button in a button is invalid on the web).
   return (
-    <Pressable
-      onPress={() => openBook(book)}
-      accessibilityRole="button"
-      accessibilityLabel={`${book.name}، ${detail}`}
-      style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surfaceSunken }]}>
-      {leading}
-      <View style={[styles.rowBody, !last && { borderBottomColor: colors.separator, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+    <View style={[styles.row, !last && { borderBottomColor: colors.separator, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+      <Pressable
+        onPress={() => openBook(book)}
+        accessibilityRole="button"
+        accessibilityLabel={`${book.name}، ${detail}`}
+        style={({ pressed }) => [styles.rowMain, pressed && { backgroundColor: colors.surfaceSunken }]}>
+        {leading}
         <View style={styles.flex}>
           <UrduText numberOfLines={2}>{title}</UrduText>
           <AppText variant="caption" color="textSecondary">
             {detail}
           </AppText>
         </View>
-        {book.pdf_url ? <IconButton icon={PDF_ICON} label={t('books.pdf')} onPress={() => openExternal(book.pdf_url!)} /> : null}
-      </View>
-    </Pressable>
+      </Pressable>
+      {book.pdf_url ? (
+        <View style={styles.trailing}>
+          <IconButton icon={PDF_ICON} label={t('books.pdf')} onPress={() => openExternal(book.pdf_url!)} />
+        </View>
+      ) : null}
+    </View>
   );
 }
 
@@ -137,7 +142,7 @@ function FileRow({ file, last }: { file: LibraryFile; last: boolean }) {
       onPress={() => openExternal(file.url)}
       accessibilityRole="link"
       accessibilityLabel={file.name}
-      style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surfaceSunken }]}>
+      style={({ pressed }) => [styles.fileRow, pressed && { backgroundColor: colors.surfaceSunken }]}>
       <Icon name={PDF_ICON} size={20} color="primary" />
       <View style={[styles.rowBody, !last && { borderBottomColor: colors.separator, borderBottomWidth: StyleSheet.hairlineWidth }]}>
         <AppText style={styles.flex}>{file.name.replace(/\.pdf$/i, '')}</AppText>
@@ -149,7 +154,10 @@ function FileRow({ file, last }: { file: LibraryFile; last: boolean }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   groupHead: { gap: space.xxs, paddingHorizontal: space.xs },
-  row: { flexDirection: 'row', alignItems: 'center', paddingStart: space.lg, gap: space.md, minHeight: 56 },
+  row: { flexDirection: 'row', alignItems: 'stretch', minHeight: 56 },
+  rowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingStart: space.lg, paddingEnd: space.sm, paddingVertical: space.sm },
+  trailing: { justifyContent: 'center', paddingEnd: space.md },
+  fileRow: { flexDirection: 'row', alignItems: 'center', paddingStart: space.lg, gap: space.md, minHeight: 52 },
   rowBody: {
     flex: 1,
     flexDirection: 'row',
