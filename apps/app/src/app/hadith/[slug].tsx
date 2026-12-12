@@ -1,8 +1,20 @@
-import { getScroll, hadithWebUrl, normalize, recordOpened, saveScroll, tokenize, toggleBookmark, type Block } from '@tehqeqat/core';
+import {
+  getScroll,
+  hadithWebUrl,
+  normalize,
+  printableNarrationHtml,
+  recordOpened,
+  saveScroll,
+  tokenize,
+  toggleBookmark,
+  type Block,
+} from '@tehqeqat/core';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, type ComponentRef } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
+import { canPrint, printHtml } from '@/features/print/print';
+import { useScreenShortcut } from '@/features/shortcuts/shortcuts';
 import { openExternal } from '@/lib/open-external';
 import { Accordion } from '@/components/hadith/accordion';
 import { HAS_HUKM_LABEL, HadithCard, type HadithCardItem } from '@/components/hadith/hadith-card';
@@ -11,7 +23,8 @@ import { AppText, Badge, Button, Card, Chip, IconButton, ScreenScroll, SectionTi
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states';
 import { useChapterNames, useHadith, useInvalidateUser, useIsBookmarked, useNeighbours } from '@/hooks/queries';
 import { useColors, useDb, useSettings, useT } from '@/providers/app-providers';
-import { space, typeScale } from '@/theme/tokens';
+import { fontFamily, space, typeScale } from '@/theme/tokens';
+import { useTypography } from '@/theme/typography';
 import { TEXT_SCALE_MAX, TEXT_SCALE_MIN } from '@tehqeqat/core';
 
 const plain = (blocks: readonly Block[]) => blocks.map((b) => b.runs.map((r) => r.text).join('')).join('\n');
@@ -84,13 +97,18 @@ export default function HadithScreen() {
     return matched.some(Boolean) ? matched : secs.map((_, i) => i === 0);
   }, [hadith.data, tokens]);
 
+  const { urdu: urduFace } = useTypography();
+  const rulingLineOf = (blocks: readonly Block[]) => {
+    const ruling = plain(blocks).trim();
+    return ruling ? (HAS_HUKM_LABEL.test(ruling) ? ruling : `${t('hadith.hukmPrefix')} ${ruling}`) : null;
+  };
+
   const share = () => {
     const h = hadith.data;
     if (!h) return;
     const url = hadithWebUrl(h.slug);
     // Title, ruling and book as the website gives them, then the link.
-    const ruling = plain(h.hukmBlocks).trim();
-    const rulingLine = ruling ? (HAS_HUKM_LABEL.test(ruling) ? ruling : `${t('hadith.hukmPrefix')} ${ruling}`) : null;
+    const rulingLine = rulingLineOf(h.hukmBlocks);
     const message = [h.title, rulingLine, `${h.book}\n${url}`].filter(Boolean).join('\n\n');
     void Share.share({ message, url, title: h.title });
   };
@@ -114,6 +132,29 @@ export default function HadithScreen() {
         : t('hadith.pdfPage', { page: h.pdf_page_start });
   // Browsers open a PDF at `#page=`; phone PDF viewers open it at the start.
   const openPdf = h?.pdf_url ? () => openExternal(`${h.pdf_url}#page=${h.pdf_page_start ?? 1}`) : undefined;
+  // Desktop and browser: a clean copy of the narration on paper (Ctrl+P on this screen).
+  const print =
+    canPrint && h
+      ? () =>
+          printHtml(
+            printableNarrationHtml(
+              {
+                titleBlocks: h.titleBlocks,
+                ruling: rulingLineOf(h.hukmBlocks),
+                book: h.book,
+                chapter: h.chapter ? (chapterNames.data?.[h.chapter] ?? h.chapter) : null,
+                pdfLabel,
+                sections: h.sectionBlocks,
+                referencesHeading: t('hadith.references'),
+                referenceBlocks: h.referenceBlocks,
+                url: hadithWebUrl(h.slug),
+              },
+              { urdu: urduFace === 'jameel' ? fontFamily.jameel : fontFamily.mehr, arabic: fontFamily.arabic },
+            ),
+          )
+      : undefined;
+  useScreenShortcut('p', print);
+  useScreenShortcut('b', h ? () => void toggle() : undefined);
   const goTo = (item: HadithCardItem) => router.replace({ pathname: '/hadith/[slug]', params: { slug: item.slug } });
   const onFootnote = (id: string, label: string) =>
     router.push({ pathname: '/footnote', params: { slug, id, label } });
@@ -140,6 +181,9 @@ export default function HadithScreen() {
                   label={t('hadith.share')}
                   onPress={share}
                 />
+                {print ? (
+                  <IconButton icon={{ ios: 'printer', android: 'print', web: 'print' }} label={t('hadith.print')} onPress={print} />
+                ) : null}
               </View>
             ) : null,
         }}

@@ -152,5 +152,6 @@
   "about.contactName": "مفتی طارق امیر خان صاحب",
   "about.email": "البريد الإلكتروني",
   "about.feedback": "أرسل رأيك أو تصحيحًا",
-  "about.feedbackHint": "نموذج الموقع، يحتاج إلى الإنترنت"
+  "about.feedbackHint": "نموذج الموقع، يحتاج إلى الإنترنت",
+  "hadith.print": "طباعة"
 }
