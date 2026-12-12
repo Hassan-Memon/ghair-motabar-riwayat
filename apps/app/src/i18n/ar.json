@@ -163,5 +163,7 @@
   "books.partDetail": "{year}، {count} رواية",
   "books.method": "المقدمة ومنهج البحث",
   "books.taaqubat": "التعقّبات",
-  "books.others": "أخرى ({count})"
+  "books.others": "أخرى ({count})",
+  "all.chooseBook": "اختر كتاباً",
+  "all.allBooks": "جميع الكتب"
 }

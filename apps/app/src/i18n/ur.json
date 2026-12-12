@@ -163,5 +163,7 @@
   "books.partDetail": "{year}، {count} روایات",
   "books.method": "مقدمہ اور طریقۂ تحقیق",
   "books.taaqubat": "تعاقبات",
-  "books.others": "دیگر ({count})"
+  "books.others": "دیگر ({count})",
+  "all.chooseBook": "کتاب منتخب کریں",
+  "all.allBooks": "تمام کتب"
 }

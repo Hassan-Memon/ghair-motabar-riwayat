@@ -1,4 +1,5 @@
-import type { Chapter } from '@tehqeqat/core';
+import { Host, Picker } from '@expo/ui';
+import { bookShortName, type Chapter } from '@tehqeqat/core';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { SectionList, StyleSheet, View } from 'react-native';
@@ -7,15 +8,18 @@ import { HadithList } from '@/components/hadith/hadith-list';
 import { AppText, Card, SectionTitle, Segmented, UrduText } from '@/components/ui/primitives';
 import { ErrorState, ListSkeleton } from '@/components/ui/states';
 import { TabHeader } from '@/components/ui/tab-header';
-import { useChapters, useHadithList } from '@/hooks/queries';
+import { useBooks, useChapters, useHadithList } from '@/hooks/queries';
 import { useColors, useT } from '@/providers/app-providers';
 import { maxContentWidth, space } from '@/theme/tokens';
 
 export default function AllScreen() {
   const { t } = useT();
-  const { colors } = useColors();
+  const { colors, dark } = useColors();
   const [view, setView] = useState<'list' | 'chapters'>('list');
-  const list = useHadithList();
+  // «کتاب منتخب کریں»: the list narrowed to one book, as on the website ('' is every book).
+  const [book, setBook] = useState('');
+  const books = useBooks();
+  const list = useHadithList(book ? { book } : {});
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
@@ -32,6 +36,27 @@ export default function AllScreen() {
             ]}
           />
         </View>
+        {view === 'list' && books.data?.length ? (
+          <View style={styles.bookRow}>
+            <AppText variant="caption" color="textSecondary">
+              {t('all.chooseBook')}
+            </AppText>
+            {/* Height only: sized to its contents, the web dropdown takes the longest title's width and overflows the screen. */}
+            <Host
+              matchContents={{ vertical: true }}
+              style={styles.picker}
+              colorScheme={dark ? 'dark' : 'light'}
+              seedColor={colors.primary}
+              layoutDirection="rightToLeft">
+              <Picker selectedValue={book} onValueChange={setBook} accessibilityLabel={t('all.chooseBook')}>
+                <Picker.Item label={t('all.allBooks')} value="" />
+                {books.data.map((b) => (
+                  <Picker.Item key={b.id} label={bookShortName(b.name) ?? b.name} value={b.name} />
+                ))}
+              </Picker>
+            </Host>
+          </View>
+        ) : null}
       </TabHeader>
       {view === 'list' ? (
         <HadithList items={list.data} loading={list.isPending} error={list.error} onRetry={() => void list.refetch()} />
@@ -90,6 +115,8 @@ function ChapterGroups() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   segment: { marginTop: space.sm },
+  bookRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  picker: { flex: 1, minWidth: 0 },
   content: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', padding: space.lg, paddingBottom: space.xxl * 2 },
   item: { marginBottom: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
