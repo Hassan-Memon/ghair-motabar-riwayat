@@ -2,7 +2,7 @@
 
 Where the work stands, what was learned, and exactly where to pick up. Update this file at the end of every working session, in the same PR as the work. The plan itself is [`PLAN.md`](PLAN.md).
 
-## Status — 12 Dec 2026 (evening)
+## Status — 14 Dec 2026
 
 | Phase | State |
 |---|---|
@@ -10,10 +10,21 @@ Where the work stands, what was learned, and exactly where to pick up. Update th
 | 1 · App data layer | **Runs on an Android phone** (development build, 11 Dec); content swap test still to do |
 | 2 · Screens | **Runs on an Android phone**: search, detail, all narrations, books, narrators, more, settings seen in screenshots; full airplane-mode walkthrough and iPhone remain |
 | 3 · Mobile release | Config done (`eas.json`, OTA, scheme, privacy page); builds and store steps need accounts |
-| 4 · Desktop | Shell and workflow done; updater and a Windows 10 install test remain |
+| 4 · Desktop | **Runs on Windows 11** (release build, 14 Dec); self-update code and feed done, waits for the signing secret and a first `desktop-v*` release; Windows 10 install and an N → N+1 update test remain |
 | 5 · Polish and public release | Not started (announcements banner and PDF library already in) |
 | 6 · Match the 12 Dec website | **Done**: 19 `feat/narration-page`, 21 `feat/books-groups`, 22 `feat/all-by-book`, 20 `feat/search-home`, 23 `feat/about-bundled` |
 | 7 · Theme and motion review | Steps 24–28 done (`feat/theme-motion`; 26 on `feat/narration-page`); haptics wait for the owner |
+
+## Desktop finished, 14 Dec 2026 (`feat/desktop-finish`)
+
+- **First real run.** The release build opened on Windows 11 and searched offline from the bundled snapshot (ruling counts 277 · 141 · 432 · 106 on the home). Two bugs that would have broken the first release, both fixed:
+  - `beforeBuildCommand` (`npm --prefix ../.. --workspace apps/app …`) failed with «No workspaces found», so `tauri build`, and the `desktop.yml` workflow with it, never got past the web export. Now `cd ../app && npm run export:web`.
+  - Tauri adds hashes of the page's own styles to the CSP, and a hash makes browsers ignore `'unsafe-inline'`, so every `<style>` that react-native-web and expo-font insert at run time was blocked: no Nastaliq, icons as boxes, browser-default buttons. `dangerousDisableAssetCspModification: ["style-src"]` keeps scripts hashed and lets styles through. (The earlier CSP check served the export in a browser with the plain CSP, so it could not see this.)
+- **Self-update** (`tauri-plugin-updater`): the shell's own commands `check_update` and `install_update` (`src-tauri/src/lib.rs`); 5 s after launch the page asks once (`features/desktop/update.web.ts`, never in a browser, quiet when offline) and the search home shows «ایپ کا نیا ورژن … دستیاب ہے» with «انسٹال کریں» / «بعد میں» (`update-banner.tsx`; ur, ar, en). Installing checks the signature, installs (Windows: passive NSIS) and restarts.
+- **Feed**: `desktop-latest/latest.json` in this repository's releases (a fixed tag, because the `content-*` releases make GitHub's "latest" unreliable). `desktop.yml` signs the build (`TAURI_SIGNING_PRIVATE_KEY`) and, when a draft `desktop-v*` release is published by hand, its `feed` job copies `latest.json` there.
+- **Signing key** generated 14 Dec at `%USERPROFILE%\.tauri\tehqeqat-desktop.key` (no password; not in the repository); the public key is in `tauri.conf.json`. Steps for the secret, a release and a local build: `docs/desktop-release.md`.
+- **Print on macOS**: the page asks the shell's `print_page` (`WebviewWindow::print`) instead of `window.print`, which macOS WebViews ignore; `window.print` stays the fallback. `lib/tauri.web.ts` holds the shell calls (`invokeShell`, `isDesktopShell`).
+- Checked: `cargo check`, a signed local `tauri build` (16.6 MB NSIS installer and its `.sig`), the window rendering styled at 1100 px, `npm test` (130), typecheck, lint. **Not yet:** an update from one published version to the next (needs the secret and two releases), the update banner on screen (shows only when the feed has a newer version), Windows 10, macOS and Linux builds (first run of `desktop.yml`). Still no native menu (the plan's command palette is the search screen, Ctrl+K).
 
 ## Home, books and all narrations, 13 Dec 2026 (PLAN steps 20–22)
 
@@ -113,7 +124,7 @@ Tauri 2 shell around `apps/app/dist` (the web export). Plugins: opener (links an
 - No zustand: settings live in the user DB behind a React context; TanStack Query for reads.
 
 ## Known issues to handle later
-- **Desktop updater**: `tauri-plugin-updater` needs a signing key pair (private key as a GitHub secret). Not set up; desktop users reinstall for now. Desktop content arrives with new app versions only.
+- **Desktop content** arrives with new desktop versions only (each build bundles the newest snapshot); release every few weeks. The updater needs the `TAURI_SIGNING_PRIVATE_KEY` secret before the first `desktop-v*` tag (`docs/desktop-release.md`).
 - **Web user data** is in localStorage (fine for the desktop shell; a browser clearing site data clears bookmarks).
 - **Footnote sheet** on web is a full page (formSheet is native only).
 - **Database size on device**: 44 MB (unchanged; see the Phase 0 note on dropping duplicated text columns).
@@ -137,7 +148,7 @@ The plan agreed on 11 Dec 2026, in order. One small PR per step; a preview APK t
 8. **Nightly schedule**: GitHub did not start the scheduled content runs of 11 and 12 Dec. Watch tonight's; if it is skipped again, move the cron off the hour (GitHub drops scheduled runs at busy times, especially at minute 0).
 9. **Theme and motion review** — PLAN Phase 7 done (`feat/theme-motion`, step 26 on `feat/narration-page`). Left: feel it on an Android release build. Ask the owner: haptics need Android's vibration permission, which the store listing says the app does not take.
 
-Also waiting on the owner: real icon and splash. Later, only if asked: daily narration notification, website links opening the app, iPhone, desktop (updater keys, `desktop-v1.0.0`, Windows 10 install, download page).
+Also waiting on the owner: real icon and splash. Later, only if asked: daily narration notification, website links opening the app, iPhone, desktop (the signing secret, `desktop-v1.0.0`, Windows 10 install, switching on Pages for the download page).
 
 ## Decisions on record
 

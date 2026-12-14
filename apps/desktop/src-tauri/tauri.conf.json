@@ -6,7 +6,7 @@
   "build": {
     "frontendDist": "../../app/dist",
     "devUrl": "http://localhost:8081",
-    "beforeBuildCommand": "npm --prefix ../.. --workspace apps/app run export:web"
+    "beforeBuildCommand": "cd ../app && npm run export:web"
   },
   "app": {
     "windows": [
@@ -20,14 +20,39 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost",
+      "dangerousDisableAssetCspModification": [
+        "style-src"
+      ]
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "dmg", "appimage"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "targets": [
+      "nsis",
+      "dmg",
+      "appimage"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
     "shortDescription": "Offline reader of tehqeqatehadees.com",
-    "category": "Education"
+    "category": "Education",
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEYyMzQ3REE2MTZBNDIyRjQKUldUMElxUVdwbjAwOGhGZGZINjhkdjFTcllhaVg5eXlCNVYrblpNTWZKZklzemluUUVFRjBGeDcK",
+      "endpoints": [
+        "https://github.com/Hassan-Memon/ghair-motabar-riwayat/releases/download/desktop-latest/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

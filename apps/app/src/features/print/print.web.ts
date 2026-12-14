@@ -1,6 +1,8 @@
 import { PRINT_CSS } from '@tehqeqat/core';
 
-/** Window.print works in the desktop shell on Windows and Linux and in browsers. */
+import { invokeShell, isDesktopShell } from '@/lib/tauri.web';
+
+/** Browsers and the desktop shell (which prints through its own `print_page` command). */
 export const canPrint = typeof window !== 'undefined' && typeof window.print === 'function';
 
 /**
@@ -25,5 +27,11 @@ export function printHtml(html: string): void {
     window.removeEventListener('afterprint', done);
   };
   window.addEventListener('afterprint', done);
+  // macOS WebViews ignore window.print, so the desktop shell opens the dialog itself. If
+  // `afterprint` never fires there, the hidden copy stays until the next print replaces it.
+  if (isDesktopShell()) {
+    invokeShell('print_page').catch(() => window.print());
+    return;
+  }
   window.print();
 }

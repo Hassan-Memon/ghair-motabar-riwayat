@@ -8,6 +8,7 @@ import { RulingChips } from '@/components/hadith/ruling-chips';
 import { AppText, Card, Chip, Icon, IconButton, SectionTitle, UrduText } from '@/components/ui/primitives';
 import { EmptyState } from '@/components/ui/states';
 import { TabHeader } from '@/components/ui/tab-header';
+import { DesktopUpdateBanner } from '@/features/desktop/update-banner';
 import { setSearchFilters, useSearchFilters } from '@/features/search/filters';
 import { HomeSections } from '@/features/search/home-sections';
 import { useSearchFocusRequest } from '@/features/shortcuts/shortcuts';
@@ -108,6 +109,7 @@ export default function SearchScreen() {
         </>
       ) : (
         <>
+          <DesktopUpdateBanner />
           {justUpdated ? (
             <Card style={{ backgroundColor: colors.primarySoft }}>
               <AppText color="primarySoftText">{t('common.updatedBanner', { date: formatDate(lang, justUpdated) })}</AppText>

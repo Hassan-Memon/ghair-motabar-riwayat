@@ -2,11 +2,17 @@ name: desktop
 
 # Installers for Windows (NSIS), macOS (DMG) and Linux (AppImage) on a `desktop-v*` tag.
 # Free on GitHub-hosted runners for a public repository. The release is created as a draft:
-# check the installers, then publish it by hand.
+# check the installers, then publish it by hand. Publishing it copies its signed `latest.json`
+# to the `desktop-latest` release, the feed installed apps ask (`plugins.updater` in
+# tauri.conf.json); a fixed tag because the `content-*` releases share this repository.
+# Needs the secret TAURI_SIGNING_PRIVATE_KEY (the current key has no password, so the password
+# secret stays unset). See docs/desktop-release.md.
 
 on:
   push:
     tags: ['desktop-v*']
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +20,7 @@ permissions:
 
 jobs:
   build:
+    if: github.event_name != 'release'
     strategy:
       fail-fast: false
       matrix:
@@ -48,6 +55,8 @@ jobs:
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: apps/desktop
           tagName: ${{ github.ref_name }}
@@ -55,4 +64,24 @@ jobs:
           releaseBody: 'Windows: the installer is not code-signed, so SmartScreen warns on first run (More info → Run anyway).'
           releaseDraft: true
           prerelease: false
+          includeUpdaterJson: true
           args: ${{ matrix.args }}
+
+  feed:
+    # A desktop release was published by hand: point installed apps at it.
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'desktop-v')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - name: Copy latest.json to desktop-latest
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p latest.json
+          if ! gh release view desktop-latest -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create desktop-latest -R "$GITHUB_REPOSITORY" --title desktop-latest \
+              --notes "Update feed for installed desktop apps. Do not delete." --latest=false
+          fi
+          gh release upload desktop-latest latest.json -R "$GITHUB_REPOSITORY" --clobber
+          gh release edit desktop-latest -R "$GITHUB_REPOSITORY" \
+            --notes "Update feed for installed desktop apps; points at $TAG. Do not delete."
