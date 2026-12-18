@@ -480,6 +480,9 @@ reduce-motion on and off.
 - Universal/App Links so `https://tehqeqatehadees.com/hadees-detail/<slug>` opens the app:
   needs `/.well-known/assetlinks.json` and `apple-app-site-association` on the website.
 - "Get the app" links on the website.
+- Verify `app.tehqeqatehadees.com` for GitHub Pages: one TXT record on the domain's DNS
+  (account Settings → Pages → Add a domain). Until then, never switch Pages off or remove the
+  custom domain in this repository, or another GitHub account could claim the subdomain.
 - Deploying the sync API from `feat/offline-apps` (section 11).
 
 ## 11. If the sync API is ever deployed
