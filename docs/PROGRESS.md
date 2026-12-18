@@ -2,7 +2,7 @@
 
 Where the work stands, what was learned, and exactly where to pick up. Update this file at the end of every working session, in the same PR as the work. The plan itself is [`PLAN.md`](PLAN.md).
 
-## Status — 14 Dec 2026
+## Status — 18 Dec 2026
 
 | Phase | State |
 |---|---|
@@ -10,7 +10,7 @@ Where the work stands, what was learned, and exactly where to pick up. Update th
 | 1 · App data layer | **Runs on an Android phone** (development build, 11 Dec); content swap test still to do |
 | 2 · Screens | **Runs on an Android phone**: search, detail, all narrations, books, narrators, more, settings seen in screenshots; full airplane-mode walkthrough and iPhone remain |
 | 3 · Mobile release | Config done (`eas.json`, OTA, scheme, privacy page); builds and store steps need accounts |
-| 4 · Desktop | **Runs on Windows 11** (release build, 14 Dec); self-update code and feed done, waits for the signing secret and a first `desktop-v*` release; Windows 10 install and an N → N+1 update test remain |
+| 4 · Desktop | **Runs on Windows 11** (release build, 14 Dec); self-update code and feed done, waits for the signing secret and a first `desktop-v*` release; Windows 10 install and an N → N+1 update test remain; download page live at app.tehqeqatehadees.com |
 | 5 · Polish and public release | Not started (announcements banner and PDF library already in) |
 | 6 · Match the 12 Dec website | **Done**: 19 `feat/narration-page`, 21 `feat/books-groups`, 22 `feat/all-by-book`, 20 `feat/search-home`, 23 `feat/about-bundled` |
 | 7 · Theme and motion review | Steps 24–28 done (`feat/theme-motion`; 26 on `feat/narration-page`); haptics wait for the owner |
@@ -148,7 +148,9 @@ The plan agreed on 11 Dec 2026, in order. One small PR per step; a preview APK t
 8. **Nightly schedule**: GitHub did not start the scheduled content runs of 11 and 12 Dec. Watch tonight's; if it is skipped again, move the cron off the hour (GitHub drops scheduled runs at busy times, especially at minute 0).
 9. **Theme and motion review** — PLAN Phase 7 done (`feat/theme-motion`, step 26 on `feat/narration-page`). Left: feel it on an Android release build. Ask the owner: haptics need Android's vibration permission, which the store listing says the app does not take.
 
-Also waiting on the owner: real icon and splash. Later, only if asked: daily narration notification, website links opening the app, iPhone, desktop (the signing secret, `desktop-v1.0.0`, Windows 10 install, switching on Pages for the download page).
+Also waiting on the owner: real icon and splash. Later, only if asked: daily narration notification, website links opening the app, iPhone, desktop (the signing secret, `desktop-v1.0.0`, Windows 10 install).
+
+10. **Download page domain** (18 Dec 2026): Pages is on (Source: GitHub Actions) and the download page is live at **https://app.tehqeqatehadees.com/** (DNS CNAME → `hassan-memon.github.io`; certificate approved, HTTPS enforced; the github.io address redirects there). The domain was moved from the older `hadith-search-offline-apps` repository, whose earlier web app no longer has that address. **Left for later:** verifying the domain (account Settings → Pages → Add a domain, then a TXT record on the company's DNS) — not asked for yet. Until it is verified, keep Pages and the custom domain switched on here and never delete or rename this repository: a detached subdomain can be claimed by another GitHub account. Its installer links lead nowhere until the first `desktop-v*` release is published.
 
 ## Decisions on record
 
