@@ -5,7 +5,7 @@ import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { AppText, Icon, UrduText } from '@/components/ui/primitives';
 import { useColors } from '@/providers/app-providers';
 import { easeInOut } from '@/theme/motion';
-import { elevation, motion, radius, smoothCorners, space } from '@/theme/tokens';
+import { motion, radius, smoothCorners, space } from '@/theme/tokens';
 
 /**
  * A titled section that opens and closes; closed sections do not render their body.
@@ -42,7 +42,7 @@ export function Accordion({
   // Only a section the reader opens fades in; those open on arrival just appear.
   const [touched, setTouched] = useState(false);
   const reduced = useReducedMotion();
-  const { colors, dark } = useColors();
+  const { colors } = useColors();
   const label = urduTitle ?? title ?? '';
   return (
     <View
@@ -50,7 +50,7 @@ export function Accordion({
       style={
         grouped
           ? !first && { borderTopColor: colors.separator, borderTopWidth: StyleSheet.hairlineWidth }
-          : [styles.card, { backgroundColor: colors.surface }, !dark && elevation.card]
+          : [styles.card, { backgroundColor: colors.surface }]
       }>
       <Pressable
         onPress={() => {

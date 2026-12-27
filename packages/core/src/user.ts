@@ -22,7 +22,10 @@ export async function isBookmarked(db: DbAdapter, slug: string): Promise<boolean
 /** Adds or removes a bookmark; returns the new state. */
 export async function toggleBookmark(db: DbAdapter, slug: string, at = nowIso()): Promise<boolean> {
   const { changes } = await db.run('DELETE FROM bookmarks WHERE hadith_slug = ?', [slug]);
-  if (changes > 0) return false;
+  if (changes > 0) {
+    await db.run('DELETE FROM folder_items WHERE hadith_slug = ?', [slug]);
+    return false;
+  }
   await db.run('INSERT INTO bookmarks (hadith_slug, added_at) VALUES (?, ?)', [slug, at]);
   return true;
 }
@@ -34,6 +37,72 @@ export interface UserEntry {
 
 export async function listBookmarks(db: DbAdapter): Promise<UserEntry[]> {
   return db.all<UserEntry>('SELECT hadith_slug AS slug, added_at AS at FROM bookmarks ORDER BY added_at DESC');
+}
+
+// ── folders ──────────────────────────────────────────────────────────────────
+
+export interface Folder {
+  id: number;
+  name: string;
+  /** The saved narrations in it, by slug. */
+  slugs: string[];
+}
+
+/** The reader's folders, oldest first. A folder only ever holds saved narrations. */
+export async function listFolders(db: DbAdapter): Promise<Folder[]> {
+  const [folders, items] = await Promise.all([
+    db.all<{ id: number; name: string }>('SELECT id, name FROM folders ORDER BY id'),
+    db.all<{ folder_id: number; hadith_slug: string }>('SELECT folder_id, hadith_slug FROM folder_items'),
+  ]);
+  return folders.map((f) => ({ ...f, slugs: items.filter((i) => i.folder_id === f.id).map((i) => i.hadith_slug) }));
+}
+
+/** Makes a folder and returns its id; a name already used gives that folder. Null for a blank name. */
+export async function createFolder(db: DbAdapter, name: string, at = nowIso()): Promise<number | null> {
+  const clean = name.trim().replace(/\s+/g, ' ');
+  if (!clean) return null;
+  await db.run('INSERT OR IGNORE INTO folders (name, created_at) VALUES (?, ?)', [clean, at]);
+  return (await db.get<{ id: number }>('SELECT id FROM folders WHERE name = ?', [clean]))?.id ?? null;
+}
+
+/** Removes a folder; its narrations stay saved. */
+export async function deleteFolder(db: DbAdapter, id: number): Promise<void> {
+  await db.run('DELETE FROM folder_items WHERE folder_id = ?', [id]);
+  await db.run('DELETE FROM folders WHERE id = ?', [id]);
+}
+
+/** Puts a narration in a folder (saving it if it is not saved) or takes it out. */
+export async function setInFolder(db: DbAdapter, id: number, slug: string, on: boolean, at = nowIso()): Promise<void> {
+  if (!on) {
+    await db.run('DELETE FROM folder_items WHERE folder_id = ? AND hadith_slug = ?', [id, slug]);
+    return;
+  }
+  await db.run('INSERT OR IGNORE INTO bookmarks (hadith_slug, added_at) VALUES (?, ?)', [slug, at]);
+  await db.run('INSERT OR IGNORE INTO folder_items (folder_id, hadith_slug) VALUES (?, ?)', [id, slug]);
+}
+
+// ── notes ────────────────────────────────────────────────────────────────────
+
+/** Every note by slug, newest first. */
+export async function listNotes(db: DbAdapter): Promise<{ slug: string; text: string }[]> {
+  return db.all('SELECT hadith_slug AS slug, text FROM notes ORDER BY updated_at DESC');
+}
+
+export async function getNote(db: DbAdapter, slug: string): Promise<string> {
+  return (await db.get<{ text: string }>('SELECT text FROM notes WHERE hadith_slug = ?', [slug]))?.text ?? '';
+}
+
+/** Saves the reader's note on a narration; a blank one removes it. */
+export async function setNote(db: DbAdapter, slug: string, text: string, at = nowIso()): Promise<void> {
+  if (!text.trim()) {
+    await db.run('DELETE FROM notes WHERE hadith_slug = ?', [slug]);
+    return;
+  }
+  await db.run(
+    `INSERT INTO notes (hadith_slug, text, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(hadith_slug) DO UPDATE SET text = excluded.text, updated_at = excluded.updated_at`,
+    [slug, text, at],
+  );
 }
 
 // ── history ──────────────────────────────────────────────────────────────────
@@ -110,7 +179,7 @@ export async function clearRecentSearches(db: DbAdapter): Promise<void> {
 // ── settings ─────────────────────────────────────────────────────────────────
 
 export type Language = 'ur' | 'ar' | 'en';
-export type ThemePref = 'system' | 'light' | 'dark';
+export type ThemePref = 'system' | 'light' | 'paper' | 'dark';
 export type UrduFont = 'mehr' | 'jameel';
 
 export interface Settings {
@@ -143,7 +212,7 @@ export function parseSettings(rows: readonly { key: string; value: string }[]): 
         if (value === 'ur' || value === 'ar' || value === 'en') s.language = value;
         break;
       case 'theme':
-        if (value === 'system' || value === 'light' || value === 'dark') s.theme = value;
+        if (value === 'system' || value === 'light' || value === 'paper' || value === 'dark') s.theme = value;
         break;
       case 'urduFont':
         if (value === 'mehr' || value === 'jameel') s.urduFont = value;

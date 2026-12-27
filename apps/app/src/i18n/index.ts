@@ -46,6 +46,8 @@ export function makeTranslate(lang: Language): Translate {
         s = s.replaceAll(`{${k}}`, typeof v === 'number' ? formatNumber(lang, v) : v);
       }
     }
+    // The page is right-to-left in every language: isolated, «27 narrations» keeps its order.
+    if (lang === 'en' && params) return `\u2066${s}\u2069`;
     // The Urdu font's space is almost zero wide; next to a number or a Latin word it disappears.
     return lang === 'ur' ? widenNarrowSpaces(s) : s;
   };

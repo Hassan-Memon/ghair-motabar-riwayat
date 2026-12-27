@@ -242,8 +242,9 @@ custom fonts need it). `npx expo run:android` locally if an Android SDK is insta
 
 ### 6.2 Screens
 
-Tabs: **تلاش** (search, also home) · **تمام احادیث** (list + chapters switch) · **کتب** ·
-**روات** · **مزید** (about, bookmarks, history, library, settings).
+Tabs (design v2, 27 Dec 2026): **ہوم** · **کتب** (books + topics switch) · **تلاش** (search, and every
+narration when nothing is typed) · **روات** · **ذخیرہ** (saved, folders, notes, history). The gear on
+ہوم opens settings, sources, library and about.
 
 - **Search**: big RTL input, recent queries, example chips (same as the site's), results as
   the site's card (title with highlights, book badge, chapter). Filters sheet: book, chapter.
@@ -480,6 +481,9 @@ reduce-motion on and off.
 - Universal/App Links so `https://tehqeqatehadees.com/hadees-detail/<slug>` opens the app:
   needs `/.well-known/assetlinks.json` and `apple-app-site-association` on the website.
 - "Get the app" links on the website.
+- Verify `app.tehqeqatehadees.com` for GitHub Pages: one TXT record on the domain's DNS
+  (account Settings → Pages → Add a domain). Until then, never switch Pages off or remove the
+  custom domain in this repository, or another GitHub account could claim the subdomain.
 - Deploying the sync API from `feat/offline-apps` (section 11).
 
 ## 11. If the sync API is ever deployed

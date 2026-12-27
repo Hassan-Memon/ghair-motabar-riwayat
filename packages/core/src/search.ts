@@ -1,6 +1,6 @@
 import type { DbAdapter } from './db';
 import { normalizeWithMap, tokenize } from './normalize';
-import { rulingCategorySql } from './repo';
+import { BOOK_MATCH, bookParams, rulingCategorySql } from './repo';
 
 /**
  * Offline search, modelled on the website's: try the exact phrase, then all the words, then
@@ -75,8 +75,8 @@ export async function searchHadith(db: DbAdapter, query: string, opts: SearchOpt
   const filters: string[] = [];
   const filterParams: string[] = [];
   if (opts.book) {
-    filters.push('h.book = ?');
-    filterParams.push(opts.book);
+    filters.push(BOOK_MATCH);
+    filterParams.push(...bookParams(opts.book));
   }
   if (opts.chapter) {
     filters.push('h.chapter = ?');

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CIRCLED_NUMBERS, findFootnote, footnoteTarget, parseRichText, richTextToPlain } from '../src/richtext';
+import { CIRCLED_NUMBERS, findFootnote, footnoteTarget, parseRichText, richTextToPlain, splitNumerals } from '../src/richtext';
 
 describe('parseRichText', () => {
   it('spells ARBO honorifics as words and keeps the rest unchanged', () => {
@@ -17,6 +17,17 @@ describe('parseRichText', () => {
     expect(CIRCLED_NUMBERS['q']).toBe('㉑');
     const blocks = parseRichText('<p>شرط <span class="font-class-ARBO-UW">2</span> یہ ہے</p>');
     expect(blocks[0]!.runs.map((r) => r.text).join('')).toContain('②');
+  });
+
+  it('cuts text at circled numbers, keeping them in the text', () => {
+    expect(splitNumerals('①ابو نضر ⑳ اور ㉑')).toEqual([
+      { text: '①', n: 1 },
+      { text: 'ابو نضر ' },
+      { text: '⑳', n: 20 },
+      { text: ' اور ' },
+      { text: '㉑', n: 21 },
+    ]);
+    expect(splitNumerals('سادہ متن')).toEqual([{ text: 'سادہ متن' }]);
   });
 
   it('does not treat a paragraph with Arbo-1 style as a symbol', () => {

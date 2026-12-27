@@ -1,0 +1,107 @@
+<section class="screen-block" id="s-10">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-10-settings" data-shot="10-settings">
+      <div class="screen">
+        <div class="appbar">
+          <button class="icon-btn" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">الإعدادات</span><span class="ttl">ترتیبات</span></div>
+          <span style="width:40px"></span>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:2px;padding-bottom:22px">
+            <div class="set-group" style="margin-top:6px">
+              <div class="set-label"><span class="ar">المظهر</span> ظاہری شکل</div>
+              <div class="card set-card">
+                <div class="sblock">
+                  <div class="st">انداز</div>
+                  <div class="theme-seg">
+                    <button class="on"><svg class="ic"><use href="#i-sun"/></svg>روشن</button>
+                    <button><svg class="ic"><use href="#i-moon"/></svg>تاریک</button>
+                    <button><svg class="ic"><use href="#i-monitor"/></svg>سسٹم</button>
+                  </div>
+                </div>
+                <div class="srow">
+                  <div class="st">اردو فونٹ</div>
+                  <span class="sv">جمیل نوری نستعلیق <svg class="ic"><use href="#i-chevron-left"/></svg></span>
+                </div>
+                <div class="sblock">
+                  <div class="st">متن کا سائز</div>
+                  <div class="slider-row">
+                    <span class="sbtn" style="font-family:var(--ui);font-size:13px;line-height:1">ا</span>
+                    <div class="track"><i></i></div>
+                    <span class="sbtn" style="font-family:var(--ui);font-size:20px;line-height:1">ا</span>
+                  </div>
+                  <div class="preview-box">
+                    <div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+                    <div class="ur">روایت: ماں کی نافرمانی پر بیٹے کی حالت نزع میں کلمہ سے محرومی۔</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="set-group">
+              <div class="set-label"><span class="ar">اللغة</span> زبان</div>
+              <div class="card set-card" style="padding:8px 10px">
+                <div class="seg" style="border-color:transparent;background:var(--surface-2)">
+                  <button class="on">اردو</button>
+                  <button lang="ar">العربية</button>
+                  <button lang="en">English</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="set-group">
+              <div class="set-label"><span class="ar">المادة</span> مواد</div>
+              <div class="card set-card">
+                <div class="srow">
+                  <div><div class="st">مواد کی معلومات</div><div class="ss">۹۶۱ روایات، ۳۴۰ روات، ۱۷ کتب</div></div>
+                  <span class="sv">۱۲ دسمبر ۲۰۲۶</span>
+                </div>
+                <div class="srow">
+                  <div class="grow"><div class="st">موبائل ڈیٹا پر اپ ڈیٹ</div><div class="ss">وائی فائی نہ ملے تو موبائل ڈیٹا استعمال کریں</div></div>
+                  <span class="switch" aria-label="فعال"></span>
+                </div>
+                <div class="sblock" style="padding-top:11px">
+                  <button class="btn soft block"><svg class="ic"><use href="#i-cloud-check"/></svg> اپ ڈیٹ چیک کریں</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="set-group">
+              <div class="set-label"><span class="ar">التطبيق</span> ایپ</div>
+              <div class="card set-card">
+                <div class="srow">
+                  <div class="st">نسخہ</div>
+                  <span class="sv">۱.۲.۰ (آف لائن ریڈر) <svg class="ic"><use href="#i-chevron-left"/></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">10</span><span class="n-route">settings.tsx</span></div>
+    <h3>Settings — appearance first, with a live preview.</h3>
+    <p class="n-lede">Settings groups controls under small Arabic + Urdu section labels and shows the effect immediately: the theme picker is a three-way visual segment, the font-size slider sits above a real Nastaliq preview, and language is a single segmented row. Content-update controls become one highlighted card with a primary soft button.</p>
+    <div class="n-tags"><span class="n-tag">Visual theme picker</span><span class="n-tag gold">Live text preview</span><span class="n-tag">Ur / Ar / En segment</span><span class="n-tag line">Update card</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; fields</h5><ul>
+        <li><b>ظاہری شکل:</b> theme (روشن / تاریک / سسٹم), Urdu font (جمیل / مہر — sheet or inline picker), text size 85–140% with «ا» anchors.</li>
+        <li><b>زبان:</b> اردو / العربية / English; switching keeps the current screen and flips copy immediately, layout stays RTL.</li>
+        <li><b>مواد:</b> content date, counts, «موبائل ڈیٹا پر اپ ڈیٹ» switch, «اپ ڈیٹ چیک کریں» button. On web, the button is replaced by the existing «ڈیسک ٹاپ ایپ» note.</li>
+        <li><b>ایپ:</b> version row opens About; contact lives under More.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; feedback</h5><ul>
+        <li>Theme change: 200 ms cross-fade of paper/surface tokens; status bar style follows automatically.</li>
+        <li>Slider: thumb 20px, track fills teal to the thumb; preview text resizes live (no rebuild) and commits on release with haptic tick.</li>
+        <li>Update check states reuse existing copy: checking → up to date / updated / waiting for Wi-Fi / needs newer app / failed, shown as an inline status strip under the button, not a blocking dialog.</li>
+        <li>Rows are 48dp min; switches animate knob 160 ms ease-out; no confirmation needed for reversible settings.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> values mirror current stored settings (theme, font, textScale, language, allowCellular) and content info (961 narrations, 340 narrators, 17 books, 12 Dec 2026). Preview sentence and counts are existing copy from <code>ur.json</code>.</p>
+  </div>
+</section>

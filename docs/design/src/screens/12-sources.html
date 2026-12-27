@@ -1,0 +1,96 @@
+<section class="screen-block" id="s-12">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-12-sources" data-shot="12-sources">
+      <div class="screen">
+        <div class="appbar">
+          <button class="icon-btn" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">المصادر</span><span class="ttl">مصادر</span></div>
+          <span style="width:40px"></span>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:2px">
+            <div class="search" style="height:48px;background:var(--surface-2);box-shadow:none">
+              <svg class="ic"><use href="#i-search"/></svg>
+              <span class="q">کتاب تلاش کریں…</span>
+            </div>
+            <div style="font-family:var(--urdu);font-size:12px;line-height:1.9;color:var(--ink-3);margin:8px 3px 0">تحقیق کے حواشی میں <span style="color:var(--ink-2)">۵۲۷ کتب</span> کے حوالے آئے ہیں۔ کسی کتاب کو کھولیں تو وہ روایات سامنے آئیں گی جن میں اس کا حوالہ ہے۔</div>
+
+            <div class="meta-row" style="margin-top:8px">
+              <span class="cnt"><b>۵۲۷</b> مصادر</span>
+              <span class="sortbtn">زیادہ حوالے <svg class="ic"><use href="#i-chevron-down"/></svg></span>
+            </div>
+
+            <article class="card src-row">
+              <div class="src-tile">م</div>
+              <div class="grow"><div class="sn">ميزان الاعتدال</div><div class="sm">۱۷۸ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۷۸</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">ت</div>
+              <div class="grow"><div class="sn">تنزيه الشريعة</div><div class="sm">۱۷۰ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۷۰</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">ل</div>
+              <div class="grow"><div class="sn">لسان الميزان</div><div class="sm">۱۴۰ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۴۰</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">م</div>
+              <div class="grow"><div class="sn">المجروحين</div><div class="sm">۱۳۵ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۳۵</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">ض</div>
+              <div class="grow"><div class="sn">الضعفاء والمتروكين</div><div class="sm">۱۲۰ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۲۰</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">ج</div>
+              <div class="grow"><div class="sn">الجرح والتعديل</div><div class="sm">۱۱۸ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۱۸</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">م</div>
+              <div class="grow"><div class="sn">المغني في الضعفاء</div><div class="sm">۱۱۰ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۱۰</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">ت</div>
+              <div class="grow"><div class="sn">تاريخ بغداد</div><div class="sm">۱۰۵ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۰۵</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">ت</div>
+              <div class="grow"><div class="sn">التاريخ الكبير</div><div class="sm">۹۷ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۹۷</span>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">12</span><span class="n-route">sources/index.tsx</span></div>
+    <h3>Sources — 527 cited books, led by Arabic typography.</h3>
+    <p class="n-lede">Sources leaves the generic list styling behind: each cited book gets an Arabic monogram tile, its name in Bashar at reading size, a one-line Urdu explanation of what the count means, and a teal count pill. The search and «زیادہ حوالے» sort preserve the website's order.</p>
+    <div class="n-tags"><span class="n-tag">Bashar book titles</span><span class="n-tag gold">Arabic monograms</span><span class="n-tag">Count pills</span><span class="n-tag line">527 sources</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; data</h5><ul>
+        <li>Rows are ordered by the stored <code>sources.sort_order</code> (most cited first); the sort chip can switch to alphabetical Arabic order.</li>
+        <li>Each row shows the exact source name, count and the existing sentence «{count} روایات کے حواشی میں اس کتاب کا حوالہ ہے۔».</li>
+        <li>Monogram is the first Arabic letter of the name, purely decorative; no flags or icons implying a madhhab or author.</li>
+        <li>Tap row → <code>sources/[name]</code> (frame 16) showing every citing narration.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Search filters as you type, 100 ms fade on the rows; the count line updates to «{n} نتائج».</li>
+        <li>Rows press with 0.985 scale; the monogram tile flips its border to gold on press.</li>
+        <li>Momentum list uses the same virtualisation as narrations; 62px fixed rows for <code>getItemLayout</code>.</li>
+        <li>Empty search shows the calm empty state with «فلٹر ہٹائیں».</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> top nine sources by citation count from <code>sources</code>: ميزان الاعتدال 178، تنزيه الشريعة 170، لسان الميزان 140، المجروحين 135، الضعفاء والمتروكين 120، الجرح والتعديل 118، المغني في الضعفاء 110، تاريخ بغداد 105، التاريخ الكبير 97 (527 total). Spellings are stored originals.</p>
+  </div>
+</section>

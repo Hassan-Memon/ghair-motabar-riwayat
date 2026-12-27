@@ -23,7 +23,7 @@ export function FilterField({ value, onChangeText, placeholder }: {
         styles.input,
         lang === 'en' && styles.inputLatin,
         styles.noOutline,
-        { backgroundColor: colors.surface, color: colors.text, borderColor: colors.separator },
+        { backgroundColor: colors.surface, color: colors.text },
       ]}
     />
   );
@@ -32,8 +32,8 @@ export function FilterField({ value, onChangeText, placeholder }: {
 const styles = StyleSheet.create({
   input: {
     marginTop: space.sm,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.lg,
+    minHeight: 52,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     fontFamily: fontFamily.mehr,

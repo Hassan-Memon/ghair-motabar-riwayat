@@ -4,6 +4,13 @@ import { NodeDb } from '../src/adapters/node';
 import { failureState, shouldCheck, STATE_KEYS, successState, toHex } from '../src/sync';
 import {
   addRecentSearch,
+  createFolder,
+  deleteFolder,
+  getNote,
+  listFolders,
+  listNotes,
+  setInFolder,
+  setNote,
   clearHistory,
   getScroll,
   getSettings,
@@ -36,6 +43,41 @@ describe('user db', () => {
     expect((await listBookmarks(db)).map((b) => b.slug)).toEqual(['b', 'a']);
     expect(await toggleBookmark(db, 'a')).toBe(false);
     expect(await isBookmarked(db, 'a')).toBe(false);
+  });
+
+  it('keeps folders of saved narrations', async () => {
+    const id = (await createFolder(db, '  جمعہ   کا بیان '))!;
+    expect(await createFolder(db, 'جمعہ کا بیان')).toBe(id);
+    expect(await createFolder(db, '  ')).toBeNull();
+    await setInFolder(db, id, 'a', true);
+    await setInFolder(db, id, 'a', true);
+    expect(await isBookmarked(db, 'a')).toBe(true);
+    expect(await listFolders(db)).toEqual([{ id, name: 'جمعہ کا بیان', slugs: ['a'] }]);
+    // Taking a narration out of the saved ones takes it out of its folders too.
+    await toggleBookmark(db, 'a');
+    expect((await listFolders(db))[0]!.slugs).toEqual([]);
+    await setInFolder(db, id, 'b', true);
+    await deleteFolder(db, id);
+    expect(await listFolders(db)).toEqual([]);
+    expect(await isBookmarked(db, 'b')).toBe(true);
+  });
+
+  it('keeps one note per narration and drops a blank one', async () => {
+    await setNote(db, 'a', 'پہلا', '2026-01-01');
+    await setNote(db, 'b', 'دوسرا', '2026-01-02');
+    await setNote(db, 'a', 'بدلا ہوا', '2026-01-03');
+    expect(await listNotes(db)).toEqual([{ slug: 'a', text: 'بدلا ہوا' }, { slug: 'b', text: 'دوسرا' }]);
+    await setNote(db, 'a', ' \n ');
+    expect(await getNote(db, 'a')).toBe('');
+  });
+
+  it('adds folders and notes to a database made by an older version, keeping its bookmarks', async () => {
+    const old = new NodeDb(':memory:');
+    await old.exec('CREATE TABLE bookmarks (hadith_slug TEXT PRIMARY KEY, added_at TEXT NOT NULL)');
+    await old.run('INSERT INTO bookmarks VALUES (?, ?)', ['a', '2026-01-01']);
+    await initUserDb(old);
+    expect((await listBookmarks(old)).map((b) => b.slug)).toEqual(['a']);
+    expect(await listFolders(old)).toEqual([]);
   });
 
   it('records history once per narration, latest first', async () => {

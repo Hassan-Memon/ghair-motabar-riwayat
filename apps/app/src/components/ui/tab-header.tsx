@@ -8,7 +8,7 @@ import { maxContentWidth, space } from '@/theme/tokens';
 import { AppText } from './primitives';
 
 /** Large title for tab screens, which have no navigation header. */
-export function TabHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
+export function TabHeader({ title, subtitle, action, children }: { title: string; action?: ReactNode; subtitle?: string; children?: ReactNode }) {
   const insets = useSafeAreaInsets();
   const { colors } = useColors();
   return (
@@ -16,7 +16,7 @@ export function TabHeader({ title, subtitle, children }: { title: string; subtit
       <View style={styles.inner}>
         {/* The count sits on the title's line, not as a small line under it. */}
         <View style={styles.titleRow}>
-          <AppText variant="headline" weight="bold" accessibilityRole="header">
+          <AppText variant="headline" accessibilityRole="header">
             {title}
           </AppText>
           {subtitle ? (
@@ -24,6 +24,7 @@ export function TabHeader({ title, subtitle, children }: { title: string; subtit
               {subtitle}
             </AppText>
           ) : null}
+          {action ? <View style={styles.action}>{action}</View> : null}
         </View>
         {children}
       </View>
@@ -33,6 +34,7 @@ export function TabHeader({ title, subtitle, children }: { title: string; subtit
 
 const styles = StyleSheet.create({
   wrap: { paddingHorizontal: space.lg, paddingBottom: space.sm },
-  titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: space.sm },
+  titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.sm },
+  action: { flexGrow: 1, alignItems: 'flex-end' },
   inner: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', gap: space.xs },
 });

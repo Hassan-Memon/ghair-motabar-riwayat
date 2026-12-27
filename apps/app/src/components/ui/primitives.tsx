@@ -16,7 +16,7 @@ import {
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { useColors } from '@/providers/app-providers';
-import { elevation, maxContentWidth, maxFontScale, radius, smoothCorners, space, type ColorName } from '@/theme/tokens';
+import { maxContentWidth, maxFontScale, radius, smoothCorners, space, type ColorName } from '@/theme/tokens';
 import { popAnimation, pressedScale, pressTransition } from '@/theme/motion';
 import { useTypography, type TypeVariant } from '@/theme/typography';
 
@@ -30,12 +30,12 @@ export function AppText({
   ...rest
 }: TextProps & { variant?: TypeVariant; color?: ColorName; weight?: 'bold' }) {
   const { colors } = useColors();
-  const { ui } = useTypography();
+  const { ui, hasBold } = useTypography();
   return (
     <Text
       maxFontSizeMultiplier={maxFontScale}
       {...rest}
-      style={[ui(variant), { color: colors[color], writingDirection: 'rtl' }, weight && styles.bold, style]}
+      style={[ui(variant), { color: colors[color], writingDirection: 'rtl' }, weight && hasBold && styles.bold, style]}
     />
   );
 }
@@ -102,15 +102,15 @@ export function Card({ children, style, onPress, accessibilityLabel }: {
   onPress?: () => void;
   accessibilityLabel?: string;
 }) {
-  const { colors, dark } = useColors();
-  const base = [styles.card, { backgroundColor: colors.surface }, !dark && elevation.card, style];
+  const { colors } = useColors();
+  const base = [styles.card, { backgroundColor: colors.surface }, style];
   if (!onPress) return <View style={base}>{children}</View>;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      // A card is wide: it darkens under the finger rather than shrinking or fading its shadow.
+      // A card is wide: it darkens under the finger rather than shrinking.
       style={({ pressed }) => [base, pressed && { backgroundColor: colors.surfaceSunken }]}>
       {children}
     </Pressable>
@@ -120,7 +120,7 @@ export function Card({ children, style, onPress, accessibilityLabel }: {
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <View style={styles.sectionTitle}>
-      <AppText variant="caption" color="textSecondary" weight="bold" accessibilityRole="header">
+      <AppText variant="title" accessibilityRole="header" style={styles.flex}>
         {children}
       </AppText>
       {action}
@@ -206,8 +206,10 @@ function ScalePressable({
   );
 }
 
-export function Chip({ label, selected, onPress, style }: {
+export function Chip({ label, selected, onPress, style, dot }: {
   label: string;
+  /** A ruling's colour, as a dot before its label. */
+  dot?: ColorName;
   selected?: boolean;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -219,8 +221,9 @@ export function Chip({ label, selected, onPress, style }: {
       accessibilityRole="button"
       accessibilityState={{ selected }}
       outerStyle={style}
-      style={() => [styles.chip, { backgroundColor: selected ? colors.primary : colors.primarySoft }]}>
-      <AppText variant="caption" color={selected ? 'primaryText' : 'primarySoftText'}>
+      style={() => [styles.chip, { backgroundColor: selected ? colors.primary : colors.surface }]}>
+      {dot ? <View style={[styles.dot, { backgroundColor: selected ? colors.primaryText : colors[dot] }]} /> : null}
+      <AppText variant="caption" color={selected ? 'primaryText' : 'text'}>
         {label}
       </AppText>
     </ScalePressable>
@@ -263,8 +266,8 @@ export function Segmented<T extends string>({ value, options, onChange }: {
             onPress={() => onChange(o.value)}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            style={[styles.segment, on && { backgroundColor: colors.surface }]}>
-            <AppText variant="caption" color={on ? 'text' : 'textSecondary'} weight={on ? 'bold' : undefined}>
+            style={[styles.segment, on && { backgroundColor: colors.raised }]}>
+            <AppText variant="caption" color={on ? 'primary' : 'textSecondary'}>
               {o.label}
             </AppText>
           </Pressable>
@@ -328,7 +331,6 @@ export function IconButton({ icon, label, onPress, color = 'primary', active }: 
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={active === undefined ? undefined : { selected: active }}
-      hitSlop={8}
       style={() => styles.iconButton}>
       {/* A new key restarts the swell; the first render never plays it. */}
       <Animated.View key={pops} style={pops > 0 && !reduced ? popAnimation : undefined}>
@@ -356,8 +358,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: space.xs,
-    marginTop: space.sm,
+    gap: space.sm,
+    marginTop: space.md,
   },
   group: { borderRadius: radius.lg, overflow: 'hidden', ...smoothCorners },
   row: { flexDirection: 'row', alignItems: 'center', paddingStart: space.lg, gap: space.md, minHeight: 52 },
@@ -370,10 +372,19 @@ const styles = StyleSheet.create({
     paddingEnd: space.lg,
     alignSelf: 'stretch',
   },
-  chip: { paddingHorizontal: space.md, paddingVertical: space.xs + 2, borderRadius: radius.pill },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: 44,
+    paddingHorizontal: space.md + 2,
+    borderRadius: radius.md + 2,
+    ...smoothCorners,
+  },
+  dot: { width: 9, height: 9, borderRadius: radius.pill },
   badge: { paddingHorizontal: space.sm, paddingVertical: space.xxs, borderRadius: radius.sm, maxWidth: '100%' },
   segmented: { flexDirection: 'row', borderRadius: radius.md, padding: space.xxs + 1, ...smoothCorners },
-  segment: { flex: 1, alignItems: 'center', paddingVertical: space.xs + 2, borderRadius: radius.md - 2 },
+  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, borderRadius: radius.md - 2 },
   button: {
     flexDirection: 'row',
     gap: space.sm,
@@ -384,5 +395,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     ...smoothCorners,
   },
-  iconButton: { padding: space.xs },
+  iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

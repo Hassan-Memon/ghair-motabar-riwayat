@@ -46,6 +46,7 @@ export function useTypography() {
       return { fontFamily: fontFamily.mehr, fontSize: nastaliq, lineHeight: nastaliq * lineHeightFactor.mehr };
     };
 
-    return { urdu, scaled, script, ui, textScale: settings.textScale };
+    // Neither Urdu nor Arabic interface face has a bold; a synthetic one smears Nastaliq.
+    return { urdu, scaled, script, ui, hasBold: lang === 'en', textScale: settings.textScale };
   }, [urdu, settings.textScale, lang]);
 }

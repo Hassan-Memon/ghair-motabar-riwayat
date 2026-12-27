@@ -8,13 +8,14 @@ import { maxContentWidth, space } from '@/theme/tokens';
 
 import { HadithCard, type HadithCardItem } from './hadith-card';
 
-/** Virtualised list of narration cards with loading, error and empty states. */
+/** Virtualised list of narrations with loading, error and empty states. */
 export function HadithList({
   items,
   loading,
   error,
   onRetry,
   header,
+  footer,
   empty,
   tokens,
   query,
@@ -24,6 +25,7 @@ export function HadithList({
   error?: unknown;
   onRetry?: () => void;
   header?: ReactElement | null;
+  footer?: ReactElement | null;
   empty?: ReactElement | null;
   tokens?: readonly string[];
   query?: string;
@@ -43,6 +45,7 @@ export function HadithList({
       initialNumToRender={8}
       windowSize={7}
       ListHeaderComponent={header ?? undefined}
+      ListFooterComponent={footer ?? undefined}
       ListEmptyComponent={
         loading ? <ListSkeleton /> : error ? <ErrorState onRetry={onRetry} /> : (empty ?? undefined)
       }
@@ -64,7 +67,6 @@ const styles = StyleSheet.create({
     maxWidth: maxContentWidth,
     alignSelf: 'center',
     padding: space.lg,
-    gap: space.md,
     paddingBottom: space.xxl * 2,
   },
 });

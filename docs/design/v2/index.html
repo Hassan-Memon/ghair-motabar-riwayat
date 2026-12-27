@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Tehqeeqat app prototype</title>
+<meta name="claude:search" content="A working phone-app prototype of an Urdu hadith research reader, laid out right to left. Search 961 narrations, browse volumes, topics and narrators, read the research with footnotes, save to folders and make a share card. White pages, deep teal, coloured book covers and Nastaliq type.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/Mehr.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <main id="view" tabindex="-1"><p class="boot">تحقیقاتِ حدیث<small id="load">روایات کھل رہی ہیں</small></p></main>
+  <nav id="tabs" aria-label="مرکزی"></nav>
+  <div id="bar"></div>
+  <div id="scrim" hidden></div>
+  <section id="sheet" role="dialog" aria-modal="true" tabindex="-1" hidden></section>
+  <div id="toast" role="status"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

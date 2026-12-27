@@ -13,6 +13,11 @@ export function widenNarrowSpaces(text: string): string {
   return text.replace(NEXT_TO, '\u2005');
 }
 
+/** Digits in Urdu shapes, for numbers the app draws beside Urdu content (footnote marks, list numbers). */
+export function toUrduDigits(value: number | string): string {
+  return String(value).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]!);
+}
+
 /**
  * A series part's short name as its title gives it, in brackets: «غیر معتبر روایات کا فنی جائزہ
  * (حصہ پنجم)» → «حصہ پنجم». Null when the title has no brackets (the تعاقب books).

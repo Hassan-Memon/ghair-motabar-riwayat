@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tehqeeqat-e-Hadees — Redesign review board</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b3d47'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23e8cf9c'%3E%D8%AD%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./board.css">
+</head>
+<body>
+<!-- ICONS -->
+<div class="board" dir="ltr">
+
+  <header class="board-head">
+    <div class="wrap">
+      <p class="bh-kicker">تَصْمِيْمُ وَاجِهَةِ التَّطْبِيْق</p>
+      <h1 class="bh-title">A calmer, deeper reading experience for Tehqeeqat-e-Hadees.</h1>
+      <p class="bh-sub">A screen-by-screen redesign proposal for the offline app. It carries the website's deep teal, gold Arabic accents and Nastaliq calm into a cleaner, faster mobile shell — semantic reliability colours, a real reading surface, and dark mode. <strong>Nothing here is implemented yet:</strong> review the frames, then approve screen by screen.</p>
+      <div class="bh-meta">
+        <span class="bh-pill"><span class="dot"></span> 21 phone frames · 390 × 844</span>
+        <span class="bh-pill"><span class="dot"></span> Real bundled content samples</span>
+        <span class="bh-pill"><span class="dot"></span> Light + dark</span>
+        <span class="bh-pill"><span class="dot"></span> 18 Dec 2026 · proposal v1</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="board-nav" aria-label="Board index">
+    <div class="wrap">
+      <a href="#foundations">Foundations</a>
+      <a href="#s-01">01 Home</a>
+      <a href="#s-02">02 Search</a>
+      <a href="#s-03">03 All</a>
+      <a href="#s-04">04 Chapters</a>
+      <a href="#s-05">05 Books</a>
+      <a href="#s-06">06 Narrators</a>
+      <a href="#s-07">07 Reader</a>
+      <a href="#s-08">08 Dark</a>
+      <a href="#s-09">09 More</a>
+      <a href="#s-10">10 Settings</a>
+      <a href="#s-11">11 About</a>
+      <a href="#s-12">12 Sources</a>
+      <a href="#s-13">13 Narrator</a>
+      <a href="#s-14">14 Book</a>
+      <a href="#s-15">15 Chapter</a>
+      <a href="#s-16">16 Source</a>
+      <a href="#s-17">17 Filters</a>
+      <a href="#s-18">18 Footnote</a>
+      <a href="#s-19">19 Saved</a>
+      <a href="#s-20">20 History</a>
+      <a href="#s-21">21 Library</a>
+      <span class="brand"><svg class="ic" style="width:16px;height:16px"><use href="#i-bookmark-fill"/></svg> Review board</span>
+    </div>
+  </nav>
+
+  <!-- FOUNDATIONS -->
+  <section class="section wrap" id="foundations">
+    <p class="sec-kicker">Foundations</p>
+    <h2 class="sec-title">The site's soul, rebuilt for touch.</h2>
+    <p class="sec-sub">Same deep-teal authority and gold Arabic punctuation as tehqeqatehades.com, but quieter: one accent per decision, semantic colour only where it carries meaning (the ruling), generous paper space for long Urdu reading. Every value below becomes a token in <code>apps/app/src/theme/tokens.ts</code>; no colour or size lives in a screen.</p>
+
+    <div class="found-grid">
+      <div class="panel">
+        <p class="panel-label">Colour · blend theme, light</p>
+        <div class="swatches">
+          <div class="sw"><i style="background:#0b3d47"></i><span><b>#0B3D47</b>Hero / brand deep teal</span></div>
+          <div class="sw"><i style="background:#14655b"></i><span><b>#14655B</b>Primary · actions</span></div>
+          <div class="sw"><i style="background:#a87a2c"></i><span><b>#A87A2C</b>Gold · Arabic kickers</span></div>
+          <div class="sw"><i style="background:#f3f2ec"></i><span><b>#F3F2EC</b>Warm paper background</span></div>
+          <div class="sw"><i style="background:#ffffff"></i><span><b>#FFFFFF</b>Surface cards &amp; sheets</span></div>
+          <div class="sw"><i style="background:#16272a"></i><span><b>#16272A</b>Ink · headings &amp; body</span></div>
+          <div class="sw"><i style="background:#4e5f63"></i><span><b>#4E5F63</b>Ink soft · excerpts</span></div>
+          <div class="sw"><i style="background:#e3efec"></i><span><b>#E3EFEC</b>Teal soft · active states</span></div>
+        </div>
+        <p class="panel-label" style="margin-top:18px">Ruling colours · one meaning, one colour, everywhere</p>
+        <div class="ruling-sw">
+          <div class="rsw" style="background:#f8e9e7;color:#8c2f2b"><b>Fabricated</b>#8C2F2B on #F8E9E7</div>
+          <div class="rsw" style="background:#fbf0dd;color:#935610"><b>Very weak</b>#935610 on #FBF0DD</div>
+          <div class="rsw" style="background:#e9f0f5;color:#41576b"><b>No chain</b>#41576B on #E9F0F5</div>
+          <div class="rsw" style="background:#f8f0df;color:#84601f"><b>Other</b>#84601F on #F8F0DF</div>
+          <div class="rsw" style="background:#efecf6;color:#5a4c7a"><b>Not established</b>#5A4C7A on #EFECF6</div>
+          <div class="rsw" style="background:#f6ece4;color:#7b4b2c"><b>Baseless</b>#7B4B2C on #F6ECE4</div>
+        </div>
+        <p class="n-data" style="margin-top:14px">Dark mode keeps the hue, lifts the light: paper <b>#0B1517</b>, surface <b>#122024</b>, primary <b>#7CC9BD</b>, gold <b>#D8B06A</b>; ruling colours move to light-on-dark pairs so every badge stays above 4.5:1.</p>
+      </div>
+
+      <div class="panel">
+        <p class="panel-label">Typography · three scripts, three jobs</p>
+        <div class="typecard">
+          <div class="ur">غیر معتبر روایات کا فنی جائزہ</div>
+          <small>Urdu · Jameel Noori Nastaleeq (user can switch to Mehr). Headings 1.55–1.75 line-height, reading text 1.9–2.05, UI labels 1.6. Never bold — size and ink carry hierarchy.</small>
+        </div>
+        <div class="typecard">
+          <div class="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+          <small>Arabic · Bashar for kickers, narrators' Arabic names, duas and quoted Arabic inside research. Gold or ink, never used for Urdu UI.</small>
+        </div>
+        <div class="swatches" style="grid-template-columns:repeat(2,1fr);margin-top:10px">
+          <div class="rsw" style="background:#f8f7f2;color:#16272a"><b>Kicker</b>Bashar 17–23px · gold<br><span style="color:#667578">One Arabic line above every page title</span></div>
+          <div class="rsw" style="background:#f8f7f2;color:#16272a"><b>Titles</b>Jameel 22–34px · ink<br><span style="color:#667578">Page title, hadith title, section head</span></div>
+          <div class="rsw" style="background:#f8f7f2;color:#16272a"><b>Reading</b>Jameel 15–17px / 2.0<br><span style="color:#667578">Long-form research and excerpt text</span></div>
+          <div class="rsw" style="background:#f8f7f2;color:#16272a"><b>Meta</b>Jameel 11.5–13px · soft<br><span style="color:#667578">Counts, source lines, captions, tabs</span></div>
+        </div>
+        <p class="n-data" style="margin-top:14px"><b>Spacing</b> 4 · 8 · 12 · 18 · 24 · 36 &nbsp;·&nbsp; <b>Radii</b> 12 / 16 / 18 / 24 / pill &nbsp;·&nbsp; <b>Elevation</b> 3 soft layered levels, no hard drop shadows except glass bars.</p>
+      </div>
+    </div>
+
+    <div class="principles">
+      <div class="princh"><div class="num">1</div><div><h5>Press, then release</h5><p>Every touch target answers in 150–200 ms: scale to 0.97, accent tint on press, ease-out cubic-bezier(.2,.8,.2,1) on release. Rows ripple a soft teal wash, never a grey flash.</p></div></div>
+      <div class="princh"><div class="num">2</div><div><h5>Motion with a job</h5><p>Only transform, opacity and clip-path animate. Staggered list enter (24 ms per step, max 6), chevron 180° rotate, sheet spring-in, search focus lift. <code>prefers-reduced-motion</code> drops all of it to instant opacity.</p></div></div>
+      <div class="princh"><div class="num">3</div><div><h5>Reading first</h5><p>Ruling callout, title and open research stay above the fold. Tab bars float and blur; reader swaps them for a quiet prev/next bar. Everything tappable is at least 44 × 44 dp.</p></div></div>
+    </div>
+  </section>
+
+  <!-- SCREENS-HEADING -->
+  <section class="section wrap" id="screens" style="padding-bottom:0">
+    <p class="sec-kicker">Screens · primary flows</p>
+    <h2 class="sec-title">01 – 13 · The path a reader actually walks.</h2>
+    <p class="sec-sub">Home → search → read → save → return. Content in the frames is pulled from the bundled 961-narration database and About assets: titles, hukm text, deaths, counts and typos are the stored originals, not retyped copy. Notes under each frame explain what changed and every state it needs.</p>
+  </section>
+
+  <div class="wrap">
+<!-- SCREENS -->
+  </div>
+
+  <footer class="wrap">
+    <div class="board-foot">
+      <div><b>Review board · v1 · 18 Dec 2026</b><br>Companion document: <code>docs/design/REDESIGN.md</code> · Full spec, tokens, states, translation keys.</div>
+      <div>No source files changed.<br>Screenshots: <code>docs/design/screens/</code></div>
+    </div>
+  </footer>
+</div>
+<!-- SCRIPT -->
+</body>
+</html>

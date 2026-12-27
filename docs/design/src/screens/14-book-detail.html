@@ -1,0 +1,100 @@
+<section class="screen-block" id="s-14">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-14-book-detail" data-shot="14-book-detail">
+      <div class="screen">
+        <div class="appbar">
+          <button class="icon-btn" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">الكتاب</span><span class="ttl">تفصیلِ کتاب</span></div>
+          <button class="icon-btn plain" aria-label="شیئر کریں"><svg class="ic"><use href="#i-share"/></svg></button>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:2px">
+            <div class="coll-hero">
+              <div class="ch-k">الكتاب</div>
+              <div class="ch-t">غیر معتبر روایات کا فنی جائزہ (حصہ اول)</div>
+              <div class="ch-meta">
+                <span class="cm">جلد ۱</span>
+                <span class="cm">۲۷ روایات</span>
+                <span class="cm">مارچ ۲۰۲۰</span>
+              </div>
+              <div class="ch-actions">
+                <span class="btn gold"><svg class="ic"><use href="#i-pdf"/></svg> پی ڈی ایف کھولیں</span>
+                <button class="icon-btn glass" aria-label="شیئر کریں"><svg class="ic"><use href="#i-share"/></svg></button>
+              </div>
+            </div>
+
+            <div class="seg" style="margin-top:10px">
+              <button class="on"><svg class="ic"><use href="#i-list"/></svg> روایات <span class="cnt">۲۷</span></button>
+              <button><svg class="ic"><use href="#i-layers"/></svg> ابواب</button>
+            </div>
+
+            <div class="ghead">
+              <span class="gt">اس کتاب کی روایات</span>
+              <span class="gc">۲۷ روایات</span>
+            </div>
+
+            <article class="card hcard sm fabricated">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-layers"/></svg> فضائلِ قرآن</span>
+                <span class="rb fabricated">من گھڑت یا جو من گھڑت کے معنی میں ہو</span>
+              </div>
+              <p class="ht">آپ نے قرآن کریم کے اختتام پر یہ دُعا ضرور مشاہدہ کی ہوگی، جسے دعاءِ ختم قرآن یا دعاءِ ماثورہ کے عنوان سے لکھا جاتا ہے:</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل ثانی</span><span class="pg">حصہ اول</span></div>
+            </article>
+
+            <article class="card hcard sm other">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-layers"/></svg> مقدمات و تعارف</span>
+                <span class="rb other">دیگر</span>
+              </div>
+              <p class="ht">شرائطِ ثلاثہ کا تاریخی وعملی پس منظر</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل ثانی</span><span class="pg">حصہ اول</span></div>
+            </article>
+
+            <article class="card hcard sm other">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-layers"/></svg> میاں بیوی کے حقوق</span>
+                <span class="rb other">دیگر</span>
+              </div>
+              <p class="ht">عورتوں کےلئے حالتِ حمل، وضعِ حمل، رضاعت وغیرہ پر مشتمل روایت</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل ثانی</span><span class="pg">حصہ اول</span></div>
+            </article>
+
+            <article class="card hcard sm fabricated">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-layers"/></svg> مرض و وفات و وصال نبوی</span>
+                <span class="rb fabricated">من گھڑت یا جو من گھڑت کے معنی میں ہو</span>
+              </div>
+              <p class="ht">روایت: آپ ﷺ کا وِصال سے قبل اپنی ذات پر قصاص اور بدلہ دِلوانا۔</p>
+              <p class="hx">حکم: عکاشہ نامی شخص کی جانب منسوب یہ تفصیلی قصہ من گھڑت ہے، البتہ سَواد بن غَزِیّۃ رضی اللہ کے قصاص کا واقعہ ثابت ہے، ذیل میں ملاحظہ فرمائیں۔</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل اول</span><span class="pg">حصہ اول</span></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">14</span><span class="n-route">books/[book].tsx</span></div>
+    <h3>Book detail — the shared collection template.</h3>
+    <p class="n-lede">Books, chapters and sources all open with the same deep-teal pattern hero, then a segmented view of what belongs to that collection. For a book: its 27 narrations as compact cards, a «پی ڈی ایف کھولیں» gold button, and volume metadata pulled only from the stored row.</p>
+    <div class="n-tags"><span class="n-tag">Collection hero</span><span class="n-tag gold">PDF action</span><span class="n-tag">Segment: narrations / chapters</span><span class="n-tag line">Shared template · 14–16</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; behaviour</h5><ul>
+        <li>Hero carries the stored full book name, volume chip, count and publication month when present; no description is shown because this book's description is null.</li>
+        <li>«پی ڈی ایف کھولیں» opens the stored PDF URL externally; on desktop it opens in the default browser.</li>
+        <li>«روایات» lists all 27 narrations (compact cards); «ابواب» groups them under chapter headings without leaving the book.</li>
+        <li>Share copies the website link for the book.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Hero enters from the tapped book row via shared-element expand (240 ms ease-out); deep links fade in.</li>
+        <li>Segment switch and cards behave like frames 03 / 15.</li>
+        <li>PDF action gives a pressed gold shimmer + haptic; if offline, a snackbar explains the link needs internet.</li>
+        <li>Back returns to Books with scroll preserved.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> «(حصہ اول)»، جلد ۱، ۲۷ روایات، published 2020-03-01; the four cards match frame 03 exactly. Card titles retain stored spacing and honorific glyphs.</p>
+  </div>
+</section>
