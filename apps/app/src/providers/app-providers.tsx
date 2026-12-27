@@ -64,7 +64,7 @@ export function useColors(): { colors: Colors; dark: boolean } {
   const { settings } = useSettings();
   const system = useColorScheme();
   const dark = settings.theme === 'dark' || (settings.theme === 'system' && system === 'dark');
-  return { colors: dark ? palette.dark : palette.light, dark };
+  return { colors: dark ? palette.dark : settings.theme === 'paper' ? palette.paper : palette.light, dark };
 }
 
 // ── provider ─────────────────────────────────────────────────────────────────

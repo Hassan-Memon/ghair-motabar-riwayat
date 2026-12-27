@@ -7,6 +7,7 @@ import { ScreenScroll } from '@/components/ui/primitives';
 import { EmptyState, ListSkeleton } from '@/components/ui/states';
 import { aboutFootnote } from '@/features/about/content';
 import { useHadith, useNarrator } from '@/hooks/queries';
+import { formatNumber } from '@/i18n';
 import { useT } from '@/providers/app-providers';
 
 /** Sheet with one reference, opened from a footnote mark in the text. */
@@ -17,7 +18,7 @@ export default function FootnoteScreen() {
     label?: string;
     kind?: 'narrator' | 'about';
   }>();
-  const { t } = useT();
+  const { t, lang } = useT();
   // The screen that opened this sheet has already loaded (and cached) its document.
   const hadith = useHadith(slug, !kind);
   const narrator = useNarrator(slug, kind === 'narrator');
@@ -31,7 +32,7 @@ export default function FootnoteScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: label ? t('hadith.footnote', { n: label }) : t('hadith.references') }} />
+      <Stack.Screen options={{ title: label ? t('hadith.footnote', { n: formatNumber(lang, label) }) : t('hadith.references') }} />
       {!about && doc.isPending ? (
         <ListSkeleton rows={1} />
       ) : blocks.length === 0 ? (

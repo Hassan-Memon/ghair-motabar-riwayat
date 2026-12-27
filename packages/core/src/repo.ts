@@ -77,6 +77,26 @@ export async function rulingCategorySql(db: DbAdapter, alias = 'h'): Promise<str
   return (await has) ? `${alias}.ruling_category` : 'NULL';
 }
 
+/**
+ * Matches a book by any of its spellings. The website stores a few narrations under an older
+ * spelling of their book's name (`books.aliases_json`), so `h.book = ?` alone misses them.
+ * Bind it with `bookParams(name)`.
+ */
+export const BOOK_MATCH = `h.book IN (
+  SELECT ? UNION
+  SELECT s.spelling FROM (
+    SELECT id, name AS spelling FROM books
+    UNION SELECT b2.id, a.value FROM books b2, json_each(b2.aliases_json) a
+  ) s WHERE s.id IN (
+    SELECT id FROM books WHERE name = ?
+    UNION SELECT b3.id FROM books b3, json_each(b3.aliases_json) c WHERE c.value = ?
+  ))`;
+export const bookParams = (name: string): string[] => [name, name, name];
+
+/** Joins a narration to its book, whichever spelling it uses. */
+export const BOOK_JOIN = `LEFT JOIN books b ON b.name = h.book
+     OR EXISTS (SELECT 1 FROM json_each(b.aliases_json) j WHERE j.value = h.book)`;
+
 export async function getHadith(db: DbAdapter, slug: string): Promise<Hadith | null> {
   const row = await db.get<HadithRow>('SELECT * FROM hadith WHERE slug = ?', [slug]);
   if (!row) return null;
@@ -125,8 +145,8 @@ export async function listHadith(db: DbAdapter, opts: ListOptions = {}): Promise
   const where: string[] = [];
   const params: (string | number)[] = [];
   if (opts.book) {
-    where.push('h.book = ?');
-    params.push(opts.book);
+    where.push(BOOK_MATCH);
+    params.push(...bookParams(opts.book));
   }
   if (opts.chapter) {
     where.push('h.chapter = ?');
@@ -139,7 +159,7 @@ export async function listHadith(db: DbAdapter, opts: ListOptions = {}): Promise
   params.push(opts.limit ?? 50, opts.offset ?? 0);
   return db.all<HadithListItem>(
     `SELECT h.slug, h.title_text, h.book, h.chapter FROM hadith h
-     LEFT JOIN books b ON b.name = h.book
+     ${BOOK_JOIN}
      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
      ORDER BY COALESCE(b.sort_order, 9999), h.rowid
      LIMIT ? OFFSET ?`,

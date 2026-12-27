@@ -15,6 +15,13 @@ const screenHandlers = new Map<string, Handler>();
 const searchListeners = new Set<Handler>();
 let goToSearch: Handler = () => undefined;
 
+/** Opens the search tab with the cursor in its field. */
+export function openSearch() {
+  goToSearch();
+  // The search screen may mount on this navigation; ask after it has.
+  setTimeout(() => searchListeners.forEach((l) => l()), 50);
+}
+
 /** The search screen subscribes to focus its field when the reader asks for search. */
 export function useSearchFocusRequest(focus: Handler) {
   useEffect(() => {
@@ -53,9 +60,7 @@ export function useGlobalShortcuts(navigateToSearch: Handler) {
       const key = e.key.toLowerCase();
       if ((mod && key === 'k') || (!mod && !e.altKey && e.key === '/' && !typing(e.target))) {
         e.preventDefault();
-        goToSearch();
-        // The search screen may mount on this navigation; ask after it has.
-        setTimeout(() => searchListeners.forEach((l) => l()), 50);
+        openSearch();
         return;
       }
       if (mod && !e.shiftKey && (key === 'b' || key === 'p')) {

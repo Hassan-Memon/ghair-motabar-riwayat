@@ -1,265 +1,192 @@
-import { addRecentSearch, clearRecentSearches } from '@tehqeqat/core';
-import { router } from 'expo-router';
-import { useCallback, useDeferredValue, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { dayNumber, RULING_FILTERS } from '@tehqeqat/core';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { HadithList } from '@/components/hadith/hadith-list';
-import { RulingChips } from '@/components/hadith/ruling-chips';
-import { AppText, Card, Chip, Icon, IconButton, SectionTitle, UrduText } from '@/components/ui/primitives';
-import { EmptyState } from '@/components/ui/states';
+import { BookRail } from '@/components/hadith/book-shelf';
+import { RulingTag } from '@/components/hadith/ruling-tag';
+import { Shamsa } from '@/components/hadith/shamsa';
+import { TopicGrid } from '@/components/hadith/topic-grid';
+import { AppText, Card, Icon, IconButton, ScreenScroll, SectionTitle, UrduText } from '@/components/ui/primitives';
 import { TabHeader } from '@/components/ui/tab-header';
 import { DesktopUpdateBanner } from '@/features/desktop/update-banner';
-import { setSearchFilters, useSearchFilters } from '@/features/search/filters';
-import { HomeSections } from '@/features/search/home-sections';
-import { useSearchFocusRequest } from '@/features/shortcuts/shortcuts';
-import {
-  useAnnouncements,
-  useChapterNames,
-  useContentInfo,
-  useHadithList,
-  useInvalidateUser,
-  useLastRead,
-  useNarratorSearch,
-  useRecentSearches,
-  useRulingCounts,
-  useSearch,
-} from '@/hooks/queries';
+import { setSearchFilters, setSearchQuery } from '@/features/search/filters';
+import { openSearch } from '@/features/shortcuts/shortcuts';
+import { useAnnouncements, useBooks, useLastRead, useNarrationOfDay, useRulingCounts } from '@/hooks/queries';
+import { formatDate, formatNumber } from '@/i18n';
 import { useColors, useDb, useT } from '@/providers/app-providers';
-import { formatDate, listSeparator } from '@/i18n';
-import { fontFamily, lineHeightFactor, maxFontScale, radius, space } from '@/theme/tokens';
+import { radius, rulingColor, smoothCorners, space } from '@/theme/tokens';
 
-// The website's example queries.
-const EXAMPLES = ['نماز', 'روزہ', 'درود', 'جمعہ'];
-
-export default function SearchScreen() {
+export default function HomeScreen() {
   const { t, lang } = useT();
   const { colors } = useColors();
-  const { user, justUpdated, dismissUpdated } = useDb();
-  const [text, setText] = useState('');
-  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
-  // `/` or Ctrl+K on desktop: focus the field and select what is in it.
-  useSearchFocusRequest(
-    useCallback(() => {
-      inputRef.current?.focus();
-      (inputRef.current as unknown as { select?: () => void } | null)?.select?.();
-    }, []),
-  );
-  const query = useDeferredValue(text);
-  const filters = useSearchFilters();
-  const search = useSearch(query, filters);
-  const narrators = useNarratorSearch(query);
-  const info = useContentInfo();
-  const recent = useRecentSearches();
-  const lastRead = useLastRead();
+  const { justUpdated, dismissUpdated } = useDb();
   const announcements = useAnnouncements();
-  const chapterNames = useChapterNames();
-  const invalidateUser = useInvalidateUser();
-  const active = query.trim().length > 0;
-  // No query but a ruling chosen: every narration with that ruling, like the website's
-  // /search-hadees?ruling=…
-  const browsing = !active && !!filters.ruling;
-  const byRuling = useHadithList({ ruling: filters.ruling }, browsing);
-  const rulingCounts = useRulingCounts();
-  const setRuling = (ruling: string | undefined) => setSearchFilters({ ...filters, ruling });
-  const list = active ? search : browsing ? byRuling : null;
-
-  // Remember a query once the reader pauses on it.
-  useEffect(() => {
-    const q = query.trim();
-    if (q.length < 2) return;
-    const id = setTimeout(() => {
-      void addRecentSearch(user, q).then(invalidateUser);
-    }, 1500);
-    return () => clearTimeout(id);
-  }, [query, user, invalidateUser]);
-
-  const filterLabel = [filters.book, filters.chapter ? chapterNames.data?.[filters.chapter] : null]
-    .filter(Boolean)
-    .join(listSeparator(lang));
-
-  const header = (
-    <View style={styles.headerStack}>
-      {active ? (
-        <>
-          <View style={styles.filterRow}>
-            <Chip
-              label={filterLabel || t('search.filters')}
-              selected={!!filterLabel}
-              onPress={() => router.push('/search-filters')}
-            />
-            {filterLabel ? <Chip label={t('search.clearFilters')} onPress={() => setSearchFilters({})} /> : null}
-          </View>
-          <RulingChips counts={search.data?.rulingCounts} selected={filters.ruling} onSelect={setRuling} />
-          {narrators.data && narrators.data.length > 0 ? (
-            <View style={styles.filterRow}>
-              {narrators.data.map((n) => (
-                <Chip
-                  key={n.slug}
-                  label={n.name}
-                  onPress={() => router.push({ pathname: '/narrators/[slug]', params: { slug: n.slug } })}
-                />
-              ))}
-            </View>
-          ) : null}
-          {search.data && search.data.total > 0 ? (
-            <AppText variant="caption" color="textSecondary">
-              {search.data.level === 3 ? t('search.closeMatches') : t('search.results', { count: search.data.total })}
-            </AppText>
-          ) : null}
-        </>
-      ) : (
-        <>
-          <DesktopUpdateBanner />
-          {justUpdated ? (
-            <Card style={{ backgroundColor: colors.primarySoft }}>
-              <AppText color="primarySoftText">{t('common.updatedBanner', { date: formatDate(lang, justUpdated) })}</AppText>
-              <Pressable onPress={dismissUpdated} accessibilityRole="button">
-                <AppText color="primary" weight="bold">
-                  {t('common.dismiss')}
-                </AppText>
-              </Pressable>
-            </Card>
-          ) : null}
-          {lastRead.data ? (
-            <>
-              <SectionTitle>{t('search.continue')}</SectionTitle>
-              <Card
-                accessibilityLabel={`${t('search.continue')}: ${lastRead.data.title}`}
-                onPress={() =>
-                  router.push({ pathname: '/hadith/[slug]', params: { slug: lastRead.data!.slug, resume: '1' } })
-                }>
-                <UrduText numberOfLines={2}>{lastRead.data.title}</UrduText>
-                <AppText variant="caption" color="textMuted" numberOfLines={1}>
-                  {lastRead.data.book}
-                </AppText>
-              </Card>
-            </>
-          ) : null}
-          <SectionTitle>{t('search.examples')}</SectionTitle>
-          <View style={styles.filterRow}>
-            {EXAMPLES.map((e) => (
-              <Chip key={e} label={e} onPress={() => setText(e)} />
-            ))}
-          </View>
-          {rulingCounts.data && Object.keys(rulingCounts.data).length > 0 ? (
-            <>
-              <SectionTitle>{t('ruling.title')}</SectionTitle>
-              <RulingChips counts={rulingCounts.data} selected={filters.ruling} onSelect={setRuling} />
-            </>
-          ) : null}
-          <HomeSections onSearch={() => inputRef.current?.focus()} />
-          {recent.data && recent.data.length > 0 ? (
-            <>
-              <SectionTitle
-                action={
-                  <Pressable
-                    onPress={() => void clearRecentSearches(user).then(invalidateUser)}
-                    accessibilityRole="button"
-                    hitSlop={8}>
-                    <AppText variant="caption" color="primary">
-                      {t('search.clearRecent')}
-                    </AppText>
-                  </Pressable>
-                }>
-                {t('search.recent')}
-              </SectionTitle>
-              <View style={styles.filterRow}>
-                {recent.data.map((r) => (
-                  <Chip key={r} label={r} onPress={() => setText(r)} />
-                ))}
-              </View>
-            </>
-          ) : null}
-          {announcements.data?.map((a) => (
-            <Card key={a.id} style={styles.announcement}>
-              <Icon name={{ ios: 'megaphone', android: 'campaign', web: 'campaign' }} size={18} color="primary" />
-              <AppText variant="caption" color="textSecondary" style={styles.flex}>
-                {a.text}
-              </AppText>
-            </Card>
-          ))}
-        </>
-      )}
-    </View>
-  );
+  const books = useBooks();
 
   return (
     <View style={[styles.flex, { backgroundColor: colors.background }]}>
       <TabHeader
-        title={t('search.title')}
-        subtitle={info.data ? t('search.offline', { count: info.data.counts.hadith }) : undefined}>
-        <View style={[styles.inputWrap, { backgroundColor: colors.surface, borderColor: colors.separator }]}>
-          <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={18} color="textMuted" />
-          <TextInput
-            ref={inputRef}
-            maxFontSizeMultiplier={maxFontScale}
-            value={text}
-            onChangeText={setText}
-            placeholder={t('search.placeholder')}
-            placeholderTextColor={colors.textMuted}
-            returnKeyType="search"
-            autoCorrect={false}
-            autoCapitalize="none"
-            accessibilityLabel={t('search.placeholder')}
-            onSubmitEditing={() => void addRecentSearch(user, text).then(invalidateUser)}
-            style={[styles.input, lang === 'en' && styles.inputLatin, styles.noOutline, { color: colors.text }]}
+        title={t('appName')}
+        action={
+          <IconButton
+            icon={{ ios: 'gearshape', android: 'settings', web: 'settings' }}
+            label={t('home.settings')}
+            color="text"
+            onPress={() => router.push('/more')}
           />
-          {text ? (
-            <IconButton
-              icon={{ ios: 'xmark.circle.fill', android: 'cancel', web: 'cancel' }}
-              label={t('common.close')}
-              color="textMuted"
-              onPress={() => setText('')}
-            />
-          ) : null}
-        </View>
-      </TabHeader>
-      <HadithList
-        items={active ? search.data?.hits : browsing ? byRuling.data : []}
-        loading={!!list?.isPending}
-        error={list?.error}
-        onRetry={() => void list?.refetch()}
-        tokens={search.data?.tokens}
-        query={active ? query.trim() : undefined}
-        header={header}
-        empty={
-          active ? (
-            <EmptyState
-              icon={{ ios: 'text.magnifyingglass', android: 'search_off', web: 'search_off' }}
-              title={t('search.noResults', { query: query.trim() })}
-              hint={t('search.noResultsHint')}
-            />
-          ) : null
         }
       />
+      <ScreenScroll contentContainerStyle={styles.page}>
+        <Pressable
+          onPress={openSearch}
+          accessibilityRole="search"
+          accessibilityLabel={t('search.placeholderWide')}
+          style={({ pressed }) => [styles.find, { backgroundColor: pressed ? colors.surfaceSunken : colors.surface }]}>
+          <Icon name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} color="textMuted" />
+          <AppText color="textMuted">{t('search.placeholderWide')}</AppText>
+        </Pressable>
+        <DesktopUpdateBanner />
+        {justUpdated ? (
+          <Card style={{ backgroundColor: colors.primarySoft }}>
+            <AppText color="primarySoftText">{t('common.updatedBanner', { date: formatDate(lang, justUpdated) })}</AppText>
+            <Pressable onPress={dismissUpdated} accessibilityRole="button" hitSlop={8}>
+              <AppText color="primary">{t('common.dismiss')}</AppText>
+            </Pressable>
+          </Card>
+        ) : null}
+        <Today />
+        <ContinueReading />
+        <SectionTitle action={<More label={t('all.allBooks')} onPress={() => router.navigate('/books')} />}>{t('books.title')}</SectionTitle>
+        <BookRail books={books.data ?? []} />
+        <Rulings />
+        <SectionTitle
+          action={<More label={t('home.allTopics')} onPress={() => router.navigate({ pathname: '/books', params: { view: 'topics' } })} />}>
+          {t('home.topics')}
+        </SectionTitle>
+        <TopicGrid max={6} />
+        {announcements.data?.map((a) => (
+          <Card key={a.id} style={styles.announcement}>
+            <Icon name={{ ios: 'megaphone', android: 'campaign', web: 'campaign' }} size={18} color="primary" />
+            <AppText variant="caption" color="textSecondary" style={styles.flex}>
+              {a.text}
+            </AppText>
+          </Card>
+        ))}
+      </ScreenScroll>
+    </View>
+  );
+}
+
+function More({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" hitSlop={10}>
+      <AppText variant="caption" color="primary">
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
+/** «آج کی روایت»: never without its ruling, since every narration here is one that is not established. */
+function Today() {
+  const { t } = useT();
+  const { colors } = useColors();
+  const [day, setDay] = useState(() => dayNumber(new Date()));
+  // The app may stay open past midnight.
+  useFocusEffect(useCallback(() => setDay(dayNumber(new Date())), []));
+  const item = useNarrationOfDay(day).data;
+  if (!item) return null;
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: '/hadith/[slug]', params: { slug: item.slug } })}
+      accessibilityRole="button"
+      accessibilityLabel={[t('home.today'), item.title, item.hukm].filter(Boolean).join('۔ ')}
+      style={({ pressed }) => [styles.today, { backgroundColor: colors.hero }, pressed && styles.pressed]}>
+      <Shamsa size={250} color={colors.heroAccent} opacity={0.4} style={styles.ornament} />
+      <AppText color="heroAccent">{t('home.today')}</AppText>
+      <UrduText size="headline" color="heroText" numberOfLines={5} style={styles.todayTitle}>
+        {item.title}
+      </UrduText>
+      <RulingTag ruling={item.ruling} onHero />
+    </Pressable>
+  );
+}
+
+function ContinueReading() {
+  const { t } = useT();
+  const { colors } = useColors();
+  const item = useLastRead().data;
+  if (!item) return null;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${t('search.continue')}: ${item.title}`}
+      onPress={() => router.push({ pathname: '/hadith/[slug]', params: { slug: item.slug, resume: '1' } })}
+      style={({ pressed }) => [styles.resume, { backgroundColor: colors.primarySoft }, pressed && styles.pressed]}>
+      <View style={styles.flex}>
+        <AppText variant="caption" color="primarySoftText">
+          {t('search.continue')}
+        </AppText>
+        <UrduText numberOfLines={1}>{item.title}</UrduText>
+      </View>
+      <Icon name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} size={18} color="primary" />
+    </Pressable>
+  );
+}
+
+/** How the rulings divide the narrations: one bar, and a row for each that opens its list. */
+function Rulings() {
+  const { t, lang } = useT();
+  const { colors } = useColors();
+  const counts = useRulingCounts().data;
+  const shown = RULING_FILTERS.filter((r) => counts?.[r]);
+  if (!counts || shown.length === 0) return null;
+  return (
+    <View>
+      <SectionTitle>{t('home.rulings')}</SectionTitle>
+      <View style={styles.bar} accessible={false} importantForAccessibility="no-hide-descendants">
+        {shown.map((r) => (
+          <View key={r} style={{ flex: counts[r], backgroundColor: colors[rulingColor(r)] }} />
+        ))}
+      </View>
+      {shown.map((r, i) => (
+        <Pressable
+          key={r}
+          accessibilityRole="button"
+          accessibilityLabel={`${t(`ruling.${r}`)}، ${t('all.count', { count: counts[r]! })}`}
+          onPress={() => {
+            setSearchQuery('');
+            setSearchFilters({ ruling: r });
+            router.navigate('/search');
+          }}
+          style={({ pressed }) => [
+            styles.ruling,
+            i < shown.length - 1 && { borderBottomColor: colors.separator, borderBottomWidth: StyleSheet.hairlineWidth },
+            pressed && styles.pressed,
+          ]}>
+          <View style={[styles.swatch, { backgroundColor: colors[rulingColor(r)] }]} />
+          <AppText style={styles.flex}>{t(`ruling.${r}`)}</AppText>
+          <AppText variant="title" color={rulingColor(r)}>
+            {formatNumber(lang, counts[r]!)}
+          </AppText>
+        </Pressable>
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  headerStack: { gap: space.md, marginBottom: space.xs },
-  filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  inputWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: space.md,
-    marginTop: space.sm,
-  },
-  input: {
-    flex: 1,
-    fontFamily: fontFamily.mehr,
-    fontSize: 18,
-    lineHeight: 18 * lineHeightFactor.mehr,
-    paddingVertical: space.sm,
-    writingDirection: 'rtl',
-  },
-  // Mehr has no Latin glyphs: an English placeholder in it loses its spaces.
-  inputLatin: { fontFamily: undefined, lineHeight: undefined },
-  // The field's own border shows focus; the browser outline would draw a second box inside it.
-  noOutline: Platform.select({ web: { outlineStyle: 'none' } as object, default: {} }),
+  flex: { flex: 1, minWidth: 0 },
+  page: { paddingTop: space.xs, gap: space.md },
+  pressed: { opacity: 0.8 },
+  find: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 54, paddingHorizontal: space.lg, borderRadius: radius.lg, ...smoothCorners },
+  today: { overflow: 'hidden', borderRadius: radius.xl, padding: space.xl, gap: space.sm, ...smoothCorners },
+  todayTitle: { marginTop: space.xl },
+  ornament: { end: -118, top: -128 },
+  resume: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.lg, ...smoothCorners },
+  bar: { flexDirection: 'row', gap: 3, height: 16, borderRadius: radius.sm, overflow: 'hidden', marginVertical: space.sm },
+  ruling: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52 },
+  swatch: { width: 12, height: 12, borderRadius: 4 },
   announcement: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });

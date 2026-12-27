@@ -59,6 +59,24 @@ export const CIRCLED_NUMBERS: Readonly<Record<string, string>> = Object.fromEntr
   [...CIRCLED_KEYS].map((k, i) => [k, circled(CIRCLED_VALUES[i]!)]),
 );
 
+const CIRCLED_VALUE = new Map(CIRCLED_VALUES.map((n) => [circled(n), n]));
+const CIRCLED_SPLIT = new RegExp(`([${[...CIRCLED_VALUE.keys()].join('')}])`, 'u');
+
+/**
+ * Cuts text at its circled numbers (①), giving each number's value, so a screen can draw them in
+ * the reading face's own numerals: the phone's fallback glyphs do not suit Nastaliq. The stored
+ * text, copy and print keep the circled digit.
+ */
+export function splitNumerals(text: string): { text: string; n?: number }[] {
+  return text
+    .split(CIRCLED_SPLIT)
+    .filter(Boolean)
+    .map((part) => {
+      const n = CIRCLED_VALUE.get(part);
+      return n === undefined ? { text: part } : { text: part, n };
+    });
+}
+
 const HONORIFIC_CLASS = /font-class-ARBO-DT/;
 const NUMBER_CLASS = /font-class-(?:ARBO-U[WB]|ARBO-AB|Arbo-1|Arbo-Number-nasir)/;
 const ORNAMENT_CLASS = /font-class-(?:\d-)?(?:ARBO|Arbo)/;

@@ -134,7 +134,7 @@ CREATE TABLE files (
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `;
 
-export const USER_SCHEMA_VERSION = 1;
+export const USER_SCHEMA_VERSION = 2;
 
 export const USER_SCHEMA = `
 CREATE TABLE IF NOT EXISTS bookmarks (hadith_slug TEXT PRIMARY KEY, added_at TEXT NOT NULL);
@@ -143,6 +143,15 @@ CREATE TABLE IF NOT EXISTS history (
 );
 CREATE INDEX IF NOT EXISTS history_opened ON history(opened_at);
 CREATE TABLE IF NOT EXISTS recent_searches (query TEXT PRIMARY KEY, searched_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS folders (
+  id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS folder_items (
+  folder_id INTEGER NOT NULL, hadith_slug TEXT NOT NULL, PRIMARY KEY (folder_id, hadith_slug)
+);
+CREATE TABLE IF NOT EXISTS notes (
+  hadith_slug TEXT PRIMARY KEY, text TEXT NOT NULL, updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS content_state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `;

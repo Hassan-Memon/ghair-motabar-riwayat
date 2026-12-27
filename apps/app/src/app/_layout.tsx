@@ -20,6 +20,9 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
   document.documentElement.dir = 'rtl';
 }
 
+// React Native Web mirrors `start` and `end` styles from this prop, not from the document's direction.
+const webDirection = Platform.OS === 'web' ? { dir: 'rtl' as const } : null;
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(startupFonts);
   const ready = fontsLoaded || !!fontError;
@@ -33,7 +36,13 @@ export default function RootLayout() {
         }
         return <Loading />;
       }}>
-      {ready ? <AppStack /> : <Loading />}
+      {ready ? (
+        <View style={styles.root} {...webDirection}>
+          <AppStack />
+        </View>
+      ) : (
+        <Loading />
+      )}
     </AppProviders>
   );
 }
@@ -54,7 +63,7 @@ function AppStack() {
     void SplashScreen.hideAsync();
   }, []);
 
-  useGlobalShortcuts(useCallback(() => router.navigate('/'), []));
+  useGlobalShortcuts(useCallback(() => router.navigate('/search'), []));
 
   const navTheme = useMemo(() => {
     const base = dark ? DarkTheme : DefaultTheme;
@@ -64,7 +73,7 @@ function AppStack() {
         ...base.colors,
         primary: colors.primary,
         background: colors.background,
-        card: colors.surface,
+        card: colors.background,
         text: colors.text,
         border: colors.separator,
       },
@@ -81,7 +90,7 @@ function AppStack() {
         screenOptions={{
           headerTintColor: colors.primary,
           headerTitleStyle: { ...headerFont, color: colors.text },
-          headerStyle: { backgroundColor: colors.surface },
+          headerStyle: { backgroundColor: colors.background },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: colors.background },
           headerBackButtonDisplayMode: 'minimal',
@@ -106,13 +115,30 @@ function AppStack() {
             title: t('search.filters'),
           }}
         />
+        <Stack.Screen
+          name="contents"
+          options={{ presentation: 'formSheet', sheetAllowedDetents: [0.5, 0.95], sheetGrabberVisible: true, title: t('hadith.contents') }}
+        />
+        <Stack.Screen
+          name="text-options"
+          options={{ presentation: 'formSheet', sheetAllowedDetents: [0.65, 0.95], sheetGrabberVisible: true, title: t('settings.textSize') }}
+        />
+        <Stack.Screen
+          name="save"
+          options={{ presentation: 'formSheet', sheetAllowedDetents: [0.5, 0.95], sheetGrabberVisible: true, title: t('reader.saved') }}
+        />
+        <Stack.Screen
+          name="note"
+          options={{ presentation: 'formSheet', sheetAllowedDetents: [0.6, 0.95], sheetGrabberVisible: true, title: t('note.title') }}
+        />
         <Stack.Screen name="scan" options={{ presentation: 'modal', title: '' }} />
         <Stack.Screen name="books/[book]" options={{ title: t('books.title') }} />
         <Stack.Screen name="chapters/[slug]" options={{ title: t('all.chapters') }} />
         <Stack.Screen name="narrators/[slug]" options={{ title: t('narrators.title') }} />
         <Stack.Screen name="sources/index" options={{ title: t('sources.title') }} />
         <Stack.Screen name="sources/[name]" options={{ title: t('sources.title') }} />
-        <Stack.Screen name="bookmarks" options={{ title: t('bookmarks.title') }} />
+        <Stack.Screen name="topics/[name]" options={{ title: t('home.topics') }} />
+        <Stack.Screen name="more" options={{ title: t('more.title') }} />
         <Stack.Screen name="history" options={{ title: t('history.title') }} />
         <Stack.Screen name="library" options={{ title: t('library.title') }} />
         <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
@@ -124,5 +150,6 @@ function AppStack() {
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 });

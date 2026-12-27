@@ -1,28 +1,13 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
 
 import { Group, ListRow, ScreenScroll } from '@/components/ui/primitives';
-import { TabHeader } from '@/components/ui/tab-header';
-import { useColors, useT } from '@/providers/app-providers';
+import { useT } from '@/providers/app-providers';
 
 export default function MoreScreen() {
   const { t } = useT();
-  const { colors } = useColors();
   return (
-    <View style={[styles.flex, { backgroundColor: colors.background }]}>
-      <TabHeader title={t('more.title')} />
       <ScreenScroll>
         <Group>
-          <ListRow
-            icon={{ ios: 'bookmark', android: 'bookmark', web: 'bookmark' }}
-            label={t('more.bookmarks')}
-            onPress={() => router.push('/bookmarks')}
-          />
-          <ListRow
-            icon={{ ios: 'clock.arrow.circlepath', android: 'history', web: 'history' }}
-            label={t('more.history')}
-            onPress={() => router.push('/history')}
-          />
           <ListRow
             icon={{ ios: 'books.vertical', android: 'menu_book', web: 'menu_book' }}
             label={t('sources.title')}
@@ -50,8 +35,5 @@ export default function MoreScreen() {
           />
         </Group>
       </ScreenScroll>
-    </View>
   );
 }
-
-const styles = StyleSheet.create({ flex: { flex: 1 } });

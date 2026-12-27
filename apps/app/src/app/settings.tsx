@@ -1,10 +1,11 @@
-import { Host, Slider, Switch } from '@expo/ui';
-import { getState, STATE_KEYS, TEXT_SCALE_MAX, TEXT_SCALE_MIN, type Language } from '@tehqeqat/core';
+import { Host, Switch } from '@expo/ui';
+import { getState, STATE_KEYS, type Language } from '@tehqeqat/core';
 import Constants from 'expo-constants';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Card, Group, ListRow, ScreenScroll, SectionTitle, Segmented, UrduText } from '@/components/ui/primitives';
+import { AppText, Button, Group, ListRow, ScreenScroll, SectionTitle, Segmented } from '@/components/ui/primitives';
+import { ReadingSettings } from '@/components/ui/reading-settings';
 import type { RefreshResult } from '@/features/content/refresh';
 import { useContentInfo } from '@/hooks/queries';
 import { formatDate, type MessageKey } from '@/i18n';
@@ -55,42 +56,7 @@ export default function SettingsScreen() {
         ]}
       />
 
-      <SectionTitle>{t('settings.theme')}</SectionTitle>
-      <Segmented
-        value={settings.theme}
-        onChange={(v) => update('theme', v)}
-        options={[
-          { value: 'system', label: t('settings.themeSystem') },
-          { value: 'light', label: t('settings.themeLight') },
-          { value: 'dark', label: t('settings.themeDark') },
-        ]}
-      />
-
-      <SectionTitle>{t('settings.font')}</SectionTitle>
-      <Segmented
-        value={settings.urduFont}
-        onChange={(v) => update('urduFont', v)}
-        options={[
-          { value: 'jameel', label: t('settings.fontJameel') },
-          { value: 'mehr', label: t('settings.fontMehr') },
-        ]}
-      />
-
-      <SectionTitle>{t('settings.textSize')}</SectionTitle>
-      <Card>
-        <UrduText scaled size="reading">
-          {t('settings.preview')}
-        </UrduText>
-        <Host matchContents={{ vertical: true }} colorScheme={dark ? 'dark' : 'light'} seedColor={colors.primary} style={styles.host}>
-          <Slider
-            value={settings.textScale}
-            min={TEXT_SCALE_MIN}
-            max={TEXT_SCALE_MAX}
-            step={0.1}
-            onValueChange={(v) => update('textScale', Math.round(v * 10) / 10)}
-          />
-        </Host>
-      </Card>
+      <ReadingSettings />
 
       <SectionTitle>{t('settings.content')}</SectionTitle>
       <Group>
@@ -140,7 +106,6 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  host: { width: '100%' },
   check: { gap: space.sm },
   center: { textAlign: 'center' },
 });

@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { NodeDb } from '../src/adapters/node';
-import { listChapterSamples, listOtherFiles, pickSample } from '../src/library';
+import { dayNumber, groupTopics, getNeighbours, listChapterSamples, listHadithForDisplay, listOtherFiles, narrationOfDay, pickSample } from '../src/library';
+import { searchHadith } from '../src/search';
 import { createContentDb, insertHadith, type HadithInput } from '../src/writer';
 
 const db = new NodeDb(':memory:');
@@ -95,5 +96,68 @@ describe('pickSample', () => {
   it('copes with fewer items than asked for', () => {
     expect(pickSample([1, 2], 5, 1)).toEqual([1, 2]);
     expect(pickSample([], 3, 1)).toEqual([]);
+  });
+});
+
+describe('a book stored under two spellings', () => {
+  const two = new NodeDb(':memory:');
+  const name = 'فنی جائزہ (حصہ ہشتم)';
+  const alias = 'فنیجائزہ (حصہ ہشتم)';
+  const row = (slug: string, inBook: string, ruling: string | null = null): HadithInput => ({
+    id: slug,
+    slug,
+    book: inBook,
+    chapter: null,
+    type: null,
+    title_html: `<p>روایت نماز کے بارے میں ایک طویل عنوان ${slug}</p>`,
+    hukm_html: '<p>حافظ ذہبی<span class="font-class-ARBO-DT-1">l</span> کا قول</p>',
+    ruling_category: ruling,
+    pdf_url: null,
+    pdf_page_start: null,
+    pdf_page_end: null,
+    sections: [],
+    references_html: null,
+    narrators: [],
+    related: [],
+    authored_at: null,
+    updated_at: '2026-01-01',
+  });
+  beforeAll(async () => {
+    await createContentDb(two);
+    await two.run(
+      `INSERT INTO books (id, name, aliases_json, is_series, volume_no, sort_order, count) VALUES ('b', ?, ?, 1, 8, 1, 3)`,
+      [name, JSON.stringify([alias])],
+    );
+    for (const h of [row('a', name, 'fabricated'), row('b', alias, 'no-chain'), row('c', name), row('d', 'اور کتاب')]) await insertHadith(two, h, null);
+  });
+  afterAll(() => two.close());
+
+  it('lists, searches and steps through both, asked by either name', async () => {
+    for (const book of [name, alias]) {
+      expect((await listHadithForDisplay(two, { book })).map((h) => h.slug)).toEqual(['a', 'b', 'c']);
+      expect((await searchHadith(two, 'نماز', { book })).total).toBe(3);
+    }
+    const n = await getNeighbours(two, 'b');
+    expect([n.prev?.slug, n.next?.slug]).toEqual(['a', 'c']);
+  });
+
+  it('writes honorific symbols in the ruling as words', async () => {
+    const [h] = await listHadithForDisplay(two, { book: name });
+    expect(h!.hukm).toBe('حافظ ذہبی رحمہ اللہ کا قول');
+  });
+
+  it('gives one labelled narration for a day, the same all day', async () => {
+    expect((await narrationOfDay(two, 0))?.slug).toBe('a');
+    expect((await narrationOfDay(two, 1))?.slug).toBe('b');
+    expect((await narrationOfDay(two, 2))?.slug).toBe('a');
+    expect(dayNumber(new Date(2026, 0, 1, 0, 5))).toBe(dayNumber(new Date(2026, 0, 1, 23, 55)));
+  });
+});
+
+describe('topics', () => {
+  it('groups chapters under their parent and adds up their counts', () => {
+    const c = (name: string, parent: string | null, count: number) => ({ id: name, slug: name, name, parent, description: null, count });
+    const topics = groupTopics([c('نماز', 'عبادات', 3), c('متفرق', null, 2), c('روزہ', 'عبادات', 4)]);
+    expect(topics.map((x) => [x.name, x.count, x.chapters.length])).toEqual([['عبادات', 7, 2], ['متفرق', 2, 1]]);
   });
 });

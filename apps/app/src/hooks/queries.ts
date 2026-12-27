@@ -17,8 +17,10 @@ import {
   listBooks,
   listChapters,
   listFiles,
+  listFolders,
+  listNotes,
+  narrationOfDay,
   listOtherFiles,
-  listChapterSamples,
   listHadithBySlugs,
   listHadithBySource,
   listHadithForDisplay,
@@ -59,7 +61,7 @@ export function useSearch(query: string, opts: SearchOptions) {
         ...result,
         hits: result.hits.map((h) => {
           const r = bySlug.get(h.slug);
-          return { ...h, title: r?.title ?? h.title_text, hukm: r?.hukm ?? null, ruling: r?.ruling ?? null };
+          return { ...h, title: r?.title ?? h.title_text, hukm: r?.hukm ?? null, ruling: r?.ruling ?? null, page: r?.page ?? null };
         }),
       };
     },
@@ -192,10 +194,10 @@ export function useOtherFiles() {
   return useContentQuery(['files', 'other'], () => listOtherFiles(content));
 }
 
-/** Every chapter with its first narration (the home picks a few). */
-export function useChapterSamples() {
+/** «آج کی روایت» for a day (`dayNumber`). */
+export function useNarrationOfDay(day: number) {
   const { content } = useDb();
-  return useContentQuery(['chapter-samples'], () => listChapterSamples(content));
+  return useContentQuery(['of-day', day], () => narrationOfDay(content, day));
 }
 
 export function useContentInfo() {
@@ -205,6 +207,7 @@ export function useContentInfo() {
 
 // ── user data ────────────────────────────────────────────────────────────────
 
+/** The saved narrations, newest first. */
 export function useBookmarks() {
   const { user, content, generation } = useDb();
   return useQuery({
@@ -215,6 +218,30 @@ export function useBookmarks() {
         content,
         marks.map((m) => m.slug),
       );
+    },
+  });
+}
+
+export function useFolders() {
+  const { user } = useDb();
+  return useQuery({ queryKey: ['user', 'folders'], queryFn: () => listFolders(user) });
+}
+
+export function useNotes() {
+  const { user } = useDb();
+  return useQuery({ queryKey: ['user', 'notes'], queryFn: () => listNotes(user) });
+}
+
+/** The narrations the reader wrote a note on, with the note. */
+export function useNotedHadith() {
+  const { user, content, generation } = useDb();
+  return useQuery({
+    queryKey: ['user', 'noted', generation],
+    queryFn: async () => {
+      const notes = await listNotes(user);
+      const text = new Map(notes.map((n) => [n.slug, n.text]));
+      const rows = await listHadithBySlugs(content, [...text.keys()]);
+      return rows.map((r) => ({ ...r, note: text.get(r.slug) }));
     },
   });
 }

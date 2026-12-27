@@ -9,7 +9,22 @@ export interface SearchFilters {
 }
 
 let filters: SearchFilters = {};
+let query = '';
 const listeners = new Set<() => void>();
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+
+/** What is typed in the search field; the home screen clears it when it opens a ruling. */
+export function setSearchQuery(next: string) {
+  query = next;
+  listeners.forEach((l) => l());
+}
+
+export function useSearchQuery(): string {
+  return useSyncExternalStore(subscribe, () => query, () => query);
+}
 
 export function setSearchFilters(next: SearchFilters) {
   filters = next;
@@ -18,10 +33,7 @@ export function setSearchFilters(next: SearchFilters) {
 
 export function useSearchFilters(): SearchFilters {
   return useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
+    subscribe,
     () => filters,
     () => filters,
   );

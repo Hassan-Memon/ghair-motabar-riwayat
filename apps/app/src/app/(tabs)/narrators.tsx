@@ -10,7 +10,7 @@ import { TabHeader } from '@/components/ui/tab-header';
 import { useNarrators } from '@/hooks/queries';
 import { formatNumber, type MessageKey, type Translate } from '@/i18n';
 import { useColors, useT } from '@/providers/app-providers';
-import { fontFamily, maxContentWidth, radius, smoothCorners, space } from '@/theme/tokens';
+import { fontFamily, maxContentWidth, space } from '@/theme/tokens';
 
 const firstLetter = (name: string) => normalize(name).charAt(0);
 
@@ -103,7 +103,7 @@ export default function NarratorsScreen() {
           contentContainerStyle={styles.content}
           keyboardDismissMode="on-drag"
           initialNumToRender={10}
-          renderItem={({ item, index }) => <NarratorRow n={item} first={index === 0} last={index === items.length - 1} />}
+          renderItem={({ item }) => <NarratorRow n={item} />}
           ListEmptyComponent={
             <EmptyState icon={{ ios: 'person.crop.circle.badge.questionmark', android: 'person_search', web: 'person_search' }} title={t('search.noResults', { query: filter })} />
           }
@@ -113,8 +113,7 @@ export default function NarratorsScreen() {
   );
 }
 
-/** One row of the list; the rows together read as one group divided by hairlines, not a card each. */
-const NarratorRow = memo(function NarratorRow({ n, first, last }: { n: NarratorListItem; first: boolean; last: boolean }) {
+const NarratorRow = memo(function NarratorRow({ n }: { n: NarratorListItem }) {
   const { t } = useT();
   const { colors } = useColors();
   const mentions = n.hadith_count === 1 ? t('narrators.mentionsOne') : t('narrators.mentions', { count: n.hadith_count });
@@ -125,14 +124,12 @@ const NarratorRow = memo(function NarratorRow({ n, first, last }: { n: NarratorL
       onPress={() => router.push({ pathname: '/narrators/[slug]', params: { slug: n.slug } })}
       style={({ pressed }) => [
         styles.row,
-        { backgroundColor: pressed ? colors.surfaceSunken : colors.surface },
-        first && styles.rowFirst,
-        last && styles.rowLast,
-        !last && { borderBottomColor: colors.separator, borderBottomWidth: StyleSheet.hairlineWidth },
+        { borderBottomColor: colors.separator },
+        pressed && { backgroundColor: colors.surface },
       ]}>
-      <UrduText>{n.name}</UrduText>
+      <UrduText size="lead">{n.name}</UrduText>
       {n.arabic_name ? (
-        <AppText variant="caption" color="textSecondary" style={{ fontFamily: fontFamily.arabic }}>
+        <AppText color="primary" style={{ fontFamily: fontFamily.arabic }}>
           {n.arabic_name}
         </AppText>
       ) : null}
@@ -154,8 +151,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   chips: { gap: space.xs, paddingVertical: space.xs },
   content: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', padding: space.lg, paddingBottom: space.xxl * 2 },
-  row: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.xxs },
-  rowFirst: { borderTopStartRadius: radius.lg, borderTopEndRadius: radius.lg, ...smoothCorners },
-  rowLast: { borderBottomStartRadius: radius.lg, borderBottomEndRadius: radius.lg, ...smoothCorners },
+  row: { paddingVertical: space.md, gap: space.xxs, borderBottomWidth: StyleSheet.hairlineWidth },
   meta: { flexDirection: 'row', gap: space.md, flexWrap: 'wrap' },
 });

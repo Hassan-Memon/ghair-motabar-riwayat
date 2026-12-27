@@ -1,11 +1,14 @@
-import { splitForHighlight } from '@tehqeqat/core';
+import { bookShortName, splitForHighlight } from '@tehqeqat/core';
 import { router } from 'expo-router';
 import { memo } from 'react';
-import { Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { AppText, Card, UrduText } from '@/components/ui/primitives';
+import { AppText, UrduText } from '@/components/ui/primitives';
 import { listSeparator } from '@/i18n';
 import { useColors, useT } from '@/providers/app-providers';
+import { space } from '@/theme/tokens';
+
+import { RulingTag } from './ruling-tag';
 
 export interface HadithCardItem {
   slug: string;
@@ -14,12 +17,17 @@ export interface HadithCardItem {
   chapter: string | null;
   /** The ruling text, shown under the title as on the website's results. */
   hukm?: string | null;
+  /** The ruling's category, for its label and colour. */
+  ruling?: string | null;
+  page?: number | null;
+  /** The reader's own note, in their collection. */
+  note?: string;
 }
 
 // Some ruling texts already begin with «حکم:»; the label is then not repeated.
 export const HAS_HUKM_LABEL = /^\s*حکم\s*:/;
 
-/** The website's result card: title (with highlights), ruling, book, chapter. */
+/** One narration in a list: title (with highlights), ruling, book and page. Divided by a hairline. */
 export const HadithCard = memo(function HadithCard({
   item,
   tokens,
@@ -34,16 +42,21 @@ export const HadithCard = memo(function HadithCard({
   const { colors } = useColors();
   const { t, lang } = useT();
   const segs = tokens?.length ? splitForHighlight(item.title, tokens) : null;
-  // What the card shows, in reading order, so a screen reader hears the ruling and book too.
+  // What the row shows, in reading order, so a screen reader hears the ruling and book too.
   const ruling = item.hukm ? (HAS_HUKM_LABEL.test(item.hukm) ? item.hukm : `${t('hadith.hukmPrefix')} ${item.hukm}`) : null;
-  const label = [item.title, ruling, item.book, chapterName].filter(Boolean).join('۔ ');
+  const place = [bookShortName(item.book) ?? item.book, item.page ? t('hadith.page', { page: item.page }) : null, chapterName]
+    .filter(Boolean)
+    .join(listSeparator(lang));
+  const label = [item.title, ruling, place, item.note].filter(Boolean).join('۔ ');
   return (
-    <Card
+    <Pressable
+      accessibilityRole="button"
       accessibilityLabel={label}
       onPress={() =>
         router.push({ pathname: '/hadith/[slug]', params: query ? { slug: item.slug, q: query } : { slug: item.slug } })
-      }>
-      <UrduText numberOfLines={4}>
+      }
+      style={({ pressed }) => [styles.row, { borderBottomColor: colors.separator }, pressed && { backgroundColor: colors.surface }]}>
+      <UrduText size="lead" numberOfLines={3}>
         {segs
           ? segs.map((s, i) =>
               s.hit ? (
@@ -56,23 +69,28 @@ export const HadithCard = memo(function HadithCard({
             )
           : item.title}
       </UrduText>
-      {item.hukm ? (
-        <AppText variant="caption" color="textSecondary" numberOfLines={3}>
-          {HAS_HUKM_LABEL.test(item.hukm) ? null : (
-            <>
-              <AppText variant="caption" color="primary" weight="bold">
-                {t('hadith.hukmPrefix')}
-              </AppText>{' '}
-            </>
-          )}
-          {item.hukm}
+      {ruling ? (
+        <AppText variant="caption" color="textSecondary" numberOfLines={2}>
+          {ruling}
         </AppText>
       ) : null}
-      {/* Plain text, not badges: the whole card is the one thing to tap. */}
-      <AppText variant="caption" color="textMuted" numberOfLines={2}>
-        {[item.book, chapterName].filter(Boolean).join(listSeparator(lang))}
-      </AppText>
-    </Card>
+      {item.note ? (
+        <AppText variant="caption" color="footnote" numberOfLines={3}>
+          {item.note}
+        </AppText>
+      ) : null}
+      <View style={styles.meta}>
+        <RulingTag ruling={item.ruling} />
+        <AppText variant="caption" color="textMuted" numberOfLines={2} style={styles.shrink}>
+          {place}
+        </AppText>
+      </View>
+    </Pressable>
   );
 });
 
+const styles = StyleSheet.create({
+  row: { paddingVertical: space.lg, gap: space.xs, borderBottomWidth: StyleSheet.hairlineWidth },
+  meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.md, rowGap: space.xs, marginTop: space.xs },
+  shrink: { flexShrink: 1 },
+});

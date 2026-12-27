@@ -1,5 +1,6 @@
 import type { DbAdapter } from './db';
-import { rulingCategorySql } from './repo';
+import { RULING_FILTERS } from './content-rules';
+import { BOOK_JOIN, BOOK_MATCH, bookParams, rulingCategorySql, type Chapter } from './repo';
 import { richTextToPlain } from './richtext';
 import { META_KEYS } from './schema';
 
@@ -15,6 +16,8 @@ export interface DisplayListItem {
   hukm: string | null;
   /** fabricated | very-weak | no-chain | other | ...; null on older snapshots. */
   ruling: string | null;
+  /** The page it starts on in the book's PDF; null when not given or on older snapshots. */
+  page: number | null;
 }
 
 interface DisplayRow {
@@ -22,12 +25,17 @@ interface DisplayRow {
   title_html: string;
   book: string;
   chapter: string | null;
-  hukm_text: string | null;
+  hukm_html: string | null;
   ruling: string | null;
+  page: number | null;
 }
 
-const displayCols = async (db: DbAdapter) =>
-  `h.slug, h.title_html, h.book, h.chapter, h.hukm_text, ${await rulingCategorySql(db)} AS ruling`;
+// The ruling category and the PDF pages came to the snapshot together (11 Dec 2026).
+const displayCols = async (db: DbAdapter) => {
+  const ruling = await rulingCategorySql(db);
+  return `h.slug, h.title_html, h.book, h.chapter, h.hukm_html, ${ruling} AS ruling,
+    ${ruling === 'NULL' ? 'NULL' : 'h.pdf_page_start'} AS page`;
+};
 
 /** Narrations by slug, in the order given; slugs not in this snapshot are left out. */
 export async function listHadithBySlugs(db: DbAdapter, slugs: readonly string[]): Promise<DisplayListItem[]> {
@@ -48,7 +56,8 @@ export async function listHadithBySlugs(db: DbAdapter, slugs: readonly string[])
 }
 
 function toDisplay(r: DisplayRow): DisplayListItem {
-  return { slug: r.slug, title: richTextToPlain(r.title_html), book: r.book, chapter: r.chapter, hukm: r.hukm_text, ruling: r.ruling };
+  return { slug: r.slug, title: richTextToPlain(r.title_html), book: r.book, chapter: r.chapter, // From the HTML: `hukm_text` keeps the letters that stand for honorific symbols.
+    hukm: richTextToPlain(r.hukm_html).trim() || null, ruling: r.ruling, page: r.page };
 }
 
 export interface DisplayListOptions {
@@ -64,8 +73,8 @@ export async function listHadithForDisplay(db: DbAdapter, opts: DisplayListOptio
   const where: string[] = [];
   const params: string[] = [];
   if (opts.book) {
-    where.push('h.book = ?');
-    params.push(opts.book);
+    where.push(BOOK_MATCH);
+    params.push(...bookParams(opts.book));
   }
   if (opts.chapter) {
     where.push('h.chapter = ?');
@@ -82,7 +91,7 @@ export async function listHadithForDisplay(db: DbAdapter, opts: DisplayListOptio
   }
   const rows = await db.all<DisplayRow>(
     `SELECT ${await displayCols(db)} FROM hadith h
-     LEFT JOIN books b ON b.name = h.book
+     ${BOOK_JOIN}
      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
      ORDER BY COALESCE(b.sort_order, 9999), h.rowid`,
     params,
@@ -101,12 +110,37 @@ export async function getNeighbours(
   const here = await db.get<{ rowid: number; book: string }>('SELECT rowid, book FROM hadith WHERE slug = ?', [slug]);
   if (!here) return { prev: null, next: null };
   const [prev, next] = await Promise.all([
-    db.get<{ slug: string }>('SELECT slug FROM hadith WHERE book = ? AND rowid < ? ORDER BY rowid DESC LIMIT 1', [here.book, here.rowid]),
-    db.get<{ slug: string }>('SELECT slug FROM hadith WHERE book = ? AND rowid > ? ORDER BY rowid LIMIT 1', [here.book, here.rowid]),
+    db.get<{ slug: string }>(`SELECT h.slug FROM hadith h WHERE ${BOOK_MATCH} AND h.rowid < ? ORDER BY h.rowid DESC LIMIT 1`, [...bookParams(here.book), here.rowid]),
+    db.get<{ slug: string }>(`SELECT h.slug FROM hadith h WHERE ${BOOK_MATCH} AND h.rowid > ? ORDER BY h.rowid LIMIT 1`, [...bookParams(here.book), here.rowid]),
   ]);
   const rows = await listHadithBySlugs(db, [prev?.slug, next?.slug].filter((s): s is string => !!s));
   const bySlug = new Map(rows.map((r) => [r.slug, r]));
   return { prev: (prev && bySlug.get(prev.slug)) || null, next: (next && bySlug.get(next.slug)) || null };
+}
+
+/**
+ * «آج کی روایت»: one narration for a calendar day, the same all day on every device with this
+ * snapshot, no network. Only narrations with one of the four labelled rulings and a title short
+ * enough for the home's card. `day` counts whole days (`dayNumber`). Null on older snapshots.
+ */
+export async function narrationOfDay(db: DbAdapter, day: number): Promise<DisplayListItem | null> {
+  const ruling = await rulingCategorySql(db);
+  if (ruling === 'NULL') return null;
+  const rows = await db.all<{ slug: string }>(
+    `SELECT h.slug FROM hadith h
+     WHERE ${ruling} IN (${RULING_FILTERS.map(() => '?').join(',')}) AND length(h.title_text) BETWEEN 30 AND 100
+     ORDER BY h.rowid`,
+    [...RULING_FILTERS],
+  );
+  if (rows.length === 0) return null;
+  // 37 is prime: consecutive days land in different books, and no narration repeats until all have come.
+  const [item] = await listHadithBySlugs(db, [rows[(((day * 37) % rows.length) + rows.length) % rows.length]!.slug]);
+  return item ?? null;
+}
+
+/** Whole days since 1970 in the reader's own time zone. */
+export function dayNumber(d: Date): number {
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
 }
 
 const sourcesTableCache = new WeakMap<DbAdapter, Promise<boolean>>();
@@ -205,6 +239,25 @@ export async function getChapterBySlug(
       [slug],
     )) ?? null
   );
+}
+
+export interface Topic {
+  name: string;
+  count: number;
+  chapters: Chapter[];
+}
+
+/** Chapters under their parent heading, in the website's order; one without a parent is its own topic. */
+export function groupTopics(chapters: readonly Chapter[]): Topic[] {
+  const topics = new Map<string, Topic>();
+  for (const c of chapters) {
+    const name = c.parent ?? c.name;
+    const topic = topics.get(name) ?? { name, count: 0, chapters: [] };
+    topic.count += c.count;
+    topic.chapters.push(c);
+    topics.set(name, topic);
+  }
+  return [...topics.values()];
 }
 
 /** chapter slug → name, for badges on list rows. */

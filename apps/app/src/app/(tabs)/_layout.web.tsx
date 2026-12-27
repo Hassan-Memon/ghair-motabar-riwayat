@@ -4,15 +4,15 @@ import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 import { AppText, Icon, type IconName } from '@/components/ui/primitives';
 import type { MessageKey } from '@/i18n';
 import { useColors, useT } from '@/providers/app-providers';
-import { maxContentWidth, space } from '@/theme/tokens';
+import { maxContentWidth, radius, space } from '@/theme/tokens';
 
 /** Web and desktop: a bottom tab bar like the phone apps (native tabs render as a top pill on web). */
-const TABS: { name: string; href: '/' | '/all' | '/books' | '/narrators' | '/more'; label: MessageKey; icon: IconName }[] = [
-  { name: 'index', href: '/', label: 'tabs.search', icon: { web: 'search' } },
-  { name: 'all', href: '/all', label: 'tabs.all', icon: { web: 'list' } },
+const TABS: { name: string; href: '/' | '/books' | '/search' | '/narrators' | '/saved'; label: MessageKey; icon: IconName }[] = [
+  { name: 'index', href: '/', label: 'tabs.home', icon: { web: 'home' } },
   { name: 'books', href: '/books', label: 'tabs.books', icon: { web: 'library_books' } },
+  { name: 'search', href: '/search', label: 'tabs.search', icon: { web: 'search' } },
   { name: 'narrators', href: '/narrators', label: 'tabs.narrators', icon: { web: 'groups' } },
-  { name: 'more', href: '/more', label: 'tabs.more', icon: { web: 'more_horiz' } },
+  { name: 'saved', href: '/saved', label: 'tabs.saved', icon: { web: 'bookmark' } },
 ];
 
 export default function WebTabsLayout() {
@@ -22,14 +22,13 @@ export default function WebTabsLayout() {
     <Tabs style={styles.flex}>
       <TabSlot style={styles.flex} />
       <TabList asChild>
-        <View style={StyleSheet.flatten([styles.bar, { backgroundColor: colors.surface, borderTopColor: colors.separator }])}>
-          <View style={styles.inner}>
-            {TABS.map((tab) => (
-              <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
-                <TabButton icon={tab.icon} label={t(tab.label)} />
-              </TabTrigger>
-            ))}
-          </View>
+        <View style={StyleSheet.flatten([styles.bar, { backgroundColor: colors.background, borderTopColor: colors.separator }])}>
+          {/* Directly inside: the router finds triggers one level down only, and without them no tab works. */}
+          {TABS.map((tab) => (
+            <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
+              <TabButton icon={tab.icon} label={t(tab.label)} />
+            </TabTrigger>
+          ))}
         </View>
       </TabList>
     </Tabs>
@@ -37,10 +36,13 @@ export default function WebTabsLayout() {
 }
 
 function TabButton({ isFocused, icon, label, ...props }: TabTriggerSlotProps & { icon: IconName; label: string }) {
+  const { colors } = useColors();
   const color = isFocused ? 'primary' : 'textSecondary';
   return (
     <Pressable {...(props as PressableProps)} accessibilityRole="tab" accessibilityLabel={label} style={styles.tab}>
-      <Icon name={icon} size={22} color={color} />
+      <View style={[styles.mark, isFocused && { backgroundColor: colors.primarySoft }]}>
+        <Icon name={icon} size={22} color={color} />
+      </View>
       <AppText variant="caption" color={color} numberOfLines={1}>
         {label}
       </AppText>
@@ -51,6 +53,6 @@ function TabButton({ isFocused, icon, label, ...props }: TabTriggerSlotProps & {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   bar: { borderTopWidth: StyleSheet.hairlineWidth, flexDirection: 'row', justifyContent: 'center' },
-  inner: { flexDirection: 'row', width: '100%', maxWidth: maxContentWidth, alignSelf: 'center' },
-  tab: { flex: 1, alignItems: 'center', paddingTop: space.xs, paddingBottom: space.xs, gap: 0 },
+  mark: { paddingHorizontal: space.lg, paddingVertical: space.xxs, borderRadius: radius.pill },
+  tab: { flex: 1, maxWidth: maxContentWidth / TABS.length, alignItems: 'center', paddingTop: space.xs, paddingBottom: space.xs, gap: 0 },
 });

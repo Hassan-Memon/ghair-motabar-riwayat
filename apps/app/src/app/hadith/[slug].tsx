@@ -3,7 +3,6 @@ import {
   getScroll,
   hadithWebUrl,
   narrationPlainText,
-  normalize,
   printableNarrationHtml,
   recordOpened,
   saveScroll,
@@ -12,26 +11,31 @@ import {
   type Block,
 } from '@tehqeqat/core';
 import * as Clipboard from 'expo-clipboard';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, Share, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Pressable, ScrollView, Share, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { takeJump } from '@/features/reader/jump';
 import { canPrint, printHtml } from '@/features/print/print';
 import { useScreenShortcut } from '@/features/shortcuts/shortcuts';
 import { openExternal } from '@/lib/open-external';
-import { Accordion } from '@/components/hadith/accordion';
 import { HAS_HUKM_LABEL, HadithCard, type HadithCardItem } from '@/components/hadith/hadith-card';
 import { RichText } from '@/components/hadith/rich-text';
-import { AppText, Badge, Button, Card, Chip, Group, IconButton, ListRow, ScreenScroll, SectionTitle } from '@/components/ui/primitives';
+import { isLabelledRuling } from '@/components/hadith/ruling-tag';
+import { AppText, Badge, Button, Icon, IconButton, ListRow, UrduText, type IconName } from '@/components/ui/primitives';
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/states';
-import { useChapterNames, useHadith, useInvalidateUser, useIsBookmarked, useNeighbours } from '@/hooks/queries';
-import { formatDate } from '@/i18n';
-import { useColors, useDb, useSettings, useT } from '@/providers/app-providers';
-import { fontFamily, space, typeScale } from '@/theme/tokens';
+import { useChapterNames, useHadith, useInvalidateUser, useIsBookmarked, useNeighbours, useNotes } from '@/hooks/queries';
+import { formatDate, formatNumber } from '@/i18n';
+import { useColors, useDb, useT } from '@/providers/app-providers';
+import { fontFamily, maxContentWidth, radius, rulingColor, smoothCorners, space, typeScale } from '@/theme/tokens';
 import { useTypography } from '@/theme/typography';
-import { TEXT_SCALE_MAX, TEXT_SCALE_MIN } from '@tehqeqat/core';
 
 const plain = (blocks: readonly Block[]) => blocks.map((b) => b.runs.map((r) => r.text).join('')).join('\n');
+
+type ReaderTab = 'text' | 'narrators' | 'references' | 'related';
+const TABS_HEIGHT = 52;
 
 export default function HadithScreen() {
   // `resume`: opened from «continue reading», so return to where the reader left off.
@@ -39,17 +43,30 @@ export default function HadithScreen() {
   const { t, lang } = useT();
   const { colors } = useColors();
   const { user } = useDb();
-  const { settings, update } = useSettings();
   const hadith = useHadith(slug);
   const neighbours = useNeighbours(slug);
   const bookmarked = useIsBookmarked(slug);
   const chapterNames = useChapterNames();
   const invalidateUser = useInvalidateUser();
+  const notes = useNotes();
+  const hasNote = !!notes.data?.some((n) => n.slug === slug);
   const tokens = useMemo(() => (q ? tokenize(q) : []), [q]);
 
   useEffect(() => {
     if (hadith.data) void recordOpened(user, slug).then(invalidateUser);
   }, [hadith.data, user, slug, invalidateUser]);
+
+  // Which part is shown: per narration, so previous / next starts at the research again.
+  const [picked, setPicked] = useState<{ slug: string; tab: ReaderTab }>({ slug, tab: 'text' });
+  const tab = picked.slug === slug ? picked.tab : 'text';
+  // The first section paints at once; the rest of a long study follows without holding the screen.
+  const [full, setFull] = useState<string | null>(null);
+  useEffect(() => {
+    if (!hadith.data) return;
+    const id = setTimeout(() => startTransition(() => setFull(slug)), 50);
+    return () => clearTimeout(id);
+  }, [hadith.data, slug]);
+  const whole = full === slug;
 
   // Reading position: the scroll offset, saved shortly after scrolling stops and flushed when
   // the reader leaves (Back, or previous / next, which reuses this screen with a new slug).
@@ -64,10 +81,16 @@ export default function HadithScreen() {
   };
   useEffect(() => flush, [slug, user]); // eslint-disable-line react-hooks/exhaustive-deps
   const restored = useRef(resume !== '1');
+  const progress = useSharedValue(0);
+  const offset = useRef(0);
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (!restored.current) return;
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+    offset.current = contentOffset.y;
+    progress.set(Math.min(1, Math.max(0, contentOffset.y / Math.max(1, contentSize.height - layoutMeasurement.height))));
+    // The place kept is a place in the research, not in the other tabs' lists.
+    if (!restored.current || tab !== 'text') return;
     if (pending.current) clearTimeout(pending.current.timer);
-    pending.current = { slug, offset: e.nativeEvent.contentOffset.y, timer: setTimeout(flush, 600) };
+    pending.current = { slug, offset: contentOffset.y, timer: setTimeout(flush, 600) };
   };
   // Restore once the page has stopped growing (fonts, the open section), so the offset lands on
   // the same text: each layout or size change restarts a short wait.
@@ -76,13 +99,13 @@ export default function HadithScreen() {
   const restoreTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(restoreTimer.current), []);
   const scheduleRestore = () => {
-    if (restored.current || viewport.current === 0 || content.current === 0) return;
+    if (restored.current || !whole || viewport.current === 0 || content.current === 0) return;
     clearTimeout(restoreTimer.current);
     restoreTimer.current = setTimeout(() => {
       restored.current = true;
-      void getScroll(user, slug).then((offset) => {
+      void getScroll(user, slug).then((saved) => {
         const max = Math.max(0, content.current - viewport.current);
-        if (offset > 0) scrollRef.current?.scrollTo({ y: Math.min(offset, max), animated: false });
+        if (saved > 0) scrollRef.current?.scrollTo({ y: Math.min(saved, max), animated: false });
       });
     }, 350);
   };
@@ -91,39 +114,33 @@ export default function HadithScreen() {
     scheduleRestore();
   };
 
-  const openSections = useMemo(() => {
-    const secs = hadith.data?.sectionBlocks ?? [];
-    if (tokens.length === 0) return secs.map((_, i) => i === 0);
-    const matched = secs.map((s) => {
-      const text = normalize(`${s.heading}\n${plain(s.blocks)}`);
-      return tokens.some((tok) => text.includes(tok));
-    });
-    return matched.some(Boolean) ? matched : secs.map((_, i) => i === 0);
-  }, [hadith.data, tokens]);
+  // A short study is whole on its first layout and does not grow again.
+  useEffect(scheduleRestore, [whole]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Which sections are open: as above on arrival, then the reader's (one tap, «صرف عنوانات» or
-  // «مکمل تحقیق», or a line of the contents). The last index is the references.
-  const [chosen, setChosen] = useState<{ slug: string; open: boolean[] } | null>(null);
-  const sectionCount = (hadith.data?.sectionBlocks.length ?? 0) + 1;
-  const open = chosen?.slug === slug ? chosen.open : [...openSections, false];
-  const setOpenAt = (i: number, value: boolean) => {
-    const next = Array.from({ length: sectionCount }, (_, k) => open[k] ?? false);
-    next[i] = value;
-    setChosen({ slug, open: next });
-  };
-  const setAll = (value: boolean) => setChosen({ slug, open: Array.from({ length: sectionCount }, () => value) });
-
-  // Where the sections sit, for the contents list: the group's offset in the page plus each
-  // section's offset in the group.
-  const groupY = useRef(0);
+  // Where the sections sit, for the contents sheet: the body's offset in the page plus each
+  // section's offset in the body.
+  const bodyY = useRef(0);
   const sectionY = useRef<number[]>([]);
-  const relatedY = useRef(0);
-  const scrollToY = (y: number) => scrollRef.current?.scrollTo({ y: Math.max(0, y - space.sm), animated: true });
-  const goToSection = (i: number) => {
-    setOpenAt(i, true);
-    // After the section has opened and laid out.
-    requestAnimationFrame(() => requestAnimationFrame(() => scrollToY(groupY.current + (sectionY.current[i] ?? 0))));
+  const show = (next: ReaderTab) => {
+    setPicked({ slug, tab: next });
+    // Past the title already: start the new part at its top, under the tabs.
+    const top = bodyY.current - TABS_HEIGHT;
+    if (offset.current > top) scrollRef.current?.scrollTo({ y: top, animated: false });
   };
+  // Back from the contents sheet with a heading chosen: go there once the research is laid out
+  // again (the browser unlays a screen while another covers it).
+  useFocusEffect(
+    useCallback(() => {
+      const section = takeJump(slug);
+      if (section === null) return undefined;
+      setPicked({ slug, tab: 'text' });
+      setFull(slug);
+      const id = setTimeout(() => {
+        scrollRef.current?.scrollTo({ y: Math.max(0, bodyY.current + (sectionY.current[section] ?? 0) - TABS_HEIGHT), animated: true });
+      }, 300);
+      return () => clearTimeout(id);
+    }, [slug]),
+  );
 
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -153,9 +170,10 @@ export default function HadithScreen() {
     await invalidateUser();
   };
 
-  const scaleBy = (d: number) => {
-    const next = Math.round(Math.min(TEXT_SCALE_MAX, Math.max(TEXT_SCALE_MIN, settings.textScale + d)) * 10) / 10;
-    update('textScale', next);
+  // Saving opens the folders; the narration is already saved by then.
+  const save = async () => {
+    if (!bookmarked.data) await toggle();
+    router.push({ pathname: '/save', params: { slug } });
   };
 
   const h = hadith.data;
@@ -210,28 +228,31 @@ export default function HadithScreen() {
   const onFootnote = (id: string, label: string) =>
     router.push({ pathname: '/footnote', params: { slug, id, label } });
 
+  const parts: { value: ReaderTab; label: string; count?: number }[] = h
+    ? [
+        { value: 'text' as const, label: t('reader.research') },
+        { value: 'narrators' as const, label: t('reader.narrators'), count: h.narrators.length },
+        { value: 'references' as const, label: t('reader.references'), count: h.referenceBlocks.length },
+        { value: 'related' as const, label: t('reader.related'), count: h.relatedTitles.length },
+      ].filter((p) => p.count !== 0)
+    : [];
+
   return (
     <>
       <Stack.Screen
         options={{
-          title: h?.type ?? '',
+          title: h ? (bookShortName(h.book) ?? '') : '',
           headerRight: () =>
             h ? (
               <View style={styles.headerActions}>
                 <IconButton
                   icon={
-                    bookmarked.data
-                      ? { ios: 'bookmark.fill', android: 'bookmark', web: 'bookmark' }
-                      : { ios: 'bookmark', android: 'bookmark_border', web: 'bookmark_border' }
+                    copied
+                      ? { ios: 'checkmark', android: 'check', web: 'check' }
+                      : { ios: 'doc.on.doc', android: 'content_copy', web: 'content_copy' }
                   }
-                  label={bookmarked.data ? t('hadith.bookmarked') : t('hadith.bookmark')}
-                  active={bookmarked.data}
-                  onPress={() => void toggle()}
-                />
-                <IconButton
-                  icon={{ ios: 'square.and.arrow.up', android: 'share', web: 'share' }}
-                  label={t('hadith.share')}
-                  onPress={share}
+                  label={copied ? t('hadith.copied') : t('hadith.copy')}
+                  onPress={() => void copy()}
                 />
                 {print ? (
                   <IconButton icon={{ ios: 'printer', android: 'print', web: 'print' }} label={t('hadith.print')} onPress={print} />
@@ -247,175 +268,248 @@ export default function HadithScreen() {
       ) : !h ? (
         <EmptyState icon={{ ios: 'doc.questionmark', android: 'help', web: 'help' }} title={t('hadith.notFound')} />
       ) : (
-        <ScreenScroll
-          ref={scrollRef}
-          onScroll={onScroll}
-          scrollEventThrottle={250}
-          onLayout={(e) => {
-            viewport.current = e.nativeEvent.layout.height;
-            scheduleRestore();
-          }}
-          onContentSizeChange={onContentSizeChange}>
-          <RichText blocks={h.titleBlocks} tokens={tokens} size={typeScale.title + 2} />
-          {/* The website's breadcrumb: part, section, chapter, PDF page. */}
-          <View style={styles.badges}>
-            <Badge
-              label={bookShortName(h.book) ?? h.book}
-              onPress={() => router.push({ pathname: '/books/[book]', params: { book: h.book } })}
-            />
-            {h.type ? <Badge label={h.type} /> : null}
-            {h.chapter ? (
-              <Badge
-                label={chapterNames.data?.[h.chapter] ?? h.chapter}
-                onPress={() => router.push({ pathname: '/chapters/[slug]', params: { slug: h.chapter! } })}
-              />
-            ) : null}
-            {pdfLabel ? <Badge label={pdfLabel} onPress={openPdf} /> : null}
-          </View>
-          <View style={styles.credits}>
-            {credits.map((c) => (
-              <AppText key={c} variant="caption" color="textSecondary">
-                {c}
-              </AppText>
-            ))}
-          </View>
-
-          {h.hukmBlocks.length > 0 ? (
-            // The ruling stands apart from the research: a bar of the primary colour on its start edge.
-            <Card style={{ borderStartWidth: 3, borderStartColor: colors.primary }}>
-              <AppText variant="caption" color="primary" weight="bold">
-                {t('hadith.hukm')}
-              </AppText>
-              <RichText blocks={h.hukmBlocks} tokens={tokens} onFootnote={onFootnote} />
-            </Card>
-          ) : null}
-
-          <View style={styles.badges}>
-            <Chip label={t('hadith.headingsOnly')} onPress={() => setAll(false)} />
-            <Chip label={t('hadith.fullResearch')} onPress={() => setAll(true)} />
-            <Chip label={copied ? t('hadith.copied') : t('hadith.copy')} selected={copied} onPress={() => void copy()} />
-          </View>
-
-          {h.sectionBlocks.length > 1 ? (
-            <Accordion title={t('hadith.contents')}>
-              <View>
-                {h.sectionBlocks.map((s, i) => (
-                  <ListRow key={i} label={s.heading || t('hadith.section', { n: i + 1 })} onPress={() => goToSection(i)} />
-                ))}
-                {h.referenceBlocks.length > 0 ? (
-                  <ListRow label={t('hadith.references')} onPress={() => goToSection(h.sectionBlocks.length)} />
-                ) : null}
-                {h.relatedTitles.length > 0 ? (
-                  <ListRow label={t('hadith.related')} onPress={() => scrollToY(relatedY.current)} last />
-                ) : null}
-              </View>
-            </Accordion>
-          ) : null}
-
-          {/* One group, sections divided by hairlines, not a card each. */}
-          <View onLayout={(e) => (groupY.current = e.nativeEvent.layout.y)}>
-            <Group>
-              {h.sectionBlocks.map((s, i) => (
-                <Accordion
-                  key={`${slug}-${i}`}
-                  grouped
-                  first={i === 0}
-                  urduTitle={s.heading || undefined}
-                  title={s.heading ? undefined : t('hadith.section', { n: i + 1 })}
-                  open={open[i] ?? false}
-                  onToggle={(v) => setOpenAt(i, v)}
-                  onLayout={(e) => (sectionY.current[i] = e.nativeEvent.layout.y)}>
-                  <RichText blocks={s.blocks} tokens={tokens} onFootnote={onFootnote} />
-                </Accordion>
-              ))}
-              {h.referenceBlocks.length > 0 ? (
-                <Accordion
-                  grouped
-                  first={h.sectionBlocks.length === 0}
-                  title={t('hadith.references')}
-                  open={open[h.sectionBlocks.length] ?? false}
-                  onToggle={(v) => setOpenAt(h.sectionBlocks.length, v)}
-                  onLayout={(e) => (sectionY.current[h.sectionBlocks.length] = e.nativeEvent.layout.y)}>
-                  <RichText blocks={h.referenceBlocks} size={16} />
-                </Accordion>
-              ) : null}
-            </Group>
-          </View>
-
-          <View style={styles.tools}>
-            <AppText variant="caption" color="textSecondary">
-              {t('hadith.textSize')}
-            </AppText>
-            <Chip label="−" onPress={() => scaleBy(-0.1)} />
-            <Chip label="+" onPress={() => scaleBy(0.1)} />
-          </View>
-
-          {h.narrators.length > 0 ? (
-            <>
-              <SectionTitle>{t('hadith.narrators')}</SectionTitle>
+        <View style={[styles.flex, { backgroundColor: colors.background }]}>
+          <ScrollView
+            ref={scrollRef}
+            stickyHeaderIndices={[1]}
+            onScroll={onScroll}
+            scrollEventThrottle={32}
+            onLayout={(e) => {
+              viewport.current = e.nativeEvent.layout.height;
+              scheduleRestore();
+            }}
+            onContentSizeChange={onContentSizeChange}>
+            <View style={styles.page}>
+              {/* The website's breadcrumb: part, section, chapter, PDF page. */}
               <View style={styles.badges}>
-                {h.narrators.map((n) => (
-                  <Chip
-                    key={n.slug}
-                    label={n.name}
-                    onPress={() => router.push({ pathname: '/narrators/[slug]', params: { slug: n.slug } })}
+                <Badge
+                  label={bookShortName(h.book) ?? h.book}
+                  onPress={() => router.push({ pathname: '/books/[book]', params: { book: h.book } })}
+                />
+                {h.type ? <Badge label={h.type} /> : null}
+                {h.chapter ? (
+                  <Badge
+                    label={chapterNames.data?.[h.chapter] ?? h.chapter}
+                    onPress={() => router.push({ pathname: '/chapters/[slug]', params: { slug: h.chapter! } })}
                   />
-                ))}
+                ) : null}
+                {pdfLabel ? <Badge label={pdfLabel} onPress={openPdf} /> : null}
               </View>
-            </>
-          ) : null}
+              <RichText blocks={h.titleBlocks} tokens={tokens} size={typeScale.headline - 2} />
+              {h.hukmBlocks.length > 0 || isLabelledRuling(h.ruling_category) ? (
+                <View style={[styles.verdict, { backgroundColor: `${colors[rulingColor(h.ruling_category)]}17` }]}>
+                  <View style={styles.verdictHead}>
+                    <View style={[styles.dot, { backgroundColor: colors[rulingColor(h.ruling_category)] }]} />
+                    <AppText color={rulingColor(h.ruling_category)} style={styles.flex} accessibilityRole="header">
+                      {isLabelledRuling(h.ruling_category) ? t(`ruling.${h.ruling_category}`) : t('hadith.hukm')}
+                    </AppText>
+                  </View>
+                  <RichText blocks={h.hukmBlocks} tokens={tokens} onFootnote={onFootnote} />
+                </View>
+              ) : null}
+            </View>
 
-          {h.relatedTitles.length > 0 ? (
-            <>
-              <View onLayout={(e) => (relatedY.current = e.nativeEvent.layout.y)}>
-                <SectionTitle>{t('hadith.related')}</SectionTitle>
+            <View style={{ backgroundColor: colors.background }}>
+              <View style={[styles.tabs, { borderBottomColor: colors.separator }]} accessibilityRole="tablist">
+                {parts.map((p) => {
+                  const on = p.value === tab;
+                  return (
+                    <Pressable
+                      key={p.value}
+                      onPress={() => show(p.value)}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: on }}
+                      style={[styles.tab, { borderBottomColor: on ? colors.primary : 'transparent' }]}>
+                      <AppText variant="caption" color={on ? 'primary' : 'textSecondary'} numberOfLines={1}>
+                        {p.label}
+                        {p.count && p.value !== 'references' ? ` ${formatNumber(lang, p.count)}` : ''}
+                      </AppText>
+                    </Pressable>
+                  );
+                })}
               </View>
-              {h.relatedTitles.map((r) => (
-                <HadithCard key={r.slug} item={r} chapterName={r.chapter ? chapterNames.data?.[r.chapter] : undefined} />
-              ))}
-            </>
-          ) : null}
+            </View>
 
-          {neighbours.data?.prev || neighbours.data?.next ? (
-            <View style={styles.neighbours}>
-              {/* In a right-to-left row the first item sits on the right: previous right, next left. */}
-              {[
-                { item: neighbours.data.prev, label: t('hadith.prev') },
-                { item: neighbours.data.next, label: t('hadith.next') },
-              ].map(({ item, label }) =>
-                item ? (
-                  <Card key={label} style={styles.neighbour} onPress={() => goTo(item)} accessibilityLabel={`${label}: ${item.title}`}>
-                    <AppText variant="caption" color="primary" weight="bold">
-                      {label}
-                    </AppText>
-                    <AppText variant="caption" color="textSecondary" numberOfLines={2}>
-                      {item.title}
-                    </AppText>
-                  </Card>
-                ) : (
-                  <View key={label} style={[styles.neighbour, { backgroundColor: colors.background }]} />
-                ),
+            <View style={styles.body} onLayout={(e) => (bodyY.current = e.nativeEvent.layout.y)}>
+              {tab === 'text' ? (
+                <>
+                  {(whole ? h.sectionBlocks : h.sectionBlocks.slice(0, 1)).map((s, i) => (
+                    <View key={`${slug}-${i}`} style={styles.section} onLayout={(e) => (sectionY.current[i] = e.nativeEvent.layout.y)}>
+                      {s.heading ? (
+                        <UrduText scaled size="title" color="primary" accessibilityRole="header">
+                          {s.heading}
+                        </UrduText>
+                      ) : null}
+                      <RichText blocks={s.blocks} tokens={tokens} onFootnote={onFootnote} />
+                    </View>
+                  ))}
+                  {whole ? (
+                    <>
+                      <View>
+                        {credits.map((c) => (
+                          <AppText key={c} variant="caption" color="textSecondary">
+                            {c}
+                          </AppText>
+                        ))}
+                      </View>
+                      <View style={styles.neighbours}>
+                        {/* In a right-to-left row the first item sits on the right: previous right, next left. */}
+                        {[
+                          { item: neighbours.data?.prev, label: t('hadith.prev') },
+                          { item: neighbours.data?.next, label: t('hadith.next') },
+                        ].map(({ item, label }) =>
+                          item ? (
+                            <Pressable
+                              key={label}
+                              onPress={() => goTo(item)}
+                              accessibilityRole="button"
+                              accessibilityLabel={`${label}: ${item.title}`}
+                              style={({ pressed }) => [styles.neighbour, { backgroundColor: pressed ? colors.surfaceSunken : colors.surface }]}>
+                              <AppText variant="caption" color="primary">
+                                {label}
+                              </AppText>
+                              <AppText variant="caption" color="textSecondary" numberOfLines={2}>
+                                {item.title}
+                              </AppText>
+                            </Pressable>
+                          ) : (
+                            <View key={label} style={styles.flex} />
+                          ),
+                        )}
+                      </View>
+                      <Button
+                        label={t('hadith.openWebsite')}
+                        kind="soft"
+                        icon={{ ios: 'safari', android: 'open_in_new', web: 'open_in_new' }}
+                        onPress={() => openExternal(hadithWebUrl(h.slug))}
+                      />
+                    </>
+                  ) : null}
+                </>
+              ) : tab === 'narrators' ? (
+                <View>
+                  {h.narrators.map((n, i) => (
+                    <ListRow
+                      key={`${n.slug}-${i}`}
+                      icon={{ ios: 'person', android: 'person', web: 'person' }}
+                      label={n.name}
+                      detail={n.arabic_name ?? undefined}
+                      last={i === h.narrators.length - 1}
+                      onPress={() => router.push({ pathname: '/narrators/[slug]', params: { slug: n.slug } })}
+                    />
+                  ))}
+                </View>
+              ) : tab === 'references' ? (
+                <RichText blocks={h.referenceBlocks} size={typeScale.body} />
+              ) : (
+                <View>
+                  {h.relatedTitles.map((r) => (
+                    <HadithCard key={r.slug} item={r} chapterName={r.chapter ? chapterNames.data?.[r.chapter] : undefined} />
+                  ))}
+                </View>
               )}
             </View>
-          ) : null}
+          </ScrollView>
 
-          <Button
-            label={t('hadith.openWebsite')}
-            kind="soft"
-            icon={{ ios: 'safari', android: 'open_in_new', web: 'open_in_new' }}
-            onPress={() => openExternal(hadithWebUrl(h.slug))}
+          <ReaderBar
+            progress={progress}
+            actions={[
+              {
+                key: 'contents',
+                icon: { ios: 'list.bullet', android: 'toc', web: 'toc' },
+                label: t('reader.contents'),
+                onPress: () => router.push({ pathname: '/contents', params: { slug } }),
+              },
+              {
+                key: 'text',
+                icon: { ios: 'textformat.size', android: 'format_size', web: 'format_size' },
+                label: t('reader.text'),
+                onPress: () => router.push('/text-options'),
+              },
+              {
+                key: 'save',
+                icon: bookmarked.data
+                  ? { ios: 'bookmark.fill', android: 'bookmark', web: 'bookmark' }
+                  : { ios: 'bookmark', android: 'bookmark_border', web: 'bookmark_border' },
+                label: bookmarked.data ? t('reader.saved') : t('reader.save'),
+                on: !!bookmarked.data,
+                onPress: () => void save(),
+              },
+              {
+                key: 'note',
+                icon: { ios: 'note.text', android: 'edit_note', web: 'edit_note' },
+                label: t('reader.note'),
+                on: hasNote,
+                onPress: () => router.push({ pathname: '/note', params: { slug } }),
+              },
+              { key: 'share', icon: { ios: 'square.and.arrow.up', android: 'share', web: 'share' }, label: t('reader.share'), onPress: share },
+            ]}
           />
-        </ScreenScroll>
+        </View>
       )}
     </>
   );
 }
 
+type BarAction = { key: string; icon: IconName; label: string; on?: boolean; onPress: () => void };
+
+/** The reader's tools under the thumb, with how far the reader has come along the top edge. */
+function ReaderBar({ actions, progress }: { actions: BarAction[]; progress: SharedValue<number> }) {
+  const { t } = useT();
+  const { colors } = useColors();
+  const insets = useSafeAreaInsets();
+  const line = useAnimatedStyle(() => ({ transform: [{ scaleX: progress.get() }] }));
+  return (
+    <View
+      accessibilityRole="toolbar"
+      accessibilityLabel={t('reader.tools')}
+      style={[styles.bar, { backgroundColor: colors.background, borderTopColor: colors.separator, paddingBottom: insets.bottom + space.xxs }]}>
+      <Animated.View style={[styles.progress, { backgroundColor: colors.primary }, line]} />
+      <View style={styles.barInner}>
+        {actions.map((a) => (
+          <Pressable
+            key={a.key}
+            onPress={a.onPress}
+            accessibilityRole="button"
+            accessibilityLabel={a.label}
+            accessibilityState={a.on === undefined ? undefined : { selected: a.on }}
+            style={({ pressed }) => [styles.action, pressed && styles.pressed]}>
+            <Icon name={a.icon} size={22} color={a.on ? 'footnote' : 'text'} />
+            <AppText variant="caption" color={a.on ? 'footnote' : 'text'} numberOfLines={1}>
+              {a.label}
+            </AppText>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  headerActions: { flexDirection: 'row', gap: space.sm },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  credits: { gap: space.xxs },
-  tools: { flexDirection: 'row', alignItems: 'center', gap: space.sm, justifyContent: 'center' },
+  flex: { flex: 1 },
+  pressed: { opacity: 0.6 },
+  headerActions: { flexDirection: 'row' },
+  page: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', padding: space.lg, gap: space.md },
+  body: { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center', padding: space.lg, gap: space.xl, paddingBottom: space.xxl },
+  section: { gap: space.sm },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  verdict: { borderRadius: radius.lg, paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.xs, ...smoothCorners },
+  verdictHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  dot: { width: 11, height: 11, borderRadius: radius.pill },
+  tabs: {
+    flexDirection: 'row',
+    width: '100%',
+    maxWidth: maxContentWidth,
+    alignSelf: 'center',
+    height: TABS_HEIGHT,
+    paddingHorizontal: space.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3 },
   neighbours: { flexDirection: 'row', gap: space.sm },
-  neighbour: { flex: 1, gap: space.xs },
+  neighbour: { flex: 1, gap: space.xs, borderRadius: radius.lg, padding: space.lg, ...smoothCorners },
+  bar: { borderTopWidth: StyleSheet.hairlineWidth },
+  barInner: { flexDirection: 'row', width: '100%', maxWidth: maxContentWidth, alignSelf: 'center' },
+  action: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 56, paddingTop: space.xs },
+  progress: { position: 'absolute', top: -2, start: 0, end: 0, height: 3, transformOrigin: 'right' },
 });
