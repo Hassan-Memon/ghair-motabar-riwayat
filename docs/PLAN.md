@@ -242,8 +242,9 @@ custom fonts need it). `npx expo run:android` locally if an Android SDK is insta
 
 ### 6.2 Screens
 
-Tabs: **تلاش** (search, also home) · **تمام احادیث** (list + chapters switch) · **کتب** ·
-**روات** · **مزید** (about, bookmarks, history, library, settings).
+Tabs (design v2, 27 Dec 2026): **ہوم** · **کتب** (books + topics switch) · **تلاش** (search, and every
+narration when nothing is typed) · **روات** · **ذخیرہ** (saved, folders, notes, history). The gear on
+ہوم opens settings, sources, library and about.
 
 - **Search**: big RTL input, recent queries, example chips (same as the site's), results as
   the site's card (title with highlights, book badge, chapter). Filters sheet: book, chapter.

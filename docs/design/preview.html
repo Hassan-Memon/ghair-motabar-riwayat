@@ -1,0 +1,2493 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tehqeeqat-e-Hadees — Redesign review board</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b3d47'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23e8cf9c'%3E%D8%AD%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./board.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20.2 20.2l-3.8-3.8"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 4.5h11a1 1 0 0 1 1 1V20l-6.5-3.8L5.5 20V5.5a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-bookmark-fill" viewBox="0 0 24 24"><path d="M6.5 4.5h11a1 1 0 0 1 1 1V20l-6.5-3.8L5.5 20V5.5a1 1 0 0 1 1-1z" fill="currentColor"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4M8.2 13.2l7.6 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.8A2.3 2.3 0 0 0 13.2 4.5H6.8A2.3 2.3 0 0 0 4.5 6.8v6.4a2.3 2.3 0 0 0 2.3 2.3h1.7"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V4h10v4M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2"/><rect x="7" y="14" width="10" height="6" rx="1"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 4 5.2 4 8.5s-1.4 6.1-4 8.5c-2.6-2.4-4-5.2-4-8.5s1.4-6.1 4-8.5z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7.5l7.5 5.5 7.5-5.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6M4 4.5v4.2h4.2"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M4.5 5.5A1.5 1.5 0 0 1 6 4h4.5A2.5 2.5 0 0 1 13 6.5V20a2 2 0 0 0-2-2H6a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M19.5 5.5A1.5 1.5 0 0 0 18 4h-2.5A2.5 2.5 0 0 0 13 6.5V20a2 2 0 0 1 2-2h3a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4.4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5"/><path d="M15.5 5.8a3 3 0 0 1 0 5.6M17 14.8c2 .5 3.2 2 3.5 4.2"/></symbol>
+  <symbol id="i-books" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2.5 2.5 0 0 1 2 1v14a2 2 0 0 0-2-1H5.5A1.5 1.5 0 0 1 4 16.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H14a2.5 2.5 0 0 0-2 1v14a2 2 0 0 1 2-1h4.5a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17.5" r="1"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.8l8.5 4.4-8.5 4.4-8.5-4.4z"/><path d="M4 12.3l8 4.2 8-4.2M4 16l8 4.2 8-4.2"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="M6.5 14.5L12 9l5.5 5.5"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M14.5 6.5L9 12l5.5 5.5"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9.5 6.5L15 12l-5.5 5.5"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.8 7.8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M8.5 20h7M12 16v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.5 9.5a12 12 0 0 1 17 0M6.5 13a7.7 7.7 0 0 1 11 0M9.5 16.4a3.5 3.5 0 0 1 5 0"/><circle cx="12" cy="19.5" r=".8" fill="currentColor"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"/></symbol>
+  <symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.8a4.4 4.4 0 0 1 0 8.7H7z"/><path d="M9 13.3l2.2 2.2 4-4.2"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-8 8M10 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19h11a1.5 1.5 0 0 0 1.5-1.5V14"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7 2.6v5.4c0 4.3-2.8 7.4-7 9-4.2-1.6-7-4.7-7-9V6.1z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9.5 7H6.8A2.8 2.8 0 0 0 4 9.8v3.4A2.8 2.8 0 0 0 6.8 16h1.7v-3.2H6.5V9.8h3zM19.5 7h-2.7A2.8 2.8 0 0 0 14 9.8v3.4a2.8 2.8 0 0 0 2.8 2.8h1.7v-3.2h-2V9.8h3z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.5 3.5h7l4.5 4.5v12.5h-11.5z"/><path d="M13.5 3.5V8H18M9 12.5h6M9 16h4"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6.5 3.5h7l4.5 4.5v12.5h-11.5z"/><path d="M13.5 3.5V8H18"/><path d="M8.5 15.5c1.8-.4 4.6-3.8 5-4.6.4-.9-.8-.2-.2 1.2.6 1.4 2.4 3.6 3.7 3.6"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 10.5v5.5M14 10.5v5.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4.2L15.8 4.8a1.8 1.8 0 0 1 2.6 0l.8.8a1.8 1.8 0 0 1 0 2.6L8.7 18.5z"/><path d="M14 6.6l3.4 3.4"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 11.5V5a1 1 0 0 1 1-1h6.5l8.5 8.5-7.5 7.5z"/><circle cx="8.5" cy="8.5" r="1.2"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.2l2.7 2.7 5.3-5.6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.2 6 12 6s9.2 6 9.2 6-3.4 6-9.2 6-9.2-6-9.2-6z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3.5" y="13" width="4" height="6.5" rx="1.6"/><rect x="16.5" y="13" width="4" height="6.5" rx="1.6"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 20.5s6-5.3 6-10a6 6 0 0 0-12 0c0 4.7 6 10 6 10z"/><circle cx="12" cy="10.3" r="2.2"/></symbol>
+</svg>
+
+<div class="board" dir="ltr">
+
+  <header class="board-head">
+    <div class="wrap">
+      <p class="bh-kicker">تَصْمِيْمُ وَاجِهَةِ التَّطْبِيْق</p>
+      <h1 class="bh-title">A calmer, deeper reading experience for Tehqeeqat-e-Hadees.</h1>
+      <p class="bh-sub">A screen-by-screen redesign proposal for the offline app. It carries the website's deep teal, gold Arabic accents and Nastaliq calm into a cleaner, faster mobile shell — semantic reliability colours, a real reading surface, and dark mode. <strong>Nothing here is implemented yet:</strong> review the frames, then approve screen by screen.</p>
+      <div class="bh-meta">
+        <span class="bh-pill"><span class="dot"></span> 21 phone frames · 390 × 844</span>
+        <span class="bh-pill"><span class="dot"></span> Real bundled content samples</span>
+        <span class="bh-pill"><span class="dot"></span> Light + dark</span>
+        <span class="bh-pill"><span class="dot"></span> 18 Dec 2026 · proposal v1</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="board-nav" aria-label="Board index">
+    <div class="wrap">
+      <a href="#foundations">Foundations</a>
+      <a href="#s-01">01 Home</a>
+      <a href="#s-02">02 Search</a>
+      <a href="#s-03">03 All</a>
+      <a href="#s-04">04 Chapters</a>
+      <a href="#s-05">05 Books</a>
+      <a href="#s-06">06 Narrators</a>
+      <a href="#s-07">07 Reader</a>
+      <a href="#s-08">08 Dark</a>
+      <a href="#s-09">09 More</a>
+      <a href="#s-10">10 Settings</a>
+      <a href="#s-11">11 About</a>
+      <a href="#s-12">12 Sources</a>
+      <a href="#s-13">13 Narrator</a>
+      <a href="#s-14">14 Book</a>
+      <a href="#s-15">15 Chapter</a>
+      <a href="#s-16">16 Source</a>
+      <a href="#s-17">17 Filters</a>
+      <a href="#s-18">18 Footnote</a>
+      <a href="#s-19">19 Saved</a>
+      <a href="#s-20">20 History</a>
+      <a href="#s-21">21 Library</a>
+      <span class="brand"><svg class="ic" style="width:16px;height:16px"><use href="#i-bookmark-fill"/></svg> Review board</span>
+    </div>
+  </nav>
+
+  <!-- FOUNDATIONS -->
+  <section class="section wrap" id="foundations">
+    <p class="sec-kicker">Foundations</p>
+    <h2 class="sec-title">The site's soul, rebuilt for touch.</h2>
+    <p class="sec-sub">Same deep-teal authority and gold Arabic punctuation as tehqeqatehades.com, but quieter: one accent per decision, semantic colour only where it carries meaning (the ruling), generous paper space for long Urdu reading. Every value below becomes a token in <code>apps/app/src/theme/tokens.ts</code>; no colour or size lives in a screen.</p>
+
+    <div class="found-grid">
+      <div class="panel">
+        <p class="panel-label">Colour · blend theme, light</p>
+        <div class="swatches">
+          <div class="sw"><i style="background:#0b3d47"></i><span><b>#0B3D47</b>Hero / brand deep teal</span></div>
+          <div class="sw"><i style="background:#14655b"></i><span><b>#14655B</b>Primary · actions</span></div>
+          <div class="sw"><i style="background:#a87a2c"></i><span><b>#A87A2C</b>Gold · Arabic kickers</span></div>
+          <div class="sw"><i style="background:#f3f2ec"></i><span><b>#F3F2EC</b>Warm paper background</span></div>
+          <div class="sw"><i style="background:#ffffff"></i><span><b>#FFFFFF</b>Surface cards &amp; sheets</span></div>
+          <div class="sw"><i style="background:#16272a"></i><span><b>#16272A</b>Ink · headings &amp; body</span></div>
+          <div class="sw"><i style="background:#4e5f63"></i><span><b>#4E5F63</b>Ink soft · excerpts</span></div>
+          <div class="sw"><i style="background:#e3efec"></i><span><b>#E3EFEC</b>Teal soft · active states</span></div>
+        </div>
+        <p class="panel-label" style="margin-top:18px">Ruling colours · one meaning, one colour, everywhere</p>
+        <div class="ruling-sw">
+          <div class="rsw" style="background:#f8e9e7;color:#8c2f2b"><b>Fabricated</b>#8C2F2B on #F8E9E7</div>
+          <div class="rsw" style="background:#fbf0dd;color:#935610"><b>Very weak</b>#935610 on #FBF0DD</div>
+          <div class="rsw" style="background:#e9f0f5;color:#41576b"><b>No chain</b>#41576B on #E9F0F5</div>
+          <div class="rsw" style="background:#f8f0df;color:#84601f"><b>Other</b>#84601F on #F8F0DF</div>
+          <div class="rsw" style="background:#efecf6;color:#5a4c7a"><b>Not established</b>#5A4C7A on #EFECF6</div>
+          <div class="rsw" style="background:#f6ece4;color:#7b4b2c"><b>Baseless</b>#7B4B2C on #F6ECE4</div>
+        </div>
+        <p class="n-data" style="margin-top:14px">Dark mode keeps the hue, lifts the light: paper <b>#0B1517</b>, surface <b>#122024</b>, primary <b>#7CC9BD</b>, gold <b>#D8B06A</b>; ruling colours move to light-on-dark pairs so every badge stays above 4.5:1.</p>
+      </div>
+
+      <div class="panel">
+        <p class="panel-label">Typography · three scripts, three jobs</p>
+        <div class="typecard">
+          <div class="ur">غیر معتبر روایات کا فنی جائزہ</div>
+          <small>Urdu · Jameel Noori Nastaleeq (user can switch to Mehr). Headings 1.55–1.75 line-height, reading text 1.9–2.05, UI labels 1.6. Never bold — size and ink carry hierarchy.</small>
+        </div>
+        <div class="typecard">
+          <div class="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+          <small>Arabic · Bashar for kickers, narrators' Arabic names, duas and quoted Arabic inside research. Gold or ink, never used for Urdu UI.</small>
+        </div>
+        <div class="swatches" style="grid-template-columns:repeat(2,1fr);margin-top:10px">
+          <div class="rsw" style="background:#f8f7f2;color:#16272a"><b>Kicker</b>Bashar 17–23px · gold<br><span style="color:#667578">One Arabic line above every page title</span></div>
+          <div class="rsw" style="background:#f8f7f2;color:#16272a"><b>Titles</b>Jameel 22–34px · ink<br><span style="color:#667578">Page title, hadith title, section head</span></div>
+          <div class="rsw" style="background:#f8f7f2;color:#16272a"><b>Reading</b>Jameel 15–17px / 2.0<br><span style="color:#667578">Long-form research and excerpt text</span></div>
+          <div class="rsw" style="background:#f8f7f2;color:#16272a"><b>Meta</b>Jameel 11.5–13px · soft<br><span style="color:#667578">Counts, source lines, captions, tabs</span></div>
+        </div>
+        <p class="n-data" style="margin-top:14px"><b>Spacing</b> 4 · 8 · 12 · 18 · 24 · 36 &nbsp;·&nbsp; <b>Radii</b> 12 / 16 / 18 / 24 / pill &nbsp;·&nbsp; <b>Elevation</b> 3 soft layered levels, no hard drop shadows except glass bars.</p>
+      </div>
+    </div>
+
+    <div class="principles">
+      <div class="princh"><div class="num">1</div><div><h5>Press, then release</h5><p>Every touch target answers in 150–200 ms: scale to 0.97, accent tint on press, ease-out cubic-bezier(.2,.8,.2,1) on release. Rows ripple a soft teal wash, never a grey flash.</p></div></div>
+      <div class="princh"><div class="num">2</div><div><h5>Motion with a job</h5><p>Only transform, opacity and clip-path animate. Staggered list enter (24 ms per step, max 6), chevron 180° rotate, sheet spring-in, search focus lift. <code>prefers-reduced-motion</code> drops all of it to instant opacity.</p></div></div>
+      <div class="princh"><div class="num">3</div><div><h5>Reading first</h5><p>Ruling callout, title and open research stay above the fold. Tab bars float and blur; reader swaps them for a quiet prev/next bar. Everything tappable is at least 44 × 44 dp.</p></div></div>
+    </div>
+  </section>
+
+  <!-- SCREENS-HEADING -->
+  <section class="section wrap" id="screens" style="padding-bottom:0">
+    <p class="sec-kicker">Screens · primary flows</p>
+    <h2 class="sec-title">01 – 13 · The path a reader actually walks.</h2>
+    <p class="sec-sub">Home → search → read → save → return. Content in the frames is pulled from the bundled 961-narration database and About assets: titles, hukm text, deaths, counts and typos are the stored originals, not retyped copy. Notes under each frame explain what changed and every state it needs.</p>
+  </section>
+
+  <div class="wrap">
+<section class="screen-block" id="s-01">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-01-home" data-shot="01-home">
+      <div class="screen">
+        <div class="scroll">
+          <header class="hero">
+            <div class="hero-top">
+              <div class="brand">
+                <div class="seal">ح</div>
+                <div><div class="bn">تحقیقاتِ حدیث</div><div class="bs">TEHQEEQAT-E-HADEES</div></div>
+              </div>
+              <div class="hero-acts">
+                <button class="icon-btn glass" aria-label="محفوظات"><svg class="ic"><use href="#i-bookmark"/></svg></button>
+                <button class="icon-btn glass" aria-label="تاریخچہ"><svg class="ic"><use href="#i-history"/></svg></button>
+              </div>
+            </div>
+            <p class="hero-kicker">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+            <h1 class="hero-title">غیر معتبر روایات کا فنی جائزہ</h1>
+            <p class="hero-sub">قرآن و سنت کی روشنی میں مکمل تحقیق — آف لائن، ہر وقت۔</p>
+            <div class="search hero-search">
+              <svg class="ic"><use href="#i-search"/></svg>
+              <span class="q">روایت، کتاب یا راوی تلاش کریں…</span>
+              <span class="kbd">آف لائن</span>
+              <span class="go"><svg class="ic"><use href="#i-arrow-left"/></svg></span>
+            </div>
+            <div class="hero-chips">
+              <span class="lbl">مثلاً</span>
+              <span class="chip glass">نماز</span>
+              <span class="chip glass">مسواک</span>
+              <span class="chip glass">جنت</span>
+              <span class="chip glass">حیاتِ نبوی</span>
+            </div>
+          </header>
+
+          <div class="pad">
+            <div class="stats">
+              <div class="stat"><b>۹۶۱</b><span>روایات</span></div>
+              <div class="stat"><b>۱۴</b><span>حصے</span></div>
+              <div class="stat"><b>۳۴۰</b><span>روات</span></div>
+            </div>
+
+            <div class="sec-head">
+              <div><span class="ar-k">الأبواب</span><h3>ابواب سے تلاش کریں</h3></div>
+              <span class="link">تمام ابواب <svg class="ic"><use href="#i-chevron-left"/></svg></span>
+            </div>
+            <div class="quick-grid">
+              <div class="card quick">
+                <div class="ico"><svg class="ic"><use href="#i-layers"/></svg></div>
+                <div><div class="t">ابواب</div><div class="s">۶۹ موضوعات</div></div>
+              </div>
+              <div class="card quick">
+                <div class="ico gold"><svg class="ic"><use href="#i-library"/></svg></div>
+                <div><div class="t">کتب خانہ</div><div class="s">۱۶ پی ڈی ایف</div></div>
+              </div>
+            </div>
+
+            <div class="sec-head">
+              <div><span class="ar-k">من الأحاديث</span><h3>منتخب روایات</h3></div>
+              <span class="link">تمام روایات <svg class="ic"><use href="#i-chevron-left"/></svg></span>
+            </div>
+
+            <article class="card hcard no-chain">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ دوم)</span>
+                <span class="rb no-chain">سندا نہیں ملتی یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">پانچ نمازوں پر پانچ انعام</p>
+              <p class="hx clip2">تلاش بسیار کے باوجود یہ روایت سنداً تاحال ہمیں کہیں نہیں مل سکی، اور جب تک اس کی کوئی معتبر سند نہ ملے اسے آپ ﷺ کے انتساب سے بیان کرنا موقوف ہے۔</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> فضائلِ نماز</span>
+                <span class="pg">ص ۴۲۷</span>
+              </div>
+            </article>
+
+            <article class="card hcard very-weak">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ سوم)</span>
+                <span class="rb very-weak">شدید ضعیف یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">ستائیس رجب کے روزے و نماز پر سو سال کے روزوں و نماز کا ثواب</p>
+              <p class="hx clip2">حکم: یہ حدیث منکر ہے، آپ ﷺ کے انتساب سے بیان نہیں کر سکتے۔</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> مہینوں اور راتوں کے فضائل</span>
+                <span class="pg">ص ۱۸۷</span>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="fade-bot"></div>
+        <nav class="tabbar" aria-label="مرکزی نیویگیشن">
+          <span class="tab on"><svg class="ic"><use href="#i-search"/></svg>تلاش</span>
+          <span class="tab"><svg class="ic"><use href="#i-list"/></svg>احادیث</span>
+          <span class="tab"><svg class="ic"><use href="#i-books"/></svg>کتب</span>
+          <span class="tab"><svg class="ic"><use href="#i-users"/></svg>روات</span>
+          <span class="tab"><svg class="ic"><use href="#i-more"/></svg>مزید</span>
+        </nav>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">01</span><span class="n-route">(tabs)/index.tsx</span></div>
+    <h3>Home — the hero finally feels like the site.</h3>
+    <p class="n-lede">A rounded deep-teal hero with the website's eight-point star lattice, a gold Basmala kicker in Bashar, the research title in large Jameel, and a floating white pill search. Stat cards overlap the hero edge so the page opens with authority and data at once.</p>
+    <div class="n-tags"><span class="n-tag">Deep-teal hero</span><span class="n-tag gold">Bashar kicker</span><span class="n-tag">Overlapping stats</span><span class="n-tag line">Floating glass tab bar</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; hierarchy</h5><ul>
+        <li><b>Hero:</b> brand seal + glass shortcuts, Basmala, title 34px, one-line promise, search with inline «آف لائن» badge, example chips.</li>
+        <li><b>Stats strip:</b> ۹۶۱ narrations · ۱۴ parts · ۳۴۰ narrators; overlaps the hero by 30px.</li>
+        <li><b>Two quick tiles:</b> «ابواب» (69 topics) and «کتب خانہ» (16 PDFs), leading with the two things a returning reader wants.</li>
+        <li><b>Selected narrations:</b> the standard narration card, two visible above the tab bar.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Search pill focuses with a 2px gold outer ring + 2px lift, 180 ms ease-out; tapping opens Search with keyboard up.</li>
+        <li>Hero title and search enter with a 30 ms stagger (fade + 10px rise); skipped under reduced motion.</li>
+        <li>Chips and tiles press to 0.97 with teal-tinted overlay.</li>
+        <li>Active tab is a soft-teal pill with a 200 ms shared-element tint; no icon bounce.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> real counts from <code>hadith.db</code> (961 / 14 / 17 books / 340 narrators / 69 chapters / 527 sources / 16 files). Cards use real narrations «پانچ نمازوں پر پانچ انعام» (no chain, p. 427) and «ستائیس رجب…» (very weak, p. 187).</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-02">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-02-search" data-shot="02-search">
+      <div class="screen">
+        <div class="paper-head">
+          <div class="ph-top">
+            <div>
+              <div class="ph-kicker">رب زدني علما</div>
+              <h1>روایات کی تلاش</h1>
+            </div>
+            <button class="icon-btn plain" aria-label="حالیہ تلاش"><svg class="ic"><use href="#i-history"/></svg></button>
+          </div>
+        </div>
+
+        <div class="scroll">
+          <div class="pad">
+            <div class="search-row" style="margin-top:4px">
+              <div class="search">
+                <svg class="ic"><use href="#i-search"/></svg>
+                <span class="q filled">نماز</span>
+                <span class="clr"><svg class="ic" style="width:18px;height:18px"><use href="#i-close"/></svg></span>
+                <span class="go"><svg class="ic"><use href="#i-arrow-left"/></svg></span>
+              </div>
+              <button class="filter-btn" aria-label="فلٹر"><svg class="ic"><use href="#i-filter"/></svg><span class="dot"></span></button>
+            </div>
+
+            <div class="chips" style="margin-top:11px">
+              <span class="chip active">تمام احکام <span class="cnt">۹۶۱</span></span>
+              <span class="chip">من گھڑت یا جو من گھڑت کے معنی میں ہو <span class="cnt">۲۷۷</span></span>
+              <span class="chip">شدید ضعیف یا جو اس کے معنی میں ہو <span class="cnt">۱۴۱</span></span>
+              <span class="chip">سندا نہیں ملتی یا جو اس کے معنی میں ہو <span class="cnt">۴۳۲</span></span>
+              <span class="chip">دیگر <span class="cnt">۱۰۶</span></span>
+            </div>
+
+            <div class="meta-row">
+              <span class="cnt">«نماز» کے لیے <b>۷۶</b> نتائج</span>
+              <span class="sortbtn">مطابقت <svg class="ic"><use href="#i-chevron-down"/></svg></span>
+            </div>
+
+            <article class="card hcard fabricated">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> من گھڑت روایات پر تعاقب</span>
+                <span class="rb fabricated">من گھڑت یا جو من گھڑت کے معنی میں ہو</span>
+              </div>
+              <p class="ht">جمعہ کے دن زہرہ کے نام کی نماز، سراسر تہمت ہے۔</p>
+              <p class="hx clip2">زہرہ کی تاریخ بتانا اہل اسلام کے ذمہ ضروری نہیں اور نہ کوئی اس کے نام کی نماز پڑھتا ہے، سراسر تہمت ہے</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> جمعہ و عیدین</span>
+                <span class="pg">صفحہ درج نہیں</span>
+              </div>
+            </article>
+
+            <article class="card hcard no-chain">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ دوم)</span>
+                <span class="rb no-chain">سندا نہیں ملتی یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">پانچ نمازوں پر پانچ انعام</p>
+              <p class="hx clip2">تلاش بسیار کے باوجود یہ روایت سنداً تاحال ہمیں کہیں نہیں مل سکی، اور جب تک اس کی کوئی معتبر سند نہ ملے اسے آپ ﷺ کے انتساب سے بیان کرنا موقوف ہے۔</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> فضائلِ نماز</span>
+                <span class="pg">ص ۴۲۷</span>
+              </div>
+            </article>
+
+            <article class="card hcard very-weak">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ سوم)</span>
+                <span class="rb very-weak">شدید ضعیف یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">ستائیس رجب کے روزے و نماز پر سو سال کے روزوں و نماز کا ثواب</p>
+              <p class="hx clip2">حکم: یہ حدیث منکر ہے، آپ ﷺ کے انتساب سے بیان نہیں کر سکتے۔</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> مہینوں اور راتوں کے فضائل</span>
+                <span class="pg">ص ۱۸۷</span>
+              </div>
+            </article>
+
+            <article class="card hcard very-weak">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ نہم)</span>
+                <span class="rb very-weak">شدید ضعیف یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">روایت: جنت میں نمازوں کے اوقات میں تحائف کا ملنا۔</p>
+              <p class="hx clip2">حکم: شدید ضعیف ہے، بیان نہیں کرسکتے۔</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> جنت و دیدارِ الٰہی</span>
+                <span class="pg">صفحہ درج نہیں</span>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div class="fade-bot"></div>
+        <nav class="tabbar" aria-label="مرکزی نیویگیشن">
+          <span class="tab on"><svg class="ic"><use href="#i-search"/></svg>تلاش</span>
+          <span class="tab"><svg class="ic"><use href="#i-list"/></svg>احادیث</span>
+          <span class="tab"><svg class="ic"><use href="#i-books"/></svg>کتب</span>
+          <span class="tab"><svg class="ic"><use href="#i-users"/></svg>روات</span>
+          <span class="tab"><svg class="ic"><use href="#i-more"/></svg>مزید</span>
+        </nav>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">02</span><span class="n-route">search results · home tab state</span></div>
+    <h3>Search — results you can scan by reliability.</h3>
+    <p class="n-lede">The search field stays pinned at the top while results scroll beneath it. A single horizontal chip rail filters by ruling, each chip using the same semantic colour as the badges below, so a reader can jump straight to the manufactured or no-chain rulings without opening a separate screen.</p>
+    <div class="n-tags"><span class="n-tag">Sticky search</span><span class="n-tag gold">Filter sheet trigger</span><span class="n-tag">Ruling chip rail</span><span class="n-tag line">Recent searches</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; states</h5><ul>
+        <li><b>Default:</b> recent-search chips + example prompts inside the same rail; field is autofocused when arriving from Home.</li>
+        <li><b>Typing:</b> FTS results debounce 120 ms; while pending a 2px gold caret + subtle shimmer line, never a full-page spinner.</li>
+        <li><b>Filtered:</b> active chips turn solid teal; the filter button gets a gold dot and the meta line names the count.</li>
+        <li><b>Empty:</b> calm illustration + «{query} کے لیے کچھ نہیں ملا» and suggestion chips «نماز»، «روزہ»، «جنت».</li>
+        <li><b>No exact match:</b> the existing «قریبی نتائج» heading sits above fuzzy matches.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Cards stagger in at 24 ms; when the query changes, old cards fade 100 ms, new ones rise 6px over 180 ms.</li>
+        <li>Tap filter button → <code>search-filters</code> opens as a bottom sheet (frame 17), 280 ms spring; scrim fades 0→1.</li>
+        <li>Card press: 0.985 scale + gold bookmark affordance appears; releasing opens the reader with shared title transition.</li>
+        <li>Horizontal chip rail has no scrollbar; edge fade hints at more chips.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> query «نماز» (76 title matches in the bundled DB). Chips carry real ruling totals ۲۷۷ / ۱۴۱ / ۴۳۲ / ۱۰۶ (+ ۳ not established, ۲ baseless). All four cards are real records; «صفحہ درج نہیں» replaces a missing PDF page.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-03">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-03-all" data-shot="03-all">
+      <div class="screen">
+        <div class="paper-head">
+          <div class="ph-top">
+            <div>
+              <div class="ph-kicker">الأحاديث</div>
+              <h1>تمام احادیث</h1>
+              <p class="ph-sub">۹۶۱ روایات <span class="sep">·</span> ۱۷ کتب <span class="sep">·</span> ۱۴ جلدیں</p>
+            </div>
+            <button class="icon-btn" aria-label="تلاش"><svg class="ic"><use href="#i-search"/></svg></button>
+          </div>
+        </div>
+
+        <div class="scroll">
+          <div class="pad">
+            <div class="seg" style="margin-top:5px">
+              <button class="on"><svg class="ic"><use href="#i-list"/></svg> فہرست</button>
+              <button><svg class="ic"><use href="#i-layers"/></svg> ابواب <span class="cnt">۶۹</span></button>
+            </div>
+
+            <div class="chips" style="margin-top:10px">
+              <span class="chip soft">تمام کتب <svg class="ic" style="width:14px;height:14px"><use href="#i-chevron-down"/></svg></span>
+              <span class="chip">تمام ابواب <svg class="ic" style="width:14px;height:14px"><use href="#i-chevron-down"/></svg></span>
+              <span class="chip">تمام احکام <svg class="ic" style="width:14px;height:14px"><use href="#i-chevron-down"/></svg></span>
+            </div>
+
+            <div class="ghead">
+              <span class="gt">غیر معتبر روایات کا فنی جائزہ (حصہ اول)</span>
+              <span class="gc">۲۷ روایات</span>
+            </div>
+
+            <article class="card hcard sm fabricated">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-layers"/></svg> فضائلِ قرآن</span>
+                <span class="rb fabricated">من گھڑت یا جو من گھڑت کے معنی میں ہو</span>
+              </div>
+              <p class="ht">آپ نے قرآن کریم کے اختتام پر یہ دُعا ضرور مشاہدہ کی ہوگی، جسے دعاءِ ختم قرآن یا دعاءِ ماثورہ کے عنوان سے لکھا جاتا ہے:</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل ثانی</span>
+                <span class="pg">حصہ اول</span>
+              </div>
+            </article>
+
+            <article class="card hcard sm other">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-layers"/></svg> مقدمات و تعارف</span>
+                <span class="rb other">دیگر</span>
+              </div>
+              <p class="ht">شرائطِ ثلاثہ کا تاریخی وعملی پس منظر</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل ثانی</span>
+                <span class="pg">حصہ اول</span>
+              </div>
+            </article>
+
+            <article class="card hcard sm other">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-layers"/></svg> میاں بیوی کے حقوق</span>
+                <span class="rb other">دیگر</span>
+              </div>
+              <p class="ht">عورتوں کےلئے حالتِ حمل، وضعِ حمل، رضاعت وغیرہ پر مشتمل روایت</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل ثانی</span>
+                <span class="pg">حصہ اول</span>
+              </div>
+            </article>
+
+            <article class="card hcard sm fabricated">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-layers"/></svg> مرض و وفات و وصال نبوی</span>
+                <span class="rb fabricated">من گھڑت یا جو من گھڑت کے معنی میں ہو</span>
+              </div>
+              <p class="ht">روایت: آپ ﷺ کا وِصال سے قبل اپنی ذات پر قصاص اور بدلہ دِلوانا۔</p>
+              <p class="hx">حکم: عکاشہ نامی شخص کی جانب منسوب یہ تفصیلی قصہ من گھڑت ہے، البتہ سَواد بن غَزِیّۃ رضی اللہ کے قصاص کا واقعہ ثابت ہے، ذیل میں ملاحظہ فرمائیں۔</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل اول</span>
+                <span class="pg">حصہ اول</span>
+              </div>
+            </article>
+
+            <div class="ghead">
+              <span class="gt">غیر معتبر روایات کا فنی جائزہ (حصہ دوم)</span>
+              <span class="gc">۹۵ روایات</span>
+            </div>
+            <article class="card hcard sm no-chain">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-layers"/></svg> فضائلِ نماز <span style="color:var(--line-2)">·</span> فصل ثانی</span>
+                <span class="rb no-chain">سندا نہیں ملتی یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">پانچ نمازوں پر پانچ انعام</p>
+            </article>
+          </div>
+        </div>
+        <div class="fade-bot"></div>
+        <nav class="tabbar" aria-label="مرکزی نیویگیشن">
+          <span class="tab"><svg class="ic"><use href="#i-search"/></svg>تلاش</span>
+          <span class="tab on"><svg class="ic"><use href="#i-list"/></svg>احادیث</span>
+          <span class="tab"><svg class="ic"><use href="#i-books"/></svg>کتب</span>
+          <span class="tab"><svg class="ic"><use href="#i-users"/></svg>روات</span>
+          <span class="tab"><svg class="ic"><use href="#i-more"/></svg>مزید</span>
+        </nav>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">03</span><span class="n-route">(tabs)/all.tsx</span></div>
+    <h3>All narrations — a calm, grouped library.</h3>
+    <p class="n-lede">The old flat list becomes a grouped shelf: segmented control switches between the narration list and the chapter index, quick filter chips name the active scope, and each part of the series opens with a teal group heading. Cards are lighter than search results so more fit on screen, but the ruling colour stays.</p>
+    <div class="n-tags"><span class="n-tag">Grouped by part</span><span class="n-tag line">Sticky group heading</span><span class="n-tag">Segmented list / chapters</span><span class="n-tag gold">Compact cards</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; behaviour</h5><ul>
+        <li><b>Group headings</b> stick under the header while their group scrolls, with a soft paper blur (no hard border).</li>
+        <li><b>List / Chapters</b> segments share the same header; switching swaps content with a 160 ms cross-fade, preserving scroll position per segment.</li>
+        <li><b>Filter chips</b> open <code>search-filters</code> prefilled for book, chapter or ruling.</li>
+        <li><b>Virtualised</b> <code>SectionList</code>, <code>getItemLayout</code> for fixed compact rows; initial window 12 items.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Segment thumb slides 180 ms ease-out; the text weight stays regular (no reflow).</li>
+        <li>Group collapse/expand rotates chevron 180° and fades content 140 ms.</li>
+        <li>Scrolling down past 24px compresses the header title from 27px → 19px and fades the Arabic kicker; scrolling up restores it.</li>
+        <li>Empty group state is never shown; filters that yield zero results show the empty illustration and «فلٹر ہٹائیں».</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> first four records of «حصہ اول» (27 narrations) and the first record of «حصہ دوم» (95), straight from the bundled DB; chapter slugs resolved to display names. Note the stored spacing in «عورتوں کےلئے» is preserved — content is never edited.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-04">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-04-chapters" data-shot="04-chapters">
+      <div class="screen">
+        <div class="paper-head">
+          <div class="ph-top">
+            <div>
+              <div class="ph-kicker">الأبواب</div>
+              <h1>ابواب</h1>
+              <p class="ph-sub">۶۹ ابواب <span class="sep">·</span> ۱۵ موضوعات <span class="sep">·</span> ہر باب کی روایات الگ</p>
+            </div>
+            <button class="icon-btn" aria-label="تلاش"><svg class="ic"><use href="#i-search"/></svg></button>
+          </div>
+        </div>
+
+        <div class="scroll">
+          <div class="pad">
+            <div class="seg" style="margin-top:5px">
+              <button><svg class="ic"><use href="#i-list"/></svg> فہرست</button>
+              <button class="on"><svg class="ic"><use href="#i-layers"/></svg> ابواب <span class="cnt">۶۹</span></button>
+            </div>
+
+            <div class="card grp">
+              <div class="grp-head">
+                <div class="gi"><svg class="ic"><use href="#i-shield"/></svg></div>
+                <div><div class="gt">عقائد</div><div class="gm">۸ ابواب</div></div>
+                <span class="gcount">۱۰۱ روایات</span>
+              </div>
+              <div class="lrow">
+                <div class="grow"><div class="t">تصوف، اولیاء و مشائخ</div></div>
+                <div class="end"><span class="num-pill">۲۴</span><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+              </div>
+              <div class="lrow">
+                <div class="grow"><div class="t">ذات و صفاتِ باری تعالیٰ</div></div>
+                <div class="end"><span class="num-pill">۱۶</span><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+              </div>
+              <div class="lrow">
+                <div class="grow"><div class="t">توہمات و نحوست</div></div>
+                <div class="end"><span class="num-pill">۱۳</span><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+              </div>
+              <div class="lrow">
+                <div class="grow"><div class="t">فرشتے و عالمِ غیب</div></div>
+                <div class="end"><span class="num-pill">۱۲</span><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+              </div>
+              <div class="lrow">
+                <div class="grow"><div class="t">ایمان و کلمۂ طیبہ</div></div>
+                <div class="end"><span class="num-pill">۱۰</span><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+              </div>
+            </div>
+
+            <div class="card grp">
+              <div class="grp-head">
+                <div class="gi"><svg class="ic"><use href="#i-bookmark"/></svg></div>
+                <div><div class="gt">سیرت</div><div class="gm">۹ ابواب</div></div>
+                <span class="gcount">۱۲۷ روایات</span>
+              </div>
+              <div class="lrow">
+                <div class="grow"><div class="t">مقامِ مصطفیٰ ﷺ و نورِ محمدی</div></div>
+                <div class="end"><span class="num-pill">۲۸</span><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+              </div>
+              <div class="lrow">
+                <div class="grow"><div class="t">شمائل و عاداتِ نبوی ﷺ</div></div>
+                <div class="end"><span class="num-pill">۲۱</span><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+              </div>
+              <div class="lrow">
+                <div class="grow"><div class="t">معجزاتِ نبوی ﷺ</div></div>
+                <div class="end"><span class="num-pill">۲۰</span><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+              </div>
+              <div class="lrow">
+                <div class="grow"><div class="t">درود شریف</div></div>
+                <div class="end"><span class="num-pill">۱۹</span><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fade-bot"></div>
+        <nav class="tabbar" aria-label="مرکزی نیویگیشن">
+          <span class="tab"><svg class="ic"><use href="#i-search"/></svg>تلاش</span>
+          <span class="tab on"><svg class="ic"><use href="#i-list"/></svg>احادیث</span>
+          <span class="tab"><svg class="ic"><use href="#i-books"/></svg>کتب</span>
+          <span class="tab"><svg class="ic"><use href="#i-users"/></svg>روات</span>
+          <span class="tab"><svg class="ic"><use href="#i-more"/></svg>مزید</span>
+        </nav>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">04</span><span class="n-route">(tabs)/all?view=chapters</span></div>
+    <h3>Chapters — 69 topics, grouped like a table of contents.</h3>
+    <p class="n-lede">Chapters stop being a second list and become an index: each parent topic (عقائد، سیرت، طہارت و نماز…) is a card with its own icon, chapter count and narration count. Rows show a single chapter with its count pill and chevron; the whole card header can collapse the group.</p>
+    <div class="n-tags"><span class="n-tag">15 topic cards</span><span class="n-tag line">Collapsible groups</span><span class="n-tag gold">Count pills</span><span class="n-tag">Direct deep-link</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; hierarchy</h5><ul>
+        <li>One group card = parent name, «۸ ابواب», total narration pill; rows are 48dp tall with 1px dashed dividers.</li>
+        <li>Group icons map to topic type (shield = عقائد, bookmark = سیرت, droplet = طہارت, heart = معاشرت, moon = آخرت).</li>
+        <li>Cards keep a 9px gap so groups read as separate objects without heavy borders.</li>
+        <li>Tapping a row pushes <code>chapters/[slug]</code> (frame 15) with the shared collection hero.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Only the first two groups render expanded; others open on tap with 180 ms height + fade.</li>
+        <li>Chevron on each row nudges 3px toward reading direction on press.</li>
+        <li>Returning from a chapter restores scroll and highlights the last visited row with a 1.2s fading gold wash.</li>
+        <li>Search icon in the header opens Search with scope «ابواب» preselected.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> 69 chapters across 15 parent topics (including «متفرقات» with 20 narrations); real counts from the DB. Groups shown: عقائد (8 chapters, 101 narrations) and سیرت (9 chapters, 127 narrations).</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-05">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-05-books" data-shot="05-books">
+      <div class="screen">
+        <div class="paper-head">
+          <div class="ph-top">
+            <div>
+              <div class="ph-kicker">الكتب</div>
+              <h1>کتب</h1>
+              <p class="ph-sub">۱۴ جلدیں <span class="sep">·</span> ۳ دیگر کتب <span class="sep">·</span> ۹۶۱ روایات</p>
+            </div>
+            <button class="icon-btn" aria-label="کتب خانہ"><svg class="ic"><use href="#i-library"/></svg></button>
+          </div>
+        </div>
+
+        <div class="scroll">
+          <div class="pad">
+            <div class="seg" style="margin-top:5px">
+              <button class="on"><svg class="ic"><use href="#i-layers"/></svg> جلدیں <span class="cnt">۱۴</span></button>
+              <button><svg class="ic"><use href="#i-books"/></svg> دیگر کتب <span class="cnt">۳</span></button>
+            </div>
+
+            <div class="ghead">
+              <span class="gt">غیر معتبر روایات کا فنی جائزہ</span>
+              <span class="gc">سیریز <span style="color:var(--gold)">·</span> ۱۴ جلدیں</span>
+            </div>
+
+            <article class="card bookcard">
+              <div class="cover-tile"><b>۱</b><span>جلد</span></div>
+              <div class="grow">
+                <div class="bt clip1">غیر معتبر روایات کا فنی جائزہ (حصہ اول)</div>
+                <div class="bs">۲۷ روایات <span class="dot"></span> مارچ ۲۰۲۰ <span class="dot"></span> پی ڈی ایف</div>
+              </div>
+              <span class="chev"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+            </article>
+
+            <article class="card bookcard">
+              <div class="cover-tile"><b>۲</b><span>جلد</span></div>
+              <div class="grow">
+                <div class="bt clip1">غیر معتبر روایات کا فنی جائزہ (حصہ دوم)</div>
+                <div class="bs">۹۵ روایات <span class="dot"></span> پی ڈی ایف</div>
+              </div>
+              <span class="chev"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+            </article>
+
+            <article class="card bookcard">
+              <div class="cover-tile"><b>۳</b><span>جلد</span></div>
+              <div class="grow">
+                <div class="bt clip1">غیر معتبر روایات کا فنی جائزہ (حصہ سوم)</div>
+                <div class="bs">۶۶ روایات <span class="dot"></span> پی ڈی ایف</div>
+              </div>
+              <span class="chev"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+            </article>
+
+            <article class="card bookcard">
+              <div class="cover-tile"><b>۴</b><span>جلد</span></div>
+              <div class="grow">
+                <div class="bt clip1">غیر معتبر روایات کا فنی جائزہ (حصہ چہارم)</div>
+                <div class="bs">۷۰ روایات <span class="dot"></span> پی ڈی ایف</div>
+              </div>
+              <span class="chev"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+            </article>
+
+            <article class="card bookcard">
+              <div class="cover-tile"><b>۵</b><span>جلد</span></div>
+              <div class="grow">
+                <div class="bt clip1">غیر معتبر روایات کا فنی جائزہ (حصہ پنجم)</div>
+                <div class="bs">۵۵ روایات <span class="dot"></span> پی ڈی ایف</div>
+              </div>
+              <span class="chev"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+            </article>
+
+            <article class="card bookcard">
+              <div class="cover-tile"><b>۶</b><span>جلد</span></div>
+              <div class="grow">
+                <div class="bt clip1">غیر معتبر روایات کا فنی جائزہ (حصہ ششم)</div>
+                <div class="bs">۴۰ روایات <span class="dot"></span> پی ڈی ایف</div>
+              </div>
+              <span class="chev"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+            </article>
+          </div>
+        </div>
+        <div class="fade-bot"></div>
+        <nav class="tabbar" aria-label="مرکزی نیویگیشن">
+          <span class="tab"><svg class="ic"><use href="#i-search"/></svg>تلاش</span>
+          <span class="tab"><svg class="ic"><use href="#i-list"/></svg>احادیث</span>
+          <span class="tab on"><svg class="ic"><use href="#i-books"/></svg>کتب</span>
+          <span class="tab"><svg class="ic"><use href="#i-users"/></svg>روات</span>
+          <span class="tab"><svg class="ic"><use href="#i-more"/></svg>مزید</span>
+        </nav>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">05</span><span class="n-route">(tabs)/books.tsx</span></div>
+    <h3>Books — fourteen volumes that look like a set.</h3>
+    <p class="n-lede">Each part gets a small deep-teal cover tile with its volume number in Arabic-Indic digits; the series reads as one collection instead of fourteen identical rows. The segmented control cleanly separates the 14-part series from the three other books on the website.</p>
+    <div class="n-tags"><span class="n-tag">Volume cover tiles</span><span class="n-tag line">Series / other books</span><span class="n-tag gold">Real counts + dates</span><span class="n-tag">PDF affordance</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; content rules</h5><ul>
+        <li>Series segment lists parts 1–14; «دیگر کتب» lists the three تعاقبات books with gold cover tiles (they are a different kind of work).</li>
+        <li>Meta line uses only real fields: narration count, publication month where known, and «پی ڈی ایف» because each book has a PDF URL.</li>
+        <li>Stored names keep their own spelling: «(حصہ اول)»، «(گیارہواں حصہ)»، «(بارہواں حصہ)» — no renaming.</li>
+        <li>Long-press (mobile) / hover (desktop) surfaces a quick «پی ڈی ایف کھولیں» action without entering the book.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Volume tile is decorative; on row press the whole card scales 0.985 and the cover tilts 2° briefly, easing back with a spring on release.</li>
+        <li>Switching to «دیگر کتب» slides the list 12px in reading direction with a 160 ms fade.</li>
+        <li>Cards enter staggered 20 ms, capped at 8; no stagger for users preferring reduced motion.</li>
+        <li>Library shortcut in header pushes <code>/library</code> (frame 21).</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> all 17 books, counts 27 / 95 / 66 / 70 / 55 / 40 / 48 / 51 / 48 / 41 / 41 / 40 / 40 / 51 and 102 / 72 / 74 for the تعاقبات; part 1 published 2020-03-01. Only the first date is shown because the DB has no dates for the rest.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-06">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-06-narrators" data-shot="06-narrators">
+      <div class="screen">
+        <div class="paper-head">
+          <div class="ph-top">
+            <div>
+              <div class="ph-kicker">الرواة</div>
+              <h1>روات</h1>
+              <p class="ph-sub">۳۴۰ راوی <span class="sep">·</span> نام، عربی نام اور سنِ وفات کے ساتھ</p>
+            </div>
+            <button class="icon-btn" aria-label="ترتیب"><svg class="ic"><use href="#i-sort"/></svg></button>
+          </div>
+        </div>
+
+        <div class="scroll">
+          <div class="pad">
+            <div class="search" style="margin-top:5px;height:48px;background:var(--surface-2);box-shadow:none">
+              <svg class="ic"><use href="#i-search"/></svg>
+              <span class="q">راوی تلاش کریں…</span>
+            </div>
+            <div class="chips" style="margin-top:10px">
+              <span class="chip active">تمام</span>
+              <span class="chip">پہلی صدی</span>
+              <span class="chip">دوسری صدی</span>
+              <span class="chip">تیسری صدی</span>
+              <span class="chip">چوتھی صدی</span>
+              <span class="chip">پانچویں صدی</span>
+            </div>
+            <div class="meta-row">
+              <span class="cnt"><b>۳۴۰</b> راوی</span>
+              <span class="sortbtn">زیادہ تذکرہ <svg class="ic"><use href="#i-chevron-down"/></svg></span>
+            </div>
+
+            <article class="card ncard">
+              <div class="avatar teal">أ</div>
+              <div class="grow">
+                <div class="nm clip1">ابو اسماعیل ابان بن ابی عیاش فیروز بصری</div>
+                <div class="ar-nm">أبان بن أبي عياش أبو إسماعيل الفيروز البصري</div>
+                <div class="nmeta"><span class="dm">المتوفی ۱۳۸ ھ</span><span class="ct">۸ تحقیقات · ۸ روایات</span></div>
+              </div>
+              <span class="chev"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+            </article>
+
+            <article class="card ncard">
+              <div class="avatar">ج</div>
+              <div class="grow">
+                <div class="nm clip1">ابو القاسم جویبر بن سعید ازدی بلخی مفسر</div>
+                <div class="ar-nm">جُوَيْبَر بن سعيد أبو القاسم الأزدي البلخي المفسر</div>
+                <div class="nmeta"><span class="dm">المتوفی مابین ۱۴۰ – ۱۵۰ھ</span><span class="ct">۶ تحقیقات · ۶ روایات</span></div>
+              </div>
+              <span class="chev"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+            </article>
+
+            <article class="card ncard">
+              <div class="avatar teal">م</div>
+              <div class="grow">
+                <div class="nm clip1">ابو المفضل محمد بن عبد اللہ بن محمد شیبانی</div>
+                <div class="ar-nm">محمد بن عبد الله بن محمد أبو المفضل الشيباني</div>
+                <div class="nmeta"><span class="dm">المتوفی ۳۸۷ھ</span><span class="ct">۵ تحقیقات · ۵ روایات</span></div>
+              </div>
+              <span class="chev"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+            </article>
+
+            <article class="card ncard">
+              <div class="avatar">ز</div>
+              <div class="grow">
+                <div class="nm clip1">ابو الحسن محمد بن حسن بن زَبَالہ، وھو محمد بن حسن بن ابی الحسن زَبَالی قرشی مخزومی مدنی</div>
+                <div class="ar-nm">محمد بن الحسن بن زَبَالة وهو محمد بن الحسن بن أبي الحسن أبو الحسن الزَبَالي القرشي المخزومي المدني</div>
+                <div class="nmeta"><span class="dm">المتوفی قبل ۲۰۰ھ</span><span class="ct">۴ تحقیقات · ۴ روایات</span></div>
+              </div>
+              <span class="chev"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+            </article>
+
+            <article class="card ncard">
+              <div class="avatar teal">غ</div>
+              <div class="grow">
+                <div class="nm clip1">ابو جعفر محمد بن زکریا بن دینار غَلابی ضبی بصری</div>
+                <div class="ar-nm">محمد بن زكريا بن دينار أبو جعفر الضبي البصري الغَلابي</div>
+                <div class="nmeta"><span class="dm">المتوفی ۲۹۰ھ</span><span class="ct">۴ تحقیقات · ۴ روایات</span></div>
+              </div>
+              <span class="chev"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+            </article>
+          </div>
+        </div>
+        <div class="fade-bot"></div>
+        <nav class="tabbar" aria-label="مرکزی نیویگیشن">
+          <span class="tab"><svg class="ic"><use href="#i-search"/></svg>تلاش</span>
+          <span class="tab"><svg class="ic"><use href="#i-list"/></svg>احادیث</span>
+          <span class="tab"><svg class="ic"><use href="#i-books"/></svg>کتب</span>
+          <span class="tab on"><svg class="ic"><use href="#i-users"/></svg>روات</span>
+          <span class="tab"><svg class="ic"><use href="#i-more"/></svg>مزید</span>
+        </nav>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">06</span><span class="n-route">(tabs)/narrators.tsx</span></div>
+    <h3>Narrators — bilingual by default.</h3>
+    <p class="n-lede">Every narrator card pairs the Urdu name in Jameel with the Arabic name in Bashar gold, then a compact death chip and research counts. The monogram tile gives each person a stable visual anchor without inventing portraits; the century rail and sort chip carry the existing filtering model into the new look.</p>
+    <div class="n-tags"><span class="n-tag">Bashar Arabic names</span><span class="n-tag gold">Gold monograms</span><span class="n-tag">Death-note chip</span><span class="n-tag line">Century rail</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; data</h5><ul>
+        <li>Name (one line, ellipsis) + Arabic name (one line, Bashar). Long stored names are never truncated in the detail screen.</li>
+        <li>Death chip shows the exact <code>death_note</code> from the DB; when absent, shows «سنِ وفات درج نہیں» (existing key).</li>
+        <li>Counts use «تحقیقات · روایات»; the existing «زیادہ تذکرہ / نام / سنِ وفات» sort options open from the sort chip.</li>
+        <li>Century chips scroll horizontally; active chip solid teal; «غیر متعین» sits at the end.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Typing filters with <code>useDeferredValue</code> (already in code) so the list never blocks; results fade in 120 ms.</li>
+        <li>Card press scales 0.985 and the avatar ring flashes gold once; navigation uses shared avatar transition into the profile (frame 13).</li>
+        <li>Monogram tiles alternate teal/gold by index parity; no random colour per render.</li>
+        <li>Empty filter state reuses the app's EmptyState with a «فلٹر ہٹائیں» action.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> real rows ordered by mentions, with original Arabic names and death notes (۱۳۸ھ، مابین ۱۴۰–۱۵۰ھ، ۳۸۷ھ، قبل ۲۰۰ھ، ۲۹۰ھ). Monograms are derived from the Arabic name's first letter, not stored content.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-07">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-07-reader-light" data-shot="07-reader-light">
+      <div class="screen">
+        <div class="reader-bar">
+          <button class="icon-btn sm plain" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center">
+            <span class="ar">التحقيق</span>
+            <span class="bk">غیر معتبر روایات کا فنی جائزہ (حصہ پنجم)</span>
+          </div>
+          <div class="reader-acts">
+            <button class="icon-btn sm plain" aria-label="محفوظ کریں"><svg class="ic"><use href="#i-bookmark"/></svg></button>
+            <button class="icon-btn sm plain" aria-label="شیئر کریں"><svg class="ic"><use href="#i-share"/></svg></button>
+            <button class="icon-btn sm plain" aria-label="مزید"><svg class="ic"><use href="#i-more"/></svg></button>
+          </div>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:8px;padding-bottom:96px">
+            <div class="article-kicker"><svg class="ic"><use href="#i-layers"/></svg> فصل اول <span style="color:var(--line-2)">·</span> PDF ص ۱۹۳</div>
+            <h1 class="article-title"><span class="lead-lbl">حکایت:</span> ابومعلق تاجرصحابی<span class="rali">r</span> کا ڈاکو سے حفاظت کی نماز میں ایک خاص دعا کرنا، اور فرشتہ کا اس ڈاکو کو نیزہ سے قتل کرنا۔</h1>
+
+            <div class="hukm very-weak">
+              <div class="hh">
+                <span class="hl"><svg class="ic"><use href="#i-shield"/></svg> حکم</span>
+                <span class="rb very-weak">شدید ضعیف یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="htx">حکم: شدید ضعیف ہے،بیان نہیں کرسکتے، نیز حافظ ذہبی <span class="l">l</span> اس کےبارے میں فرماتے ہیں کہ یہ عجیب حدیث ہے۔</p>
+            </div>
+
+            <div class="acc-meta">
+              <span class="t"><svg class="ic"><use href="#i-layers"/></svg> روایت کی تحقیق <span class="pill-toggle">۱۴ حصے</span></span>
+              <span class="tog"><svg class="ic"><use href="#i-list"/></svg> صرف عنوانات</span>
+            </div>
+
+            <div class="card acc open">
+              <div class="ah">
+                <span class="at">یہ روایت دو طریق سے منقول ہے:</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-up"/></svg></span>
+              </div>
+              <div class="ab">
+                <p>۱ ابو نضر محمد بن سائب کلبی کا طریق ۲ موسی بن حجاج سمرقندی کا طریق۔</p>
+              </div>
+            </div>
+
+            <div class="card acc">
+              <div class="ah">
+                <span class="at">ابو نضر محمد بن سائب کلبی کا طریق</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+              </div>
+            </div>
+
+            <div class="card acc">
+              <div class="ah">
+                <span class="at">روایت پر ائمہ کا کلام</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+              </div>
+            </div>
+
+            <div class="card acc">
+              <div class="ah">
+                <span class="at">اہم نوٹ:</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+              </div>
+            </div>
+
+            <div class="card acc">
+              <div class="ah">
+                <span class="at">ابو نضر محمد بن سائب کلبی کوفی (المتوفی ۱۴۶ھ) کے بارے میں ائمہ کے اقوال</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress"><i></i></div>
+        <div class="reader-bottom">
+          <span class="rbtn"><svg class="ic"><use href="#i-chevron-right"/></svg> پچھلی روایت</span>
+          <span class="idx"><b>۱۲</b> / ۹۶۱</span>
+          <span class="rbtn next">اگلی روایت <svg class="ic"><use href="#i-chevron-left"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">07</span><span class="n-route">hadith/[slug].tsx</span></div>
+    <h3>Reader — light, quiet, and built around the ruling.</h3>
+    <p class="n-lede">The reader is now an editorial page, not a stack of cards. A slim top bar carries book context; the ruling becomes a semantic callout with a 4px coloured spine, and research sections become a single accordion with the first section open. A floating prev/next bar replaces the tab bar so the next narration is always one thumb away.</p>
+    <div class="n-tags"><span class="n-tag">Ruling callout with spine</span><span class="n-tag gold">Nastaliq article title</span><span class="n-tag">One accordion</span><span class="n-tag line">Floating prev / next</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; anatomy</h5><ul>
+        <li><b>Reading bar:</b> back (right), centered Arabic kicker + book name, bookmark / share / more (left). 44dp targets, no border.</li>
+        <li><b>Header:</b> «فصل اول · PDF ص ۱۹۳» meta, then title at 23px / 1.9 with the stored «حکایت:» label in gold.</li>
+        <li><b>Hukm callout:</b> category chip, «حکم» label with shield, stored hukm text at 15px with 2.05 line-height. The colour spine is the ruling colour.</li>
+        <li><b>Research:</b> 14 sections in one list of cards; the open card shows its content, collapsed cards keep 9px gaps.</li>
+        <li><b>Prev/next bar:</b> 56px glass pill with thin gradient progress line above it; no tab bar in the reader.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Opening an accordion animates height 200 ms ease-out and rotates the chevron 180°; only the chevron and opacity animate inside.</li>
+        <li>«صرف عنوانات» switches to a compact headings-only list (existing feature) with a 160 ms cross-fade and remembers the choice.</li>
+        <li>Bookmark press fills the icon, scales 1.15 → 1 with a spring and shows a toast «محفوظ ہے»; haptic light impact on device.</li>
+        <li>«اگلی روایت» slides content 24px in reading direction; progress line animates width 220 ms. Use <code>startTransition</code> so the bar stays responsive.</li>
+        <li>Footnote marks become 44dp-friendly gold pills that open the footnote sheet (frame 18).</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> real record «ابو معلق صحابی ڈاکو نماز دعا فرشتہ» (very weak, part 5, p. 193, 14 sections). Stored text — including «تاجرصحابیr»، «ہے،بیان» and «اس کےبارے میں» — is rendered verbatim; only the honorific glyph «l» / «r» is tinted gold and never replaced or edited.</p>
+  </div>
+</section>
+
+<section class="screen-block dark-block" id="s-08">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone dark" id="shot-08-reader-dark" data-shot="08-reader-dark">
+      <div class="screen">
+        <div class="reader-bar">
+          <button class="icon-btn sm plain" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center">
+            <span class="ar">التحقيق</span>
+            <span class="bk">غیر معتبر روایات کا فنی جائزہ (حصہ پنجم)</span>
+          </div>
+          <div class="reader-acts">
+            <button class="icon-btn sm plain" aria-label="محفوظ ہے" style="color:var(--gold)"><svg class="ic"><use href="#i-bookmark-fill"/></svg></button>
+            <button class="icon-btn sm plain" aria-label="شیئر کریں"><svg class="ic"><use href="#i-share"/></svg></button>
+            <button class="icon-btn sm plain" aria-label="مزید"><svg class="ic"><use href="#i-more"/></svg></button>
+          </div>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:8px;padding-bottom:96px">
+            <div class="card tint" style="padding:9px 12px;display:flex;align-items:center;gap:9px;margin-bottom:11px">
+              <span class="rb very-weak">شدید ضعیف یا جو اس کے معنی میں ہو</span>
+              <span class="clip1" style="font-family:var(--urdu);font-size:13.5px;line-height:1.7;color:var(--ink-2)">حکایت: ابومعلق تاجرصحابی<span class="rali">r</span> کا ڈاکو سے حفاظت کی نماز میں ایک خاص دعا کرنا…</span>
+            </div>
+
+            <div class="acc-meta" style="margin-top:0">
+              <span class="t"><svg class="ic"><use href="#i-layers"/></svg> روایت کی تحقیق <span class="pill-toggle">۱۴ حصے</span></span>
+              <span class="tog"><svg class="ic"><use href="#i-list"/></svg> صرف عنوانات</span>
+            </div>
+
+            <div class="card acc">
+              <div class="ah">
+                <span class="at">یہ روایت دو طریق سے منقول ہے:</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+              </div>
+            </div>
+
+            <div class="card acc">
+              <div class="ah">
+                <span class="at">ابو نضر محمد بن سائب کلبی کا طریق</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+              </div>
+            </div>
+
+            <div class="card acc open">
+              <div class="ah">
+                <span class="at">روایت پر ائمہ کا کلام</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-up"/></svg></span>
+              </div>
+              <div class="ab">
+                <p>حافظ ذہبی <span class="l">l</span> <span class="ar gold">’’ تجريدأسماء الصحابة ‘‘</span> <span class="fn">9</span> میں لکھتے ہیں:</p>
+                <div class="qbox">
+                  <p class="ar">’’ أبومعقل <span class="gold">[ كذا في الأصل، والصحيح أبو معلق ]</span> له حديث عجيب, لكن في سنده الكلبي، وليس بثقة, وهو في كتاب مجابي الدعوة ‘‘</p>
+                  <p class="ur">ابومعلق انصاری کی حدیث عجیب ہے،حافظ ذہبی <span class="l">l</span> فرماتے ہیں تاہم روایت کی سند میں کلبی ہے، جو <span class="ar gold" style="font-size:16px">’’لیس بثقہ‘‘</span>ہے،اور یہ حدیث کتاب<span class="ar gold" style="font-size:16px">’’مجابی الدعوۃ‘‘</span>میں موجود ہے۔</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="card acc">
+              <div class="ah">
+                <span class="at">اہم نوٹ:</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+              </div>
+            </div>
+
+            <div class="card acc">
+              <div class="ah">
+                <span class="at">ابو نضر محمد بن سائب کلبی کوفی (المتوفی ۱۴۶ھ) کے بارے میں ائمہ کے اقوال</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+              </div>
+            </div>
+
+            <div class="card acc">
+              <div class="ah">
+                <span class="at">باذام او باذان ابوصالح مولی ام ہانی</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress"><i style="width:41%"></i></div>
+        <div class="reader-bottom">
+          <span class="rbtn"><svg class="ic"><use href="#i-chevron-right"/></svg> پچھلی روایت</span>
+          <span class="idx"><b>۱۲</b> / ۹۶۱</span>
+          <span class="rbtn next">اگلی روایت <svg class="ic"><use href="#i-chevron-left"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">08</span><span class="n-route">hadith/[slug] · dark scheme</span></div>
+    <h3>Reader — dark, still warm at the edges.</h3>
+    <p class="n-lede">Dark mode is not a colour inversion: it is a second reading room. Paper becomes near-black green (#0B1517), cards lift to #122024 with quiet hairline borders, and the ruling, gold Arabic and teal accents all brighten to stay legible. This frame shows the state after scrolling: a compact title strip, then the «روایت پر ائمہ کا کلام» section open with its Arabic quote in Bashar.</p>
+    <div class="n-tags"><span class="n-tag">WCAG AA pairs</span><span class="n-tag gold">Bashar block quote</span><span class="n-tag">Dark semantic rulings</span><span class="n-tag line">Follows system or manual</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Dark rules</h5><ul>
+        <li><b>No pure black or white:</b> paper #0B1517, surface #122024, surface-2 #17292D; ink #EDF5F2, soft #ADBFBC.</li>
+        <li><b>Accents brighten:</b> teal #7CC9BD, gold #D8B06A; active fills flip text to deep #062A27 for contrast.</li>
+        <li><b>Ruling pairs swap to light-on-dark:</b> e.g. very weak #EFC079 on #382A17, fabricated #F3A39E on #351D1E, no-chain #B7C9DE on #1D2C3B.</li>
+        <li><b>Glass bars:</b> tab/reader bars use rgba(16,30,33,.94) with blur; borders drop to 7% white.</li>
+        <li>Cover images and About artwork sit on a dark teal mat so they never glow harshly.</li>
+      </ul></div>
+      <div class="n-card"><h5>Inside the research</h5><ul>
+        <li>Arabic passages are wrapped as <code>.ar</code> spans by the rich-text renderer: Bashar 19px / 2.05, ink; book titles in gold; footnote marks stay Latin digits in gold pills.</li>
+        <li>The Arabic quote sits in a tinted inset (<code>.qbox</code>) with the Urdu translation directly below in Jameel soft ink.</li>
+        <li>Open accordion has no extra outline; its shadow is removed and surface + divider carries the edge.</li>
+        <li>Theme switch animates with a 200 ms cross-fade of paper colour; reduced motion switches instantly.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> the open section is the stored «روایت پر ائمہ کا کلام» text from the same record; the Arabic quote and its Urdu rendering are verbatim from the DB. The honorific glyph and footnote number keep their original characters.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-09">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-09-more" data-shot="09-more">
+      <div class="screen">
+        <div class="paper-head">
+          <div class="ph-top">
+            <div>
+              <div class="ph-kicker">الخدمات</div>
+              <h1>مزید</h1>
+              <p class="ph-sub">آپ کی لائبریری، ترتیبات اور تعارف</p>
+            </div>
+            <button class="icon-btn" aria-label="ترتیبات"><svg class="ic"><use href="#i-settings"/></svg></button>
+          </div>
+        </div>
+
+        <div class="scroll">
+          <div class="pad">
+            <div class="continue" style="margin-top:4px">
+              <div class="cl"><svg class="ic"><use href="#i-history"/></svg> پڑھنا جاری رکھیں</div>
+              <div class="ct clip1">حکایت: ابومعلق تاجرصحابی<span class="rali">r</span> کا ڈاکو سے حفاظت کی نماز میں ایک خاص دعا کرنا…</div>
+              <div class="cbar">
+                <div class="track"><i></i></div>
+                <span class="cp">ص ۱۹۳</span>
+                <span class="go"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+              </div>
+            </div>
+
+            <div class="sec-head">
+              <div><span class="ar-k">مكتبتك</span><h3>آپ کا ذخیرہ</h3></div>
+            </div>
+            <div class="tiles">
+              <div class="card tile">
+                <div class="trow"><div class="ti gold"><svg class="ic"><use href="#i-bookmark"/></svg></div><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+                <div class="tt">محفوظ روایات</div><div class="ts">۱۲ محفوظ</div>
+              </div>
+              <div class="card tile">
+                <div class="trow"><div class="ti"><svg class="ic"><use href="#i-history"/></svg></div><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+                <div class="tt">تاریخچہ</div><div class="ts">۳۸ پڑھی گئیں</div>
+              </div>
+              <div class="card tile">
+                <div class="trow"><div class="ti blue"><svg class="ic"><use href="#i-pdf"/></svg></div><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+                <div class="tt">کتب خانہ</div><div class="ts">۱۶ پی ڈی ایف</div>
+              </div>
+              <div class="card tile">
+                <div class="trow"><div class="ti rose"><svg class="ic"><use href="#i-quote"/></svg></div><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+                <div class="tt">مصادر</div><div class="ts">۵۲۷ کتب</div>
+              </div>
+            </div>
+
+            <div class="card listcard" style="margin-top:10px">
+              <div class="lrow">
+                <div class="lead"><svg class="ic"><use href="#i-settings"/></svg></div>
+                <div class="grow"><div class="t">ترتیبات</div><div class="s">انداز، فونٹ، زبان، اپ ڈیٹ</div></div>
+                <div class="end"><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+              </div>
+              <div class="lrow">
+                <div class="lead gold"><svg class="ic"><use href="#i-info"/></svg></div>
+                <div class="grow"><div class="t">تعارف</div><div class="s">کتاب، مقدمہ اور تقاریظ</div></div>
+                <div class="end"><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+              </div>
+              <div class="lrow">
+                <div class="lead plain"><svg class="ic"><use href="#i-globe"/></svg></div>
+                <div class="grow"><div class="t">ویب سائٹ دیکھیں</div><div class="s">tehqeqatehadees.com</div></div>
+                <div class="end"><svg class="ic"><use href="#i-external"/></svg></div>
+              </div>
+              <div class="lrow">
+                <div class="lead plain"><svg class="ic"><use href="#i-mail"/></svg></div>
+                <div class="grow"><div class="t">رابطہ و رائے</div><div class="s">مفتی طارق امیر خان صاحب</div></div>
+                <div class="end"><svg class="ic"><use href="#i-chevron-left"/></svg></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fade-bot"></div>
+        <nav class="tabbar" aria-label="مرکزی نیویگیشن">
+          <span class="tab"><svg class="ic"><use href="#i-search"/></svg>تلاش</span>
+          <span class="tab"><svg class="ic"><use href="#i-list"/></svg>احادیث</span>
+          <span class="tab"><svg class="ic"><use href="#i-books"/></svg>کتب</span>
+          <span class="tab"><svg class="ic"><use href="#i-users"/></svg>روات</span>
+          <span class="tab on"><svg class="ic"><use href="#i-more"/></svg>مزید</span>
+        </nav>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">09</span><span class="n-route">(tabs)/more.tsx</span></div>
+    <h3>More — the hub becomes a personal library.</h3>
+    <p class="n-lede">Instead of a plain menu, More opens with a deep-teal «پڑھنا جاری رکھیں» card that returns to the last narration, then four personal-library tiles with live counts, then a single quiet list for settings, About, the website and feedback. Same destinations, half the visual noise.</p>
+    <div class="n-tags"><span class="n-tag">Continue-reading card</span><span class="n-tag gold">2 × 2 library tiles</span><span class="n-tag">Unified list rows</span><span class="n-tag line">No new routes</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; destinations</h5><ul>
+        <li><b>Continue card:</b> shows the last opened narration title (one line), reading progress and a circular arrow button 44dp.</li>
+        <li><b>Tiles:</b> محفوظ روایات → <code>/bookmarks</code>، تاریخچہ → <code>/history</code>، کتب خانہ → <code>/library</code>، مصادر → <code>/sources</code>.</li>
+        <li><b>List:</b> ترتیبات → <code>/settings</code>، تعارف → <code>/about</code>، ویب سائٹ (external) and رابطہ و رائے (mail/external).</li>
+        <li>Counts are live from the user DB and content DB; zero states read «کوئی نہیں» rather than hiding the tile.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Continue card press: 0.985 scale, arrow circle fills gold for 120 ms, then pushes reader.</li>
+        <li>Tiles enter with a 24 ms stagger; pressed tile scales 0.97 and icon tint deepens.</li>
+        <li>Opening this tab refreshes the continue card with a 140 ms cross-fade, never a spinner.</li>
+        <li>External links show the system browser after a light haptic; no in-app webview.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> counts shown as examples from the user-db shape (bookmarks 12, history 38) and content totals (16 files, 527 sources). Continue card uses the real p. 193 narration from part 5. No new destination or data collection is introduced.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-10">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-10-settings" data-shot="10-settings">
+      <div class="screen">
+        <div class="appbar">
+          <button class="icon-btn" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">الإعدادات</span><span class="ttl">ترتیبات</span></div>
+          <span style="width:40px"></span>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:2px;padding-bottom:22px">
+            <div class="set-group" style="margin-top:6px">
+              <div class="set-label"><span class="ar">المظهر</span> ظاہری شکل</div>
+              <div class="card set-card">
+                <div class="sblock">
+                  <div class="st">انداز</div>
+                  <div class="theme-seg">
+                    <button class="on"><svg class="ic"><use href="#i-sun"/></svg>روشن</button>
+                    <button><svg class="ic"><use href="#i-moon"/></svg>تاریک</button>
+                    <button><svg class="ic"><use href="#i-monitor"/></svg>سسٹم</button>
+                  </div>
+                </div>
+                <div class="srow">
+                  <div class="st">اردو فونٹ</div>
+                  <span class="sv">جمیل نوری نستعلیق <svg class="ic"><use href="#i-chevron-left"/></svg></span>
+                </div>
+                <div class="sblock">
+                  <div class="st">متن کا سائز</div>
+                  <div class="slider-row">
+                    <span class="sbtn" style="font-family:var(--ui);font-size:13px;line-height:1">ا</span>
+                    <div class="track"><i></i></div>
+                    <span class="sbtn" style="font-family:var(--ui);font-size:20px;line-height:1">ا</span>
+                  </div>
+                  <div class="preview-box">
+                    <div class="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+                    <div class="ur">روایت: ماں کی نافرمانی پر بیٹے کی حالت نزع میں کلمہ سے محرومی۔</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="set-group">
+              <div class="set-label"><span class="ar">اللغة</span> زبان</div>
+              <div class="card set-card" style="padding:8px 10px">
+                <div class="seg" style="border-color:transparent;background:var(--surface-2)">
+                  <button class="on">اردو</button>
+                  <button lang="ar">العربية</button>
+                  <button lang="en">English</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="set-group">
+              <div class="set-label"><span class="ar">المادة</span> مواد</div>
+              <div class="card set-card">
+                <div class="srow">
+                  <div><div class="st">مواد کی معلومات</div><div class="ss">۹۶۱ روایات، ۳۴۰ روات، ۱۷ کتب</div></div>
+                  <span class="sv">۱۲ دسمبر ۲۰۲۶</span>
+                </div>
+                <div class="srow">
+                  <div class="grow"><div class="st">موبائل ڈیٹا پر اپ ڈیٹ</div><div class="ss">وائی فائی نہ ملے تو موبائل ڈیٹا استعمال کریں</div></div>
+                  <span class="switch" aria-label="فعال"></span>
+                </div>
+                <div class="sblock" style="padding-top:11px">
+                  <button class="btn soft block"><svg class="ic"><use href="#i-cloud-check"/></svg> اپ ڈیٹ چیک کریں</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="set-group">
+              <div class="set-label"><span class="ar">التطبيق</span> ایپ</div>
+              <div class="card set-card">
+                <div class="srow">
+                  <div class="st">نسخہ</div>
+                  <span class="sv">۱.۲.۰ (آف لائن ریڈر) <svg class="ic"><use href="#i-chevron-left"/></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">10</span><span class="n-route">settings.tsx</span></div>
+    <h3>Settings — appearance first, with a live preview.</h3>
+    <p class="n-lede">Settings groups controls under small Arabic + Urdu section labels and shows the effect immediately: the theme picker is a three-way visual segment, the font-size slider sits above a real Nastaliq preview, and language is a single segmented row. Content-update controls become one highlighted card with a primary soft button.</p>
+    <div class="n-tags"><span class="n-tag">Visual theme picker</span><span class="n-tag gold">Live text preview</span><span class="n-tag">Ur / Ar / En segment</span><span class="n-tag line">Update card</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; fields</h5><ul>
+        <li><b>ظاہری شکل:</b> theme (روشن / تاریک / سسٹم), Urdu font (جمیل / مہر — sheet or inline picker), text size 85–140% with «ا» anchors.</li>
+        <li><b>زبان:</b> اردو / العربية / English; switching keeps the current screen and flips copy immediately, layout stays RTL.</li>
+        <li><b>مواد:</b> content date, counts, «موبائل ڈیٹا پر اپ ڈیٹ» switch, «اپ ڈیٹ چیک کریں» button. On web, the button is replaced by the existing «ڈیسک ٹاپ ایپ» note.</li>
+        <li><b>ایپ:</b> version row opens About; contact lives under More.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; feedback</h5><ul>
+        <li>Theme change: 200 ms cross-fade of paper/surface tokens; status bar style follows automatically.</li>
+        <li>Slider: thumb 20px, track fills teal to the thumb; preview text resizes live (no rebuild) and commits on release with haptic tick.</li>
+        <li>Update check states reuse existing copy: checking → up to date / updated / waiting for Wi-Fi / needs newer app / failed, shown as an inline status strip under the button, not a blocking dialog.</li>
+        <li>Rows are 48dp min; switches animate knob 160 ms ease-out; no confirmation needed for reversible settings.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> values mirror current stored settings (theme, font, textScale, language, allowCellular) and content info (961 narrations, 340 narrators, 17 books, 12 Dec 2026). Preview sentence and counts are existing copy from <code>ur.json</code>.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-11">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-11-about" data-shot="11-about">
+      <div class="screen">
+        <div class="appbar">
+          <button class="icon-btn" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">التعريف</span><span class="ttl">تعارف</span></div>
+          <button class="icon-btn plain" aria-label="ویب سائٹ"><svg class="ic"><use href="#i-globe"/></svg></button>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:4px;padding-bottom:26px">
+            <div class="about-hero">
+              <div class="about-cover"><img src="../../apps/app/assets/about/cover.jpg" alt="غیر معتبر روایات کا فنی جائزہ، حصہ اول کا سرورق"></div>
+              <div class="about-copy">
+                <div class="ak">غیر معتبر روایات کا فنی جائزہ</div>
+                <h2 class="at">مقدمہ و تقاریظ</h2>
+                <div class="as">تحقیق: مفتی طارق امیر خان صاحب</div>
+                <div class="about-stats">
+                  <div><b>۹۶۱</b><span>روایات</span></div>
+                  <div><b>۱۴</b><span>حصے</span></div>
+                  <div><b>۱۷</b><span>کتب</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:12px 14px;margin-top:10px">
+              <p class="about-para">یہ صفحہ کتاب «غیر معتبر روایات کا فنی جائزہ» کے حصہ اول سے مصنف کا مقدمہ اور اکابر علماء کی تقاریظ پیش کرتا ہے، تاکہ قاری اس تحقیقی کام کی غرض و غایت، منہج اور طریقۂ کار سے واقف ہو سکے۔</p>
+            </div>
+
+            <div class="sec-head">
+              <div><span class="ar-k">محتويات التعريف</span><h3>مقدمہ اور تقاریظ</h3></div>
+            </div>
+
+            <div class="card acc" style="border-radius:18px">
+              <div class="ah">
+                <div class="grow">
+                  <div class="at">مقدمہ</div>
+                  <div class="clip1" style="font-family:var(--urdu);font-size:11.5px;line-height:1.7;color:var(--ink-3);margin-top:1px">مصنف کا مقدمہ، حصہ اول سے — یونیکوڈ متن میں۔</div>
+                </div>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+              </div>
+            </div>
+
+            <div class="card" style="padding:6px 14px 4px;margin-top:8px">
+              <div class="taqriz-row" style="padding-top:9px;border-top:0">
+                <div class="grow">
+                  <div style="font-family:var(--arui);font-size:13px;line-height:1.5;color:var(--gold)">تقريظ</div>
+                  <div style="font-family:var(--urdu);font-size:15px;line-height:1.7;color:var(--ink)">حضرت مولانا سلیم اللہ خان صاحب رحمہ اللہ</div>
+                </div>
+                <div class="taqriz-thumbs"><img src="../../apps/app/assets/about/taqriz-saleemullah-khan.jpg" alt="تقریظ — حضرت مولانا سلیم اللہ خان صاحب رحمہ اللہ"></div>
+              </div>
+              <div class="taqriz-row">
+                <div class="grow">
+                  <div style="font-family:var(--arui);font-size:13px;line-height:1.5;color:var(--gold)">تقريظ</div>
+                  <div style="font-family:var(--urdu);font-size:15px;line-height:1.7;color:var(--ink)">حضرت مولانا نور البشر محمد نور الحق صاحب</div>
+                </div>
+                <div class="taqriz-thumbs">
+                  <img src="../../apps/app/assets/about/taqriz-noor-ul-bashar-1.jpg" alt="تقریظ — صفحہ 1">
+                  <img src="../../apps/app/assets/about/taqriz-noor-ul-bashar-2.jpg" alt="تقریظ — صفحہ 2">
+                </div>
+              </div>
+            </div>
+
+            <div class="hint-strip" style="margin-top:11px">
+              <svg class="ic"><use href="#i-info"/></svg>
+              <span>ویب سائٹ کے صفحۂ تعارف سے، انٹرنیٹ کے بغیر — کتاب کا سرورق اور تقاریظ اصل صفحات سے ہیں۔</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">11</span><span class="n-route">about.tsx</span></div>
+    <h3>About — the cover gets a stage.</h3>
+    <p class="n-lede">About becomes the most photographic screen in the app: the real book cover sits on a deep-teal patterned panel beside the title, author credit and the three corpus stats. Below, the introduction paragraph, the expandable «مقدمہ», and the two «تقاریظ» with their original page thumbnails — all bundled offline, as today.</p>
+    <div class="n-tags"><span class="n-tag">Bundled cover art</span><span class="n-tag gold">Taqriz thumbnails</span><span class="n-tag">Stats overlaid in hero</span><span class="n-tag line">Offline content</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; content rules</h5><ul>
+        <li><b>Hero card:</b> cover (<code>cover.jpg</code>, 821×1292), kicker/title from <code>about.json</code>, author line «تحقیق: مفتی طارق امیر خان صاحب», stats ۹۶۱ / ۱۴ / ۱۷.</li>
+        <li><b>Intro card:</b> first stored paragraph, untouched. Tapping it opens the full «مقدمات و تعارف» reading view.</li>
+        <li><b>مقدمہ:</b> accordion row with its stored description; expands inline or pushes the full Unicode reading view.</li>
+        <li><b>تقاریظ:</b> both headings exactly as stored, with the original scanned pages as small rounded thumbnails; tapping opens a full-screen pinch-zoom viewer (reuse scan viewer).</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Cover enters with a slow 400 ms settle (scale 1.03 → 1, opacity) only on first visit; disabled under reduced motion.</li>
+        <li>Taqriz thumbnails stack with a −10px overlap and fan apart 6px on press; shared-element zoom into the page viewer.</li>
+        <li>مقدمہ expands 200 ms ease-out; chevron rotates 90°.</li>
+        <li>Globe button opens the website's About page externally; footnote marks in About open the footnote sheet (frame 18).</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> all text, cover and taqriz scans are the bundled files in <code>apps/app/assets/about/</code>; the paragraph and author line come verbatim from <code>about.json</code>. No generated imagery.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-12">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-12-sources" data-shot="12-sources">
+      <div class="screen">
+        <div class="appbar">
+          <button class="icon-btn" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">المصادر</span><span class="ttl">مصادر</span></div>
+          <span style="width:40px"></span>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:2px">
+            <div class="search" style="height:48px;background:var(--surface-2);box-shadow:none">
+              <svg class="ic"><use href="#i-search"/></svg>
+              <span class="q">کتاب تلاش کریں…</span>
+            </div>
+            <div style="font-family:var(--urdu);font-size:12px;line-height:1.9;color:var(--ink-3);margin:8px 3px 0">تحقیق کے حواشی میں <span style="color:var(--ink-2)">۵۲۷ کتب</span> کے حوالے آئے ہیں۔ کسی کتاب کو کھولیں تو وہ روایات سامنے آئیں گی جن میں اس کا حوالہ ہے۔</div>
+
+            <div class="meta-row" style="margin-top:8px">
+              <span class="cnt"><b>۵۲۷</b> مصادر</span>
+              <span class="sortbtn">زیادہ حوالے <svg class="ic"><use href="#i-chevron-down"/></svg></span>
+            </div>
+
+            <article class="card src-row">
+              <div class="src-tile">م</div>
+              <div class="grow"><div class="sn">ميزان الاعتدال</div><div class="sm">۱۷۸ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۷۸</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">ت</div>
+              <div class="grow"><div class="sn">تنزيه الشريعة</div><div class="sm">۱۷۰ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۷۰</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">ل</div>
+              <div class="grow"><div class="sn">لسان الميزان</div><div class="sm">۱۴۰ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۴۰</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">م</div>
+              <div class="grow"><div class="sn">المجروحين</div><div class="sm">۱۳۵ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۳۵</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">ض</div>
+              <div class="grow"><div class="sn">الضعفاء والمتروكين</div><div class="sm">۱۲۰ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۲۰</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">ج</div>
+              <div class="grow"><div class="sn">الجرح والتعديل</div><div class="sm">۱۱۸ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۱۸</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">م</div>
+              <div class="grow"><div class="sn">المغني في الضعفاء</div><div class="sm">۱۱۰ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۱۰</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">ت</div>
+              <div class="grow"><div class="sn">تاريخ بغداد</div><div class="sm">۱۰۵ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۱۰۵</span>
+            </article>
+            <article class="card src-row">
+              <div class="src-tile">ت</div>
+              <div class="grow"><div class="sn">التاريخ الكبير</div><div class="sm">۹۷ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</div></div>
+              <span class="cpill">۹۷</span>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">12</span><span class="n-route">sources/index.tsx</span></div>
+    <h3>Sources — 527 cited books, led by Arabic typography.</h3>
+    <p class="n-lede">Sources leaves the generic list styling behind: each cited book gets an Arabic monogram tile, its name in Bashar at reading size, a one-line Urdu explanation of what the count means, and a teal count pill. The search and «زیادہ حوالے» sort preserve the website's order.</p>
+    <div class="n-tags"><span class="n-tag">Bashar book titles</span><span class="n-tag gold">Arabic monograms</span><span class="n-tag">Count pills</span><span class="n-tag line">527 sources</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; data</h5><ul>
+        <li>Rows are ordered by the stored <code>sources.sort_order</code> (most cited first); the sort chip can switch to alphabetical Arabic order.</li>
+        <li>Each row shows the exact source name, count and the existing sentence «{count} روایات کے حواشی میں اس کتاب کا حوالہ ہے۔».</li>
+        <li>Monogram is the first Arabic letter of the name, purely decorative; no flags or icons implying a madhhab or author.</li>
+        <li>Tap row → <code>sources/[name]</code> (frame 16) showing every citing narration.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Search filters as you type, 100 ms fade on the rows; the count line updates to «{n} نتائج».</li>
+        <li>Rows press with 0.985 scale; the monogram tile flips its border to gold on press.</li>
+        <li>Momentum list uses the same virtualisation as narrations; 62px fixed rows for <code>getItemLayout</code>.</li>
+        <li>Empty search shows the calm empty state with «فلٹر ہٹائیں».</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> top nine sources by citation count from <code>sources</code>: ميزان الاعتدال 178، تنزيه الشريعة 170، لسان الميزان 140، المجروحين 135، الضعفاء والمتروكين 120، الجرح والتعديل 118، المغني في الضعفاء 110، تاريخ بغداد 105، التاريخ الكبير 97 (527 total). Spellings are stored originals.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-13">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-13-narrator-detail" data-shot="13-narrator-detail">
+      <div class="screen">
+        <div class="appbar">
+          <button class="icon-btn" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">ترجمة الراوي</span><span class="ttl">تفصیلِ راوی</span></div>
+          <button class="icon-btn plain" aria-label="شیئر کریں"><svg class="ic"><use href="#i-share"/></svg></button>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:2px;padding-bottom:24px">
+            <div class="profile">
+              <div class="avatar">أ</div>
+              <h2>ابو اسماعیل ابان بن ابی عیاش فیروز بصری</h2>
+              <div class="ar-name">أبان بن أبي عياش أبو إسماعيل الفيروز البصري</div>
+              <div class="pchips">
+                <span class="pc">المتوفی ۱۳۸ ھ</span>
+                <span class="pc urdu">دوسری صدی ہجری</span>
+              </div>
+              <div class="pstats">
+                <div><b>۸</b><span>تحقیقات</span></div>
+                <div><b>۸</b><span>روایات</span></div>
+              </div>
+            </div>
+
+            <div class="seg" style="margin-top:10px">
+              <button class="on"><svg class="ic"><use href="#i-quote"/></svg> تحقیقات <span class="cnt">۸</span></button>
+              <button><svg class="ic"><use href="#i-list"/></svg> روایات <span class="cnt">۸</span></button>
+            </div>
+
+            <div class="acc-meta">
+              <span class="t"><svg class="ic"><use href="#i-quote"/></svg> پہلی تحقیق — مکمل متن</span>
+              <span class="tog"><svg class="ic"><use href="#i-file"/></svg> اصل روایت</span>
+            </div>
+
+            <div class="card acc open" style="border-radius:18px">
+              <div class="ah">
+                <span class="at" style="font-size:14.5px;line-height:1.85">سند میں موجود راوی ابو اسماعیل ابان بن ابی عیاش فیروز بصری (المتوفی ۱۳۸ھ) کے بارے میں ائمہ رجال کا کلام</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-up"/></svg></span>
+              </div>
+              <div class="ab">
+                <p>علامہ محمد بن موسی حَرَشِی اور علامہ عبد الرحمن بن مبارک عَیْشِی، حماد بن زید سے نقل کرتے ہیں: <span class="ar gold" style="font-size:16.5px">’’ قلت لسلم العلوي: حدثني، قال: يا بني عليك بأبان، فإني قد رأيته يكتب بالليل عند أنس بن مالك عند السراج.زاد العيشي، عن حماد قال: فذكرت ذلك لأيوب، فقال: ما زال نعرفه بالخير منذ كان ‘‘</span> <span class="fn">12</span></p>
+                <p>میں نے سَلم علوی سے کہا: آپ مجھے حدیث بیان کریں، سَلم نے کہا: اے بیٹا! تم ابان کو لازم پکڑو، کیونکہ میں نے اسے دیکھا ہے کہ وہ چراغ کے سامنے انس بن مالک <span class="rali">r</span> کے ساتھ بیٹھ کر لکھا کرتا تھا۔</p>
+              </div>
+            </div>
+
+            <div class="acc-meta">
+              <span class="t" style="font-size:13.5px"><svg class="ic"><use href="#i-layers"/></svg> دیگر تحقیقات <span class="pill-toggle">۷</span></span>
+            </div>
+
+            <div class="card acc">
+              <div class="ah">
+                <span class="at clip1" style="font-size:13.5px">روایت: ’’ رسول اللہ ﷺ نے ارشاد فرمایا: ’’ من رفع قرطاسا من الأرض فيه: بسم الله الرحمن الرحيم…</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+              </div>
+            </div>
+            <div class="card acc">
+              <div class="ah">
+                <span class="at" style="font-size:13.5px">روایت: جنت میں نمازوں کے اوقات میں تحائف کا ملنا۔</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+              </div>
+            </div>
+            <div class="card acc" style="margin-bottom:10px">
+              <div class="ah">
+                <span class="at" style="font-size:13.5px">روایت: ماں کی نافرمانی پر بیٹے کی حالتِ نزع میں کلمہ سے محرومی۔</span>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">13</span><span class="n-route">narrators/[slug].tsx</span></div>
+    <h3>Narrator — a scholar's profile, research first.</h3>
+    <p class="n-lede">The narrator page opens like a profile: a deep-teal band folds into a surface card holding an Arabic monogram, full Urdu name, Arabic name in Bashar, death and century chips, and two stat tiles. A segment switches between the 8 research notes and the 8 narrations so neither buries the other. The open research card shows Arabic quotes inline in Bashar with footnote pills.</p>
+    <div class="n-tags"><span class="n-tag">Bilingual profile</span><span class="n-tag gold">Segment: research / narrations</span><span class="n-tag">Inline Arabic in research</span><span class="n-tag line">Footnote pills</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; data</h5><ul>
+        <li>All profile fields come from the narrator row: name, <code>arabic_name</code>, <code>death_note</code>, century label, <code>study_count</code> and <code>hadith_count</code>.</li>
+        <li>«تحقیقات» segment lists the primary study first (all sections, accordion) then «دیگر تحقیقات» (7) with their narration titles; «روایات» segment lists the 8 related narration cards.</li>
+        <li>No truncation on names here; card grows to fit up to three lines.</li>
+        <li>Footnote marks open the footnote sheet (frame 18) with the narrator source; «اصل روایت» jumps to the narration in the reader.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Arrives with a shared-avatar/name transition from the Narrators list (frame 06), 240 ms ease-out; falls back to fade on deep links.</li>
+        <li>Research accordions open inline at 200 ms; Arabic quote fades in 20 ms after the height starts.</li>
+        <li>Segments cross-fade content 140 ms while preserving scroll per segment.</li>
+        <li>Share uses the existing system share sheet with the web URL <code>tehqeqatehadees.com/narrator/…</code>.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> the real narrator «ابو اسماعیل ابان بن ابی عیاش فیروز بصری» (المتوفی ۱۳۸ ھ، دوسری صدی ہجری، ۸ تحقیقات، ۸ روایات); study heading, Arabic quote, translation excerpt and the three other-research titles are verbatim from his stored row (only visibly clipped with an ellipsis).</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-14">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-14-book-detail" data-shot="14-book-detail">
+      <div class="screen">
+        <div class="appbar">
+          <button class="icon-btn" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">الكتاب</span><span class="ttl">تفصیلِ کتاب</span></div>
+          <button class="icon-btn plain" aria-label="شیئر کریں"><svg class="ic"><use href="#i-share"/></svg></button>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:2px">
+            <div class="coll-hero">
+              <div class="ch-k">الكتاب</div>
+              <div class="ch-t">غیر معتبر روایات کا فنی جائزہ (حصہ اول)</div>
+              <div class="ch-meta">
+                <span class="cm">جلد ۱</span>
+                <span class="cm">۲۷ روایات</span>
+                <span class="cm">مارچ ۲۰۲۰</span>
+              </div>
+              <div class="ch-actions">
+                <span class="btn gold"><svg class="ic"><use href="#i-pdf"/></svg> پی ڈی ایف کھولیں</span>
+                <button class="icon-btn glass" aria-label="شیئر کریں"><svg class="ic"><use href="#i-share"/></svg></button>
+              </div>
+            </div>
+
+            <div class="seg" style="margin-top:10px">
+              <button class="on"><svg class="ic"><use href="#i-list"/></svg> روایات <span class="cnt">۲۷</span></button>
+              <button><svg class="ic"><use href="#i-layers"/></svg> ابواب</button>
+            </div>
+
+            <div class="ghead">
+              <span class="gt">اس کتاب کی روایات</span>
+              <span class="gc">۲۷ روایات</span>
+            </div>
+
+            <article class="card hcard sm fabricated">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-layers"/></svg> فضائلِ قرآن</span>
+                <span class="rb fabricated">من گھڑت یا جو من گھڑت کے معنی میں ہو</span>
+              </div>
+              <p class="ht">آپ نے قرآن کریم کے اختتام پر یہ دُعا ضرور مشاہدہ کی ہوگی، جسے دعاءِ ختم قرآن یا دعاءِ ماثورہ کے عنوان سے لکھا جاتا ہے:</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل ثانی</span><span class="pg">حصہ اول</span></div>
+            </article>
+
+            <article class="card hcard sm other">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-layers"/></svg> مقدمات و تعارف</span>
+                <span class="rb other">دیگر</span>
+              </div>
+              <p class="ht">شرائطِ ثلاثہ کا تاریخی وعملی پس منظر</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل ثانی</span><span class="pg">حصہ اول</span></div>
+            </article>
+
+            <article class="card hcard sm other">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-layers"/></svg> میاں بیوی کے حقوق</span>
+                <span class="rb other">دیگر</span>
+              </div>
+              <p class="ht">عورتوں کےلئے حالتِ حمل، وضعِ حمل، رضاعت وغیرہ پر مشتمل روایت</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل ثانی</span><span class="pg">حصہ اول</span></div>
+            </article>
+
+            <article class="card hcard sm fabricated">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-layers"/></svg> مرض و وفات و وصال نبوی</span>
+                <span class="rb fabricated">من گھڑت یا جو من گھڑت کے معنی میں ہو</span>
+              </div>
+              <p class="ht">روایت: آپ ﷺ کا وِصال سے قبل اپنی ذات پر قصاص اور بدلہ دِلوانا۔</p>
+              <p class="hx">حکم: عکاشہ نامی شخص کی جانب منسوب یہ تفصیلی قصہ من گھڑت ہے، البتہ سَواد بن غَزِیّۃ رضی اللہ کے قصاص کا واقعہ ثابت ہے، ذیل میں ملاحظہ فرمائیں۔</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل اول</span><span class="pg">حصہ اول</span></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">14</span><span class="n-route">books/[book].tsx</span></div>
+    <h3>Book detail — the shared collection template.</h3>
+    <p class="n-lede">Books, chapters and sources all open with the same deep-teal pattern hero, then a segmented view of what belongs to that collection. For a book: its 27 narrations as compact cards, a «پی ڈی ایف کھولیں» gold button, and volume metadata pulled only from the stored row.</p>
+    <div class="n-tags"><span class="n-tag">Collection hero</span><span class="n-tag gold">PDF action</span><span class="n-tag">Segment: narrations / chapters</span><span class="n-tag line">Shared template · 14–16</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; behaviour</h5><ul>
+        <li>Hero carries the stored full book name, volume chip, count and publication month when present; no description is shown because this book's description is null.</li>
+        <li>«پی ڈی ایف کھولیں» opens the stored PDF URL externally; on desktop it opens in the default browser.</li>
+        <li>«روایات» lists all 27 narrations (compact cards); «ابواب» groups them under chapter headings without leaving the book.</li>
+        <li>Share copies the website link for the book.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Hero enters from the tapped book row via shared-element expand (240 ms ease-out); deep links fade in.</li>
+        <li>Segment switch and cards behave like frames 03 / 15.</li>
+        <li>PDF action gives a pressed gold shimmer + haptic; if offline, a snackbar explains the link needs internet.</li>
+        <li>Back returns to Books with scroll preserved.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> «(حصہ اول)»، جلد ۱، ۲۷ روایات، published 2020-03-01; the four cards match frame 03 exactly. Card titles retain stored spacing and honorific glyphs.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-15">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-15-chapter-detail" data-shot="15-chapter-detail">
+      <div class="screen">
+        <div class="appbar">
+          <button class="icon-btn" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">الباب</span><span class="ttl">تفصیلِ باب</span></div>
+          <button class="icon-btn plain" aria-label="شیئر کریں"><svg class="ic"><use href="#i-share"/></svg></button>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:2px">
+            <div class="coll-hero">
+              <div class="ch-k">الباب</div>
+              <div class="ch-t">ترکِ نماز اور خشوع</div>
+              <p class="ch-d">نماز چھوڑنے کی وعیدیں، بے نمازی کی نحوست اور نماز میں حضورِ قلب۔</p>
+              <div class="ch-meta" style="margin-bottom:0">
+                <span class="cm">طہارت و نماز</span>
+                <span class="cm">۱۱ روایات</span>
+              </div>
+            </div>
+
+            <div class="ghead">
+              <span class="gt">اس باب کی روایات</span>
+              <span class="gc">۱۱ روایات</span>
+            </div>
+
+            <article class="card hcard sm very-weak">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ پنجم)</span>
+                <span class="rb very-weak">شدید ضعیف یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">روایت: جب تم میں سے کوئی نماز کےلئے کھڑا ہو تو اسے چاہئے کہ اپنے اعضاء کو پُرسکون رکھے، اور یہود کی طرح نہ ہلے، اس لئے کہ نماز میں اعضاء کا پُرسکون ہونانمازکےکامل ہونےکاجزوہے۔</p>
+              <p class="hx">حکم: شدیدضعیف، بیان نہیں کرسکتے۔</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل اول</span><span class="pg">PDF ص ۱۴</span></div>
+            </article>
+
+            <article class="card hcard sm no-chain">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ دوم)</span>
+                <span class="rb no-chain">سندا نہیں ملتی یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">بے نمازی کی چالیس گھروں تک نحوست</p>
+              <p class="hx">تلاش بسیار کے باوجود مذکورہ روایت سند اًتاحال ہمیں کہیں نہیں مل سکی،اورجب تک اس کی کوئی معتبر سند نہ ملے اسے آپ ﷺ کے انتساب سے بیان کرنا موقوف رکھا جائے،کیونکہ آپﷺ کی جانب صرف ایساکلام وواقعہ ہی منسوب کیا جاسکتا ہے۔</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل ثانی</span><span class="pg">PDF ص ۴۲۶</span></div>
+            </article>
+
+            <article class="card hcard sm no-chain">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ دوم)</span>
+                <span class="rb no-chain">سندا نہیں ملتی یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">بے نمازی کی نحوست سے بچنے کے لئے گھر کےدروازے پر پردہ ڈالنا</p>
+              <p class="hx">تلاش بسیار کے باوجودیہ روایت سنداًتاحال ہمیں کہیں نہیں مل سکی،اورجب تک اس کی کوئی معتبر سند نہ ملے اسے آپ ﷺ کے انتساب سے بیان کرنا موقوف رکھا جائے، کیونکہ آپﷺ کی جانب صرف ایساکلام وواقعہ ہی منسوب کیا جاسکتا ہے۔</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل ثانی</span><span class="pg">PDF ص ۴۲۵</span></div>
+            </article>
+
+            <article class="card hcard sm no-chain">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ دوم)</span>
+                <span class="rb no-chain">سندا نہیں ملتی یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">جان بوجھ کرنماز چھوڑنے پر ایک حقب جہنم میں جلنا</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-tag"/></svg> فصل ثانی</span><span class="pg">PDF ص ۴۳۰</span></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">15</span><span class="n-route">chapters/[slug].tsx</span></div>
+    <h3>Chapter detail — same hero, chapter voice.</h3>
+    <p class="n-lede">A chapter opens on the same collection hero as a book, but carries the chapter description in softer white and its parent topic + narration count as chips. The list below is the chapter's narrations, compact and colour-scannable; no extra navigation layer is introduced.</p>
+    <div class="n-tags"><span class="n-tag">Parent + count chips</span><span class="n-tag line">Description from DB</span><span class="n-tag gold">Compact narration cards</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; behaviour</h5><ul>
+        <li>Hero shows chapter name, stored description (if any), parent group and count. Chapters without a description simply omit the paragraph.</li>
+        <li>Narration cards show title (2 lines), hukm excerpt (2 lines), book of origin, type and PDF page; all fields from stored records.</li>
+        <li>Each card opens the reader at the stored slug; back keeps scroll.</li>
+        <li>Reached from Chapters index (frame 04); also deep-linkable.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Shared-element transition from the tapped chapter row expands its tint into the hero (240 ms ease-out).</li>
+        <li>Cards enter in batches of 6 with 20 ms stagger when the chapter opens; no repeat stagger on scroll.</li>
+        <li>Long chapter titles wrap to two lines before ellipsis; descriptions never clamp.</li>
+        <li>Search icon (when added to the header) opens Search pre-scoped to this chapter.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> chapter «ترکِ نماز اور خشوع» (parent «طہارت و نماز»، 11 narrations) and its first four narrations — all verbatim from <code>hadith.db</code>, including stored spacing such as «کےلئے» and «ہونانمازکےکامل».</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-16">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-16-source-detail" data-shot="16-source-detail">
+      <div class="screen">
+        <div class="appbar">
+          <button class="icon-btn" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">المصدر</span><span class="ttl">تفصیلِ مأخذ</span></div>
+          <button class="icon-btn plain" aria-label="شیئر کریں"><svg class="ic"><use href="#i-share"/></svg></button>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:2px">
+            <div class="coll-hero">
+              <div class="ch-k">المصدر</div>
+              <div class="ch-t"><span class="arui" style="font-size:27px;line-height:1.7">ميزان الاعتدال</span></div>
+              <p class="ch-d" style="margin-bottom:0">۱۷۸ روایات کے حواشی میں اس کتاب کا حوالہ ہے۔</p>
+            </div>
+
+            <div class="ghead">
+              <span class="gt">اس کتاب کے حوالے والی روایات</span>
+              <span class="gc">۱۷۸ روایات</span>
+            </div>
+
+            <article class="card hcard sm fabricated">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ چہارم)</span>
+                <span class="rb fabricated">من گھڑت یا جو من گھڑت کے معنی میں ہو</span>
+              </div>
+              <p class="ht">روایت: ایک شخص رسول اللہ ﷺ کی خدمت میں حاضر ہوا اور عرض کیا:’’ اے اللہ کے رسول! کیا میرا کالا رنگ اور میرے چہرے کی بد صورتیمیرے جنت میں داخلے سے مانع ہے‘‘، اس قصہ میں یہ…</p>
+              <p class="hx">حکم: یہ من گھڑت قصہ ہے، البتہ صحابی رسول ﷺ حضرت جُلَیْبِیب <span class="rali">r</span> کااسی سے ملتا جلتا مشہور واقعہ درست ہے، ذیل میں ملاحظہ فرمائیں۔</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-layers"/></svg> جنت و دیدارِ الٰہی</span><span class="pg">PDF ص ۱۴۰</span></div>
+            </article>
+
+            <article class="card hcard sm very-weak">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (تیرہواں حصہ)</span>
+                <span class="rb very-weak">شدید ضعیف یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">روایت: ’’رسول اللہ ﷺ نے ارشاد فرمایا:’’ أوحى الله إلى الدنيا: يا دنيا! اخدمي من خدمني، وأتعبي يا دنيا! من خدمك‘‘. اللہ تعالیٰ نے دنیا کی طرف وحی فرمائی، اے دنیا! تو اس کی…</p>
+              <p class="hx">حکم:مختلف طرق سے منقول یہ روایت ’’شدید ضعیف‘‘ہے، حتی کہ حافظ خطیب بغدادی <span class="rali">l</span> اور علامہ صغانی <span class="rali">l</span> نے اسے ’’من گھڑت‘‘ تک کہا ہے، اور حافظ ابن جوزی <span class="rali">l</span> ، حافظ ذہبی <span class="rali">l</span> اور…</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-layers"/></svg> زہد و دنیا کی مذمت</span><span class="pg">صفحہ درج نہیں</span></div>
+            </article>
+
+            <article class="card hcard sm fabricated">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ ہشتم)</span>
+                <span class="rb fabricated">من گھڑت یا جو من گھڑت کے معنی میں ہو</span>
+              </div>
+              <p class="ht">روایت: ’’سورۂ یاسین کا نام تورات میں معمہ ہے کہ اپنے پڑھنے والے کےلئے دنیا وآخرت کی بھلائیوں پر مشتمل ہے، اور یہ دنیا وآخرت کی مصیبت کو دور کرتی ہے، اور آخرت کی ہَول کو…</p>
+              <p class="hx">حکم: چار مختلف سندوں سے منقول اس روایت کو حافظ ابن جوزی <span class="rali">l</span>، حافظ ذہبی <span class="rali">l</span>، علامہ سیوطی <span class="rali">l</span>اور علامہ شوکانی <span class="rali">l</span>نے ’’من گھڑت، باطل‘‘ کہا ہے، اور حافظ عقیلی <span class="rali">l</span>اور امام بیہ…</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-layers"/></svg> سورتوں اور آیات کے فضائل</span><span class="pg">PDF ص ۹۸</span></div>
+            </article>
+
+            <article class="card hcard sm very-weak">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ ہشتم)</span>
+                <span class="rb very-weak">شدید ضعیف یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">روایت: ’’آپ ﷺ کا ارشاد ہے: حالت اسلام میں کسی شخص کے بچے کی ولادت ہو، پھر وہ لا الہ الا اللہ کہنے تک پہنچ جائے تو اللہ تعالی اس کے والدین کو جنت میں داخل فرمائیں گے‘‘۔</p>
+              <div class="foot"><span class="bk"><svg class="ic"><use href="#i-layers"/></svg> اولاد کی تربیت</span><span class="pg">PDF ص ۱۶۷</span></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">16</span><span class="n-route">sources/[name].tsx</span></div>
+    <h3>Source detail — one cited book, every narration it touches.</h3>
+    <p class="n-lede">The third use of the collection template: hero title is the Arabic book name in Bashar (27px), the stored citation sentence underneath, then the citing narrations. It answers the researcher's question — «where is this book cited?» — in one scroll.</p>
+    <div class="n-tags"><span class="n-tag">Arabic hero title</span><span class="n-tag line">178 citing narrations</span><span class="n-tag gold">Same template as 14 / 15</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; behaviour</h5><ul>
+        <li>Hero uses the source name verbatim, in Bashar, and the existing count sentence «{count} روایات کے حواشی میں اس کتاب کا حوالہ ہے۔».</li>
+        <li>List order follows the website's stored order in <code>hadith_sources.position</code> (already exposed by <code>useSource</code>).</li>
+        <li>Narration cards show chapter, page, ruling colour and a two-line hukm excerpt; long Arabic title fragments wrap naturally in Jameel/Bashar mix.</li>
+        <li>Back returns to Sources; tapping a card opens the reader and remembers the source path in history.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Hero title fades in 40 ms after the panel for Arabic names that load late; no layout shift (min-height 56px).</li>
+        <li>Long lists virtualise like the reader; page-size 15, <code>onEndReached</code> fetch only if the query is paged.</li>
+        <li>Cards share press + shared-title transition with frames 03 / 15.</li>
+        <li>Empty state (source with no items yet) uses the standard EmptyState «صفحہ نہیں ملا».</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> «ميزان الاعتدال» (178 citations) and its first four stored citing narrations, with hukm excerpts and honorific glyphs preserved; page shown only when <code>pdf_page_start</code> exists.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-17">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-17-search-filters" data-shot="17-search-filters">
+      <div class="screen" aria-hidden="true">
+        <div class="paper-head">
+          <div class="ph-top">
+            <div>
+              <div class="ph-kicker">رب زدني علما</div>
+              <h1>روایات کی تلاش</h1>
+            </div>
+            <button class="icon-btn plain"><svg class="ic"><use href="#i-history"/></svg></button>
+          </div>
+        </div>
+        <div class="scroll">
+          <div class="pad">
+            <div class="search-row" style="margin-top:4px">
+              <div class="search">
+                <svg class="ic"><use href="#i-search"/></svg>
+                <span class="q filled">نماز</span>
+                <span class="go"><svg class="ic"><use href="#i-arrow-left"/></svg></span>
+              </div>
+              <button class="filter-btn"><svg class="ic"><use href="#i-filter"/></svg><span class="dot"></span></button>
+            </div>
+            <div class="chips" style="margin-top:11px">
+              <span class="chip active">تمام احکام <span class="cnt">۹۶۱</span></span>
+              <span class="chip">من گھڑت یا جو من گھڑت کے معنی میں ہو <span class="cnt">۲۷۷</span></span>
+              <span class="chip">شدید ضعیف یا جو اس کے معنی میں ہو <span class="cnt">۱۴۱</span></span>
+              <span class="chip">سندا نہیں ملتی یا جو اس کے معنی میں ہو <span class="cnt">۴۳۲</span></span>
+            </div>
+            <div class="meta-row"><span class="cnt">«نماز» کے لیے <b>۷۶</b> نتائج</span><span class="sortbtn">مطابقت</span></div>
+            <article class="card hcard fabricated">
+              <div class="top"><span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> من گھڑت روایات پر تعاقب</span><span class="rb fabricated">من گھڑت یا جو من گھڑت کے معنی میں ہو</span></div>
+              <p class="ht">جمعہ کے دن زہرہ کے نام کی نماز، سراسر تہمت ہے۔</p>
+              <p class="hx clip2">زہرہ کی تاریخ بتانا اہل اسلام کے ذمہ ضروری نہیں اور نہ کوئی اس کے نام کی نماز پڑھتا ہے، سراسر تہمت ہے</p>
+            </article>
+            <article class="card hcard no-chain">
+              <div class="top"><span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ دوم)</span><span class="rb no-chain">سندا نہیں ملتی یا جو اس کے معنی میں ہو</span></div>
+              <p class="ht">پانچ نمازوں پر پانچ انعام</p>
+              <p class="hx clip2">تلاش بسیار کے باوجود یہ روایت سنداً تاحال ہمیں کہیں نہیں مل سکی، اور جب تک اس کی کوئی معتبر سند نہ ملے اسے آپ ﷺ کے انتساب سے بیان کرنا موقوف ہے۔</p>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <div class="scrim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div class="sheet-head">
+          <div>
+            <div class="ar">تضييق البحث</div>
+            <h3>تلاش کو محدود کریں</h3>
+          </div>
+          <button class="icon-btn sm plain" aria-label="بند کریں"><svg class="ic"><use href="#i-close"/></svg></button>
+        </div>
+
+        <div class="field-label"><span class="ar">الكتاب</span> کتاب</div>
+        <div class="chips">
+          <span class="chip active">تمام کتب</span>
+          <span class="chip">غیر معتبر روایات کا فنی جائزہ (حصہ اول)</span>
+          <span class="chip">غیر معتبر روایات کا فنی جائزہ (حصہ دوم)</span>
+          <span class="chip">غیر معتبر روایات کا فنی جائزہ (حصہ پنجم)</span>
+        </div>
+
+        <div class="field-label"><span class="ar">الباب</span> باب</div>
+        <div class="chips">
+          <span class="chip active">تمام ابواب</span>
+          <span class="chip">فضائلِ نماز</span>
+          <span class="chip">ترکِ نماز اور خشوع</span>
+          <span class="chip">درود شریف</span>
+        </div>
+
+        <div class="field-label"><span class="ar">الحكم</span> حکم</div>
+        <div class="chips wrap">
+          <span class="chip active">تمام احکام</span>
+          <span class="chip"><i class="rdot" style="background:var(--fab)"></i> من گھڑت یا جو من گھڑت کے معنی میں ہو</span>
+          <span class="chip"><i class="rdot" style="background:var(--vw)"></i> شدید ضعیف یا جو اس کے معنی میں ہو</span>
+          <span class="chip"><i class="rdot" style="background:var(--nc)"></i> سندا نہیں ملتی یا جو اس کے معنی میں ہو</span>
+          <span class="chip"><i class="rdot" style="background:var(--oth)"></i> دیگر</span>
+        </div>
+
+        <div class="sheet-foot">
+          <span class="btn soft"><svg class="ic"><use href="#i-close"/></svg> فلٹر ہٹائیں</span>
+          <span class="btn">۷۶ نتائج دکھائیں</span>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">17</span><span class="n-route">search-filters.tsx · presented as sheet</span></div>
+    <h3>Search filters — a bottom sheet, not a detour.</h3>
+    <p class="n-lede">Same route and same three filter axes as today (book, chapter, ruling), presented as a 28px-radius bottom sheet over a blurred search scrim. The book and chapter rails scroll horizontally to keep long stored book names readable; ruling chips carry their semantic dot. The primary button previews the result count.</p>
+    <div class="n-tags"><span class="n-tag">Bottom sheet</span><span class="n-tag gold">Result-count button</span><span class="n-tag">Semantic ruling dots</span><span class="n-tag line">Scrim + blur</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; behaviour</h5><ul>
+        <li>Drag handle, Arabic kicker + Urdu title, 40dp close button.</li>
+        <li>Book and chapter chips scroll horizontally with edge fade; selected chip is solid teal. Ruling chips wrap with coloured dots.</li>
+        <li>«۷۶ نتائج دکھائیں» applies filters and closes; «فلٹر ہٹائیں» clears all and keeps the sheet open to pick again (or closes with empty selection if none were set).</li>
+        <li>Filters persist in the existing search-filter store; Search chips reflect active ruling and show a gold dot on the filter button.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Sheet enters with a 280 ms spring (damping 0.86, stiffness 240) from below; scrim fades 0→1 in 180 ms. Dismiss reverses in 180 ms.</li>
+        <li>Drag down past 30% height or fling > 800 px/s dismisses; release snaps back with spring.</li>
+        <li>Chip toggle: 0.96 press, fill cross-fade 120 ms; result count in the button ticks down with a 120 ms slide (respecting reduced motion = instant).</li>
+        <li>Hardware back / Esc closes the sheet first; focus is trapped inside on web.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> real book names, chapters and ruling totals; search background repeats the «نماز» query state from frame 02. Presenting the existing stack route with <code>presentation: 'formSheet'</code> / transparentModal on native and a centred sheet on desktop keeps deep links intact.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-18">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-18-footnote" data-shot="18-footnote">
+      <div class="screen">
+        <div class="reader-bar" aria-hidden="true">
+          <button class="icon-btn sm plain"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">التحقيق</span><span class="bk">غیر معتبر روایات کا فنی جائزہ (حصہ پنجم)</span></div>
+          <div class="reader-acts">
+            <button class="icon-btn sm plain"><svg class="ic"><use href="#i-bookmark"/></svg></button>
+            <button class="icon-btn sm plain"><svg class="ic"><use href="#i-share"/></svg></button>
+            <button class="icon-btn sm plain"><svg class="ic"><use href="#i-more"/></svg></button>
+          </div>
+        </div>
+        <div class="scroll">
+          <div class="pad" style="padding-top:8px">
+            <div class="article-kicker"><svg class="ic"><use href="#i-layers"/></svg> فصل اول <span style="color:var(--line-2)">·</span> PDF ص ۱۹۳</div>
+            <h1 class="article-title"><span class="lead-lbl">حکایت:</span> ابومعلق تاجرصحابی<span class="rali">r</span> کا ڈاکو سے حفاظت کی نماز میں ایک خاص دعا کرنا، اور فرشتہ کا اس ڈاکو کو نیزہ سے قتل کرنا۔</h1>
+            <div class="hukm very-weak">
+              <div class="hh"><span class="hl"><svg class="ic"><use href="#i-shield"/></svg> حکم</span><span class="rb very-weak">شدید ضعیف یا جو اس کے معنی میں ہو</span></div>
+              <p class="htx">حکم: شدید ضعیف ہے،بیان نہیں کرسکتے، نیز حافظ ذہبی <span class="l">l</span> اس کےبارے میں فرماتے ہیں کہ یہ عجیب حدیث ہے۔</p>
+            </div>
+            <div class="acc-meta">
+              <span class="t"><svg class="ic"><use href="#i-layers"/></svg> روایت کی تحقیق <span class="pill-toggle">۱۴ حصے</span></span>
+            </div>
+            <div class="card acc open">
+              <div class="ah"><span class="at">روایت پر ائمہ کا کلام</span><span class="chev"><svg class="ic"><use href="#i-chevron-up"/></svg></span></div>
+              <div class="ab">
+                <p>حافظ ذہبی <span class="l">l</span> <span class="ar gold">’’ تجريدأسماء الصحابة ‘‘</span> <span class="fn" style="box-shadow:0 0 0 3px var(--gold-2)">9</span> میں لکھتے ہیں:</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scrim"></div>
+      <div class="sheet" role="dialog" aria-label="حوالہ ۹">
+        <div class="grab"></div>
+        <div class="sheet-head">
+          <div>
+            <div class="ar">الحاشية</div>
+            <h3>حوالہ ۹</h3>
+          </div>
+          <button class="icon-btn sm plain" aria-label="بند کریں"><svg class="ic"><use href="#i-close"/></svg></button>
+        </div>
+
+        <article class="card src-row" style="padding:11px 12px;background:var(--surface)">
+          <div class="src-tile">ت</div>
+          <div class="grow">
+            <div class="sn" style="font-size:18px">تجريد أسماء الصحابة</div>
+            <div style="font-family:var(--ar);font-size:13.5px;line-height:1.95;color:var(--ink-2);margin-top:2px">تجريد أسماء الصحابة :2/204 ، رقم:2349، دار المعرفة ـ بيروت .</div>
+          </div>
+        </article>
+
+        <div class="card" style="padding:9px 12px;margin-top:8px;display:flex;align-items:center;gap:8px;background:var(--surface-2);box-shadow:none">
+          <span style="width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-ink);flex:none"><svg class="ic" style="width:16px;height:16px"><use href="#i-quote"/></svg></span>
+          <div class="grow">
+            <div style="font-family:var(--urdu);font-size:10.5px;line-height:1.8;color:var(--ink-3)">یہ حوالہ یہاں دیا گیا ہے</div>
+            <div style="font-family:var(--urdu);font-size:13.5px;line-height:1.7;color:var(--ink)">روایت پر ائمہ کا کلام</div>
+          </div>
+          <svg class="ic" style="width:16px;height:16px;color:var(--ink-3);margin-right:auto"><use href="#i-chevron-left"/></svg>
+        </div>
+
+        <p style="font-family:var(--urdu);font-size:11px;line-height:1.9;color:var(--ink-3);margin:9px 3px 0">حوالے کا متن اصل کتاب کے حاشیے کے مطابق ہے، بغیر کسی تبدیلی کے۔</p>
+
+        <div class="sheet-foot">
+          <button class="btn soft"><svg class="ic"><use href="#i-copy"/></svg> کاپی کریں</button>
+          <button class="btn">بند کریں</button>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">18</span><span class="n-route">footnote.tsx · presented as sheet</span></div>
+    <h3>Footnote — the citation, one tap from the paragraph.</h3>
+    <p class="n-lede">Footnote marks in the reader, About and narrator research are small gold pills; tapping one raises this 28px-radius sheet over a blurred scrim. It shows the source's name in Bashar, the stored reference string exactly as it was printed in the book's margin, and the section it belongs to. «کاپی کریں» copies both, «بند کریں» or a tap on the scrim puts the reader back.</p>
+    <div class="n-tags"><span class="n-tag">Source tile</span><span class="n-tag gold">Verbatim reference</span><span class="n-tag">Backdrop scrim</span><span class="n-tag line">44dp close target</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; anatomy</h5><ul>
+        <li><b>Grab handle + header:</b> Arabic kicker «الحاشية»، title «حوالہ {n}»، circular close button.</li>
+        <li><b>Citation card:</b> monogram tile from the source's first Arabic letter, source title in Bashar 18px, then the full stored reference line in Jameel 13.5px / 1.95.</li>
+        <li><b>Origin row:</b> the section heading the citation came from («روایت پر ائمہ کا کلام») with a quote tile; tapping scrolls the reader to that section.</li>
+        <li><b>Note:</b> the reference text is the book margin as stored; the app never reformats digits, punctuation or spacing.</li>
+        <li><b>Footer:</b> «کاپی کریں» (soft teal) and «بند کریں» (primary), side by side, 44dp.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Enters on a 280 ms spring from below with the scrim fading 0→1 in 180 ms; reverses in 180 ms.</li>
+        <li>Drag down to dismiss; the pill in the paragraph stays highlighted gold while its sheet is open, then settles back.</li>
+        <li>«کاپی کریں» swaps the label to «کاپی ہو گئی» for 1.4 s with a check icon, then closes the sheet and shows a snackbar.</li>
+        <li>Hardware back / Esc closes the sheet, not the reader.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> footnote [9] of the real record from part 5: «تجريد أسماء الصحابة :2/204 ، رقم:2349، دار المعرفة ـ بيروت .» and its location «روایت پر ائمہ کا کلام»; the paragraph behind the scrim is the stored text with the honorific glyph kept and the footnote pill highlighted.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-19">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-19-bookmarks" data-shot="19-bookmarks">
+      <div class="screen">
+        <div class="appbar">
+          <button class="icon-btn" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">المحفوظات</span><span class="ttl">محفوظ روایات</span></div>
+          <button class="icon-btn plain" aria-label="ترتیب"><svg class="ic"><use href="#i-sort"/></svg></button>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:2px;padding-bottom:22px">
+            <div class="meta-row" style="margin-top:2px">
+              <span class="cnt"><b>۴</b> محفوظ روایات</span>
+              <span class="sortbtn">حالیہ <svg class="ic"><use href="#i-chevron-down"/></svg></span>
+            </div>
+
+            <article class="card hcard fabricated">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> من گھڑت روایات پر تعاقب</span>
+                <span class="rb fabricated">من گھڑت یا جو من گھڑت کے معنی میں ہو</span>
+              </div>
+              <p class="ht">جمعہ کے دن زہرہ کے نام کی نماز، سراسر تہمت ہے۔</p>
+              <p class="hx clip2">زہرہ کی تاریخ بتانا اہل اسلام کے ذمہ ضروری نہیں اور نہ کوئی اس کے نام کی نماز پڑھتا ہے، سراسر تہمت ہے</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> جمعہ و عیدین</span>
+                <span class="pg" style="color:var(--gold-ink);display:inline-flex;align-items:center;gap:4px"><svg class="ic" style="width:15px;height:15px"><use href="#i-bookmark-fill"/></svg> محفوظ</span>
+              </div>
+            </article>
+
+            <article class="card hcard no-chain">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ دوم)</span>
+                <span class="rb no-chain">سندا نہیں ملتی یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">پانچ نمازوں پر پانچ انعام</p>
+              <p class="hx clip2">تلاش بسیار کے باوجود یہ روایت سنداً تاحال ہمیں کہیں نہیں مل سکی، اور جب تک اس کی کوئی معتبر سند نہ ملے اسے آپ ﷺ کے انتساب سے بیان کرنا موقوف ہے۔</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> فضائلِ نماز <span style="color:var(--line-2)">·</span> ص ۴۲۷</span>
+                <span class="pg" style="color:var(--gold-ink);display:inline-flex;align-items:center;gap:4px"><svg class="ic" style="width:15px;height:15px"><use href="#i-bookmark-fill"/></svg> محفوظ</span>
+              </div>
+            </article>
+
+            <article class="card hcard very-weak">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ سوم)</span>
+                <span class="rb very-weak">شدید ضعیف یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">ستائیس رجب کے روزے و نماز پر سو سال کے روزوں و نماز کا ثواب</p>
+              <p class="hx clip2">حکم: یہ حدیث منکر ہے، آپ ﷺ کے انتساب سے بیان نہیں کر سکتے۔</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> مہینوں اور راتوں کے فضائل <span style="color:var(--line-2)">·</span> ص ۱۸۷</span>
+                <span class="pg" style="color:var(--gold-ink);display:inline-flex;align-items:center;gap:4px"><svg class="ic" style="width:15px;height:15px"><use href="#i-bookmark-fill"/></svg> محفوظ</span>
+              </div>
+            </article>
+
+            <article class="card hcard very-weak">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ نہم)</span>
+                <span class="rb very-weak">شدید ضعیف یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht" style="margin-bottom:0">روایت: جنت میں نمازوں کے اوقات میں تحائف کا ملنا۔</p>
+              <div class="foot" style="margin-top:10px">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> جنت و دیدارِ الٰہی</span>
+                <span class="pg" style="color:var(--gold-ink);display:inline-flex;align-items:center;gap:4px"><svg class="ic" style="width:15px;height:15px"><use href="#i-bookmark-fill"/></svg> محفوظ</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">19</span><span class="n-route">bookmarks.tsx</span></div>
+    <h3>Bookmarks — a kept shelf, with its own sort.</h3>
+    <p class="n-lede">Saved narrations reuse the search-result card so recognition is instant: same ruling colour, same source line, same excerpt. Each card's footer carries a filled gold bookmark and «محفوظ»، which un-saves on tap and offers «واپس لائیں» in a snackbar for a few seconds. The sort chip mirrors the existing «حالیہ / کتاب» ordering.</p>
+    <div class="n-tags"><span class="n-tag">Search card reused</span><span class="n-tag gold">Filled gold bookmark</span><span class="n-tag">Undo snackbar</span><span class="n-tag line">Sort: recent / book</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; states</h5><ul>
+        <li><b>Header:</b> back to More, Arabic kicker «المحفوظات»، title «محفوظ روایات».</li>
+        <li><b>Meta row:</b> live count «{n} محفوظ روایات» on the right, sort chip on the left; ordering stored in the user DB.</li>
+        <li><b>Cards:</b> the same anatomy as frame 02; footer shows chapter + page (when stored) and the gold bookmark action.</li>
+        <li><b>Empty:</b> centered calm icon, «ابھی کوئی روایت محفوظ نہیں» and hint «کسی بھی روایت پر محفوظ کا نشان دبائیں، وہ یہاں آ جائے گی۔», with no misleading action.</li>
+        <li>Removing the last item morphs into the empty state in place; no blank flash.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Un-saving collapses the card's height to 0 over 220 ms ease-out and fades it; the count ticks down.</li>
+        <li>Snackbar «محفوظات سے ہٹا دیا» + «واپس لائیں» stays 5 s; undo re-inserts at its original index with a 180 ms fade.</li>
+        <li>Tap card → reader with shared title; the bookmark button in the reader stays in sync instantly.</li>
+        <li>Sort chip opens a small anchored menu (حالیہ / کتاب و حصہ) with a 160 ms fade.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> four real narrations — fabricated «جمعہ کے دن زہرہ…»، no-chain «پانچ نمازوں پر پانچ انعام» (p. 427)، very weak «ستائیس رجب…» (p. 187) and very weak «روایت: جنت میں نمازوں…» from part 9 «جنت و دیدارِ الٰہی» (no page stored, so it is omitted). The count ۴ is illustrative; bookmarks live only in the user DB.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-20">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-20-history" data-shot="20-history">
+      <div class="screen">
+        <div class="appbar">
+          <button class="icon-btn" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">سجل المطالعة</span><span class="ttl">تاریخچہ</span></div>
+          <button style="font-family:var(--urdu);font-size:12.5px;line-height:1.6;color:var(--teal-ink);padding:8px 4px 8px 2px;white-space:nowrap">صاف کریں</button>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:2px;padding-bottom:22px">
+            <div class="ghead" style="padding-top:4px">
+              <span class="gt">آج</span>
+              <span class="ar" style="font-size:14px;color:var(--gold);margin-right:auto">اليوم</span>
+              <span class="gc" style="margin-right:0">۴ روایات</span>
+            </div>
+
+            <article class="card hcard sm very-weak">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ پنجم)</span>
+                <span class="rb very-weak">شدید ضعیف یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">حکایت: ابومعلق تاجرصحابی<span class="rali">r</span> کا ڈاکو سے حفاظت کی نماز میں ایک خاص دعا کرنا، اور فرشتہ کا اس ڈاکو کو نیزہ سے قتل کرنا۔</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> فصل اول <span style="color:var(--line-2)">·</span> PDF ص ۱۹۳</span>
+                <span class="hist-time"><svg class="ic" style="width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-left:3px"><use href="#i-clock"/></svg>۱۰:۴۲</span>
+              </div>
+            </article>
+
+            <article class="card hcard sm fabricated">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> من گھڑت روایات پر تعاقب</span>
+                <span class="rb fabricated">من گھڑت یا جو من گھڑت کے معنی میں ہو</span>
+              </div>
+              <p class="ht">جمعہ کے دن زہرہ کے نام کی نماز، سراسر تہمت ہے۔</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> جمعہ و عیدین</span>
+                <span class="hist-time"><svg class="ic" style="width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-left:3px"><use href="#i-clock"/></svg>۱۰:۱۲</span>
+              </div>
+            </article>
+
+            <article class="card hcard sm no-chain">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ دوم)</span>
+                <span class="rb no-chain">سندا نہیں ملتی یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">پانچ نمازوں پر پانچ انعام</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> فضائلِ نماز <span style="color:var(--line-2)">·</span> ص ۴۲۷</span>
+                <span class="hist-time"><svg class="ic" style="width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-left:3px"><use href="#i-clock"/></svg>۰۹:۱۵</span>
+              </div>
+            </article>
+
+            <article class="card hcard sm very-weak">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ سوم)</span>
+                <span class="rb very-weak">شدید ضعیف یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">ستائیس رجب کے روزے و نماز پر سو سال کے روزوں و نماز کا ثواب</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> مہینوں اور راتوں کے فضائل <span style="color:var(--line-2)">·</span> ص ۱۸۷</span>
+                <span class="hist-time"><svg class="ic" style="width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-left:3px"><use href="#i-clock"/></svg>۰۸:۵۰</span>
+              </div>
+            </article>
+
+            <div class="ghead" style="padding-top:14px">
+              <span class="gt">کل</span>
+              <span class="ar" style="font-size:14px;color:var(--gold);margin-right:auto">الأمس</span>
+              <span class="gc" style="margin-right:0">۲ روایات</span>
+            </div>
+
+            <article class="card hcard sm very-weak">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ نہم)</span>
+                <span class="rb very-weak">شدید ضعیف یا جو اس کے معنی میں ہو</span>
+              </div>
+              <p class="ht">روایت: جنت میں نمازوں کے اوقات میں تحائف کا ملنا۔</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> جنت و دیدارِ الٰہی</span>
+                <span class="hist-time"><svg class="ic" style="width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-left:3px"><use href="#i-clock"/></svg>۲۱:۰۸</span>
+              </div>
+            </article>
+
+            <article class="card hcard sm other">
+              <div class="top">
+                <span class="src clip1"><svg class="ic"><use href="#i-books"/></svg> غیر معتبر روایات کا فنی جائزہ (حصہ اول)</span>
+                <span class="rb other">دیگر</span>
+              </div>
+              <p class="ht">شرائطِ ثلاثہ کا تاریخی وعملی پس منظر</p>
+              <div class="foot">
+                <span class="bk"><svg class="ic"><use href="#i-layers"/></svg> مقدمات و تعارف <span style="color:var(--line-2)">·</span> فصل ثانی</span>
+                <span class="hist-time"><svg class="ic" style="width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-left:3px"><use href="#i-clock"/></svg>۱۹:۴۰</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">20</span><span class="n-route">history.tsx</span></div>
+    <h3>History — the reading log, grouped by day.</h3>
+    <p class="n-lede">Instead of one long list, openings are grouped under «آج» and «کل» with a small Arabic day label, newest first. Each entry is the compact narration card plus a quiet clock time in the footer; tapping returns to the reader. «صاف کریں» in the header clears the log behind a confirmation snackbar with undo.</p>
+    <div class="n-tags"><span class="n-tag">Day groups</span><span class="n-tag gold">Arabic day labels</span><span class="n-tag">Compact cards</span><span class="n-tag line">Clear-all with undo</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; states</h5><ul>
+        <li><b>Header action:</b> «صاف کریں» in teal text, enabled only when the log has entries.</li>
+        <li><b>Groups:</b> آج (اليوم)، کل (الأمس)، then «{Urdu weekday}، {date}» for older days; each shows its count pill.</li>
+        <li><b>Row:</b> source + ruling badge, one-to-two-line title, footer with chapter/page and time on the left.</li>
+        <li><b>Empty:</b> existing keys «ابھی کچھ نہیں پڑھا گیا» and «جو روایات آپ کھولیں گے وہ یہاں نظر آئیں گی۔»</li>
+        <li>Opening the same narration again moves it to the top of today rather than duplicating it.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>«صاف کریں» asks inline — the header action turns into «یقینی؟ صاف کریں» for 3 s — then collapses groups with a 220 ms fade and shows «تاریخچہ صاف ہو گیا» + «واپس لائیں».</li>
+        <li>Undo restores the previous list exactly, including times.</li>
+        <li>Rows scale 0.985 on press; returning from the reader re-highlights the visited row with a soft teal wash.</li>
+        <li>Day boundaries are computed locally; times follow the device's 12/24-hour setting.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> six real narrations from the bundled DB; the top entry is the p. 193 record from part 5. Times are illustrative local timestamps. History stays in the user DB only and is never sent anywhere.</p>
+  </div>
+</section>
+
+<section class="screen-block" id="s-21">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-21-library" data-shot="21-library">
+      <div class="screen">
+        <div class="appbar">
+          <button class="icon-btn" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">المكتبة</span><span class="ttl">کتب خانہ</span></div>
+          <span style="width:40px"></span>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:2px;padding-bottom:22px">
+            <div class="hint-strip">
+              <svg class="ic"><use href="#i-wifi"/></svg>
+              <span>پی ڈی ایف ویب سائٹ کے ذخیرے سے کھلتی ہیں، اس کے لیے انٹرنیٹ درکار ہے۔</span>
+            </div>
+
+            <div class="meta-row" style="margin-top:10px">
+              <span class="cnt"><b>۱۶</b> <span lang="en">PDF</span> فائلیں</span>
+              <span class="sortbtn">تازہ ترین <svg class="ic"><use href="#i-chevron-down"/></svg></span>
+            </div>
+
+            <div class="card listcard">
+              <div class="lib-row">
+                <div class="lib-cover"><div class="vol">جلد<br>۸</div></div>
+                <div class="grow">
+                  <div class="lt">غیرمعتبر روایات كا فنی جائزه جلد 8</div>
+                  <div class="ls"><span lang="en">PDF</span> <span style="color:var(--line-2)">·</span> ۱۷ جولائی ۲۰۲۶</div>
+                </div>
+                <span class="dl"><svg class="ic" style="width:17px;height:17px"><use href="#i-external"/></svg></span>
+              </div>
+              <div class="lib-row">
+                <div class="lib-cover"><div class="vol">جلد<br>۷</div></div>
+                <div class="grow">
+                  <div class="lt">غیرمعتبر روایات كا فنی جائزه جلد 7</div>
+                  <div class="ls"><span lang="en">PDF</span> <span style="color:var(--line-2)">·</span> ۱۷ جولائی ۲۰۲۶</div>
+                </div>
+                <span class="dl"><svg class="ic" style="width:17px;height:17px"><use href="#i-external"/></svg></span>
+              </div>
+              <div class="lib-row">
+                <div class="lib-cover"><div class="vol">جلد<br>۶</div></div>
+                <div class="grow">
+                  <div class="lt">غیرمعتبر روایات كا فنی جائزه جلد 6</div>
+                  <div class="ls"><span lang="en">PDF</span> <span style="color:var(--line-2)">·</span> ۱۷ جولائی ۲۰۲۶</div>
+                </div>
+                <span class="dl"><svg class="ic" style="width:17px;height:17px"><use href="#i-external"/></svg></span>
+              </div>
+              <div class="lib-row">
+                <div class="lib-cover"><svg class="ic" style="width:18px;height:18px;position:relative;z-index:1;color:#f2dfb4"><use href="#i-pdf"/></svg></div>
+                <div class="grow">
+                  <div class="lt" lang="ar">التحقیق المنیف</div>
+                  <div class="ls"><span lang="en">PDF</span> <span style="color:var(--line-2)">·</span> ۲۶ فروری ۲۰۲۶</div>
+                </div>
+                <span class="dl"><svg class="ic" style="width:17px;height:17px"><use href="#i-external"/></svg></span>
+              </div>
+              <div class="lib-row">
+                <div class="lib-cover"><svg class="ic" style="width:18px;height:18px;position:relative;z-index:1;color:#f2dfb4"><use href="#i-pdf"/></svg></div>
+                <div class="grow">
+                  <div class="lt" lang="en">Vol-5</div>
+                  <div class="ls"><span lang="en">PDF</span> <span style="color:var(--line-2)">·</span> ۳ اکتوبر ۲۰۲۵</div>
+                </div>
+                <span class="dl"><svg class="ic" style="width:17px;height:17px"><use href="#i-external"/></svg></span>
+              </div>
+              <div class="lib-row">
+                <div class="lib-cover"><svg class="ic" style="width:18px;height:18px;position:relative;z-index:1;color:#f2dfb4"><use href="#i-pdf"/></svg></div>
+                <div class="grow">
+                  <div class="lt" lang="en">Vol-4</div>
+                  <div class="ls"><span lang="en">PDF</span> <span style="color:var(--line-2)">·</span> ۳ اکتوبر ۲۰۲۵</div>
+                </div>
+                <span class="dl"><svg class="ic" style="width:17px;height:17px"><use href="#i-external"/></svg></span>
+              </div>
+              <div class="lib-row">
+                <div class="lib-cover"><svg class="ic" style="width:18px;height:18px;position:relative;z-index:1;color:#f2dfb4"><use href="#i-pdf"/></svg></div>
+                <div class="grow">
+                  <div class="lt" lang="en">Vol-3</div>
+                  <div class="ls"><span lang="en">PDF</span> <span style="color:var(--line-2)">·</span> ۳ اکتوبر ۲۰۲۵</div>
+                </div>
+                <span class="dl"><svg class="ic" style="width:17px;height:17px"><use href="#i-external"/></svg></span>
+              </div>
+              <div class="lib-row">
+                <div class="lib-cover"><svg class="ic" style="width:18px;height:18px;position:relative;z-index:1;color:#f2dfb4"><use href="#i-pdf"/></svg></div>
+                <div class="grow">
+                  <div class="lt" lang="en">Vol-2</div>
+                  <div class="ls"><span lang="en">PDF</span> <span style="color:var(--line-2)">·</span> ۳ اکتوبر ۲۰۲۵</div>
+                </div>
+                <span class="dl"><svg class="ic" style="width:17px;height:17px"><use href="#i-external"/></svg></span>
+              </div>
+              <div class="lib-row">
+                <div class="lib-cover"><svg class="ic" style="width:18px;height:18px;position:relative;z-index:1;color:#f2dfb4"><use href="#i-pdf"/></svg></div>
+                <div class="grow">
+                  <div class="lt" lang="en">Vol-1</div>
+                  <div class="ls"><span lang="en">PDF</span> <span style="color:var(--line-2)">·</span> ۳ اکتوبر ۲۰۲۵</div>
+                </div>
+                <span class="dl"><svg class="ic" style="width:17px;height:17px"><use href="#i-external"/></svg></span>
+              </div>
+              <div class="lib-row">
+                <div class="lib-cover"><svg class="ic" style="width:18px;height:18px;position:relative;z-index:1;color:#f2dfb4"><use href="#i-pdf"/></svg></div>
+                <div class="grow">
+                  <div class="lt" lang="en">Mukhtasar</div>
+                  <div class="ls"><span lang="en">PDF</span> <span style="color:var(--line-2)">·</span> ۳ اکتوبر ۲۰۲۵</div>
+                </div>
+                <span class="dl"><svg class="ic" style="width:17px;height:17px"><use href="#i-external"/></svg></span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">21</span><span class="n-route">library.tsx</span></div>
+    <h3>Library — sixteen PDFs as a tidy online shelf.</h3>
+    <p class="n-lede">The library is the one screen that needs the internet, so the hint is a warm gold strip right under the bar. Files come newest first as a single quiet card: a small deep-teal cover (the stored cover image when present, a patterned tile labelled «جلد» for volumes otherwise), the exact stored file name with «.pdf» dropped as the app already does, its date, and an external-open tile. Nothing here is downloaded or cached.</p>
+    <div class="n-tags"><span class="n-tag">Offline-first notice</span><span class="n-tag gold">Volume cover tiles</span><span class="n-tag">Stored dates + names</span><span class="n-tag line">External open</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; data</h5><ul>
+        <li><b>Hint strip:</b> exact <code>library.hint</code> copy, gold soft background, wifi icon.</li>
+        <li><b>Meta row:</b> «{n} PDF فائلیں» and sort «تازہ ترین» (default, stored order) / «نام» (A–Z).</li>
+        <li><b>Rows:</b> 64dp tall inside one card, dashed separators; cover 42×58; title max 2 lines; date in soft ink; external icon tile 34dp.</li>
+        <li><b>Cover:</b> uses <code>file.image_url</code> when present; otherwise a patterned deep-teal tile — volume files show «جلد {n}»، the rest a PDF glyph.</li>
+        <li><b>Empty:</b> existing «کوئی فائل نہیں» state when the snapshot lists no files.</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Row press scales 0.985 and the external tile fills teal; releasing opens the stored URL in the system browser.</li>
+        <li>Opening requires connectivity: if offline, a snackbar «اس کے لیے انٹرنیٹ درکار ہے» appears and nothing else changes.</li>
+        <li>Rows enter with a 20 ms stagger, capped at 8; sort change cross-fades the list in 140 ms.</li>
+        <li>No download or cache action is introduced; the files stay on the site's storage as today.</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> the bundled snapshot's 16 files; names and dates are the stored <code>files.name</code> / <code>created_at</code> (جلد 8/7/6 on 17 Jul 2026، التحقیق المنیف on 26 Feb 2026، «Vol-5…» and «Mukhtasar» on 3 Oct 2025). The first nine rows fill the frame; the rest continue below the fold. Note the stored spellings «غیرمعتبر»، «كا»، «جائزه» are kept.</p>
+  </div>
+</section>
+
+  </div>
+
+  <footer class="wrap">
+    <div class="board-foot">
+      <div><b>Review board · v1 · 18 Dec 2026</b><br>Companion document: <code>docs/design/REDESIGN.md</code> · Full spec, tokens, states, translation keys.</div>
+      <div>No source files changed.<br>Screenshots: <code>docs/design/screens/</code></div>
+    </div>
+  </footer>
+</div>
+<script src="./board.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<section class="screen-block" id="s-11">
+  <div class="phone-col"><div class="phone-wrap">
+    <div class="phone" id="shot-11-about" data-shot="11-about">
+      <div class="screen">
+        <div class="appbar">
+          <button class="icon-btn" aria-label="واپس"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+          <div class="center"><span class="ar">التعريف</span><span class="ttl">تعارف</span></div>
+          <button class="icon-btn plain" aria-label="ویب سائٹ"><svg class="ic"><use href="#i-globe"/></svg></button>
+        </div>
+
+        <div class="scroll">
+          <div class="pad" style="padding-top:4px;padding-bottom:26px">
+            <div class="about-hero">
+              <div class="about-cover"><img src="../../apps/app/assets/about/cover.jpg" alt="غیر معتبر روایات کا فنی جائزہ، حصہ اول کا سرورق"></div>
+              <div class="about-copy">
+                <div class="ak">غیر معتبر روایات کا فنی جائزہ</div>
+                <h2 class="at">مقدمہ و تقاریظ</h2>
+                <div class="as">تحقیق: مفتی طارق امیر خان صاحب</div>
+                <div class="about-stats">
+                  <div><b>۹۶۱</b><span>روایات</span></div>
+                  <div><b>۱۴</b><span>حصے</span></div>
+                  <div><b>۱۷</b><span>کتب</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:12px 14px;margin-top:10px">
+              <p class="about-para">یہ صفحہ کتاب «غیر معتبر روایات کا فنی جائزہ» کے حصہ اول سے مصنف کا مقدمہ اور اکابر علماء کی تقاریظ پیش کرتا ہے، تاکہ قاری اس تحقیقی کام کی غرض و غایت، منہج اور طریقۂ کار سے واقف ہو سکے۔</p>
+            </div>
+
+            <div class="sec-head">
+              <div><span class="ar-k">محتويات التعريف</span><h3>مقدمہ اور تقاریظ</h3></div>
+            </div>
+
+            <div class="card acc" style="border-radius:18px">
+              <div class="ah">
+                <div class="grow">
+                  <div class="at">مقدمہ</div>
+                  <div class="clip1" style="font-family:var(--urdu);font-size:11.5px;line-height:1.7;color:var(--ink-3);margin-top:1px">مصنف کا مقدمہ، حصہ اول سے — یونیکوڈ متن میں۔</div>
+                </div>
+                <span class="chev"><svg class="ic"><use href="#i-chevron-left"/></svg></span>
+              </div>
+            </div>
+
+            <div class="card" style="padding:6px 14px 4px;margin-top:8px">
+              <div class="taqriz-row" style="padding-top:9px;border-top:0">
+                <div class="grow">
+                  <div style="font-family:var(--arui);font-size:13px;line-height:1.5;color:var(--gold)">تقريظ</div>
+                  <div style="font-family:var(--urdu);font-size:15px;line-height:1.7;color:var(--ink)">حضرت مولانا سلیم اللہ خان صاحب رحمہ اللہ</div>
+                </div>
+                <div class="taqriz-thumbs"><img src="../../apps/app/assets/about/taqriz-saleemullah-khan.jpg" alt="تقریظ — حضرت مولانا سلیم اللہ خان صاحب رحمہ اللہ"></div>
+              </div>
+              <div class="taqriz-row">
+                <div class="grow">
+                  <div style="font-family:var(--arui);font-size:13px;line-height:1.5;color:var(--gold)">تقريظ</div>
+                  <div style="font-family:var(--urdu);font-size:15px;line-height:1.7;color:var(--ink)">حضرت مولانا نور البشر محمد نور الحق صاحب</div>
+                </div>
+                <div class="taqriz-thumbs">
+                  <img src="../../apps/app/assets/about/taqriz-noor-ul-bashar-1.jpg" alt="تقریظ — صفحہ 1">
+                  <img src="../../apps/app/assets/about/taqriz-noor-ul-bashar-2.jpg" alt="تقریظ — صفحہ 2">
+                </div>
+              </div>
+            </div>
+
+            <div class="hint-strip" style="margin-top:11px">
+              <svg class="ic"><use href="#i-info"/></svg>
+              <span>ویب سائٹ کے صفحۂ تعارف سے، انٹرنیٹ کے بغیر — کتاب کا سرورق اور تقاریظ اصل صفحات سے ہیں۔</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="notes">
+    <div class="n-top"><span class="n-num">11</span><span class="n-route">about.tsx</span></div>
+    <h3>About — the cover gets a stage.</h3>
+    <p class="n-lede">About becomes the most photographic screen in the app: the real book cover sits on a deep-teal patterned panel beside the title, author credit and the three corpus stats. Below, the introduction paragraph, the expandable «مقدمہ», and the two «تقاریظ» with their original page thumbnails — all bundled offline, as today.</p>
+    <div class="n-tags"><span class="n-tag">Bundled cover art</span><span class="n-tag gold">Taqriz thumbnails</span><span class="n-tag">Stats overlaid in hero</span><span class="n-tag line">Offline content</span></div>
+    <div class="n-cols">
+      <div class="n-card"><h5>Layout &amp; content rules</h5><ul>
+        <li><b>Hero card:</b> cover (<code>cover.jpg</code>, 821×1292), kicker/title from <code>about.json</code>, author line «تحقیق: مفتی طارق امیر خان صاحب», stats ۹۶۱ / ۱۴ / ۱۷.</li>
+        <li><b>Intro card:</b> first stored paragraph, untouched. Tapping it opens the full «مقدمات و تعارف» reading view.</li>
+        <li><b>مقدمہ:</b> accordion row with its stored description; expands inline or pushes the full Unicode reading view.</li>
+        <li><b>تقاریظ:</b> both headings exactly as stored, with the original scanned pages as small rounded thumbnails; tapping opens a full-screen pinch-zoom viewer (reuse scan viewer).</li>
+      </ul></div>
+      <div class="n-card"><h5>Interaction &amp; motion</h5><ul>
+        <li>Cover enters with a slow 400 ms settle (scale 1.03 → 1, opacity) only on first visit; disabled under reduced motion.</li>
+        <li>Taqriz thumbnails stack with a −10px overlap and fan apart 6px on press; shared-element zoom into the page viewer.</li>
+        <li>مقدمہ expands 200 ms ease-out; chevron rotates 90°.</li>
+        <li>Globe button opens the website's About page externally; footnote marks in About open the footnote sheet (frame 18).</li>
+      </ul></div>
+    </div>
+    <p class="n-data"><b>Sample data:</b> all text, cover and taqriz scans are the bundled files in <code>apps/app/assets/about/</code>; the paragraph and author line come verbatim from <code>about.json</code>. No generated imagery.</p>
+  </div>
+</section>
